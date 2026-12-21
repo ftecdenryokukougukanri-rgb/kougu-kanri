@@ -346,6 +346,21 @@ var _dirtyMemberIds=[], _deletedMemberIds=[];  // メンバーの変更・削除
 var _dirtyRepairIds=[];                        // 修理の変更
 var _cfgDirty=false;                           // アプリ設定の変更
 function bumpGen(){_mutGen++;}
+// 送れなかった操作は「なかったこと」にする（スマホ内に残さない）。
+// 最後にサーバーから読み込んだ状態に戻し、作業員は電波の良い所でやり直す。
+var _lastServerData=null; // 最後にサーバーから受け取ったデータ（取り消し用）
+function rollbackUnsaved(){
+  _touchedSites=[];_dirtySiteIds=[];_dirtyTMIds=[];_dirtyMemberIds=[];_dirtyRepairIds=[];
+  _renameTMs=[];_cfgDirty=false;
+  _deletedItemIds=[];_deletedRepairIds=[];_deletedSiteIds=[];_deletedTMIds=[];_deletedMemberIds=[];
+  _saveQueued=false;
+  if(_checkSaveTimer){clearTimeout(_checkSaveTimer);_checkSaveTimer=null;}
+  _checkPending=false;
+  hist=hist.filter(function(h){return h&&_knownHist[histKeyOf(h)];}); // 送れなかった履歴を捨てる
+  if(_lastServerData){applyLoadedData(JSON.parse(JSON.stringify(_lastServerData)));}
+  bumpGen();
+  try{rerenderCurrentScreen();}catch(e){console.warn(e);}
+}
 function markSiteTouched(siteId){ bumpGen(); if(siteId&&_touchedSites.indexOf(siteId)<0)_touchedSites.push(siteId); }
 function markSiteDirty(id){ bumpGen(); if(id&&_dirtySiteIds.indexOf(id)<0)_dirtySiteIds.push(id); }
 function markDirtyTM(id){ bumpGen(); if(id&&_dirtyTMIds.indexOf(id)<0)_dirtyTMIds.push(id); }
@@ -2356,6 +2371,7 @@ function cleanPhoto(p){
   return p;
 }
 function applyLoadedData(data){
+  try{_lastServerData=JSON.parse(JSON.stringify(data));}catch(e){}
   if(data.v)SERVER_V=data.v; // GAS側のバージョンを記録（送信方式の自動切替に使う）
   if(data.cfg&&typeof data.cfg==='object'){Object.assign(cfg, data.cfg);cfg.bg=cleanPhoto(cfg.bg);}
   if(Array.isArray(data.members)){
@@ -2592,15 +2608,9 @@ function saveAll(cb, silent){
       _deletedTMIds=_deletedTMIds.filter(function(id){return sentDelTM.indexOf(id)<0;});
       _deletedMemberIds=_deletedMemberIds.filter(function(id){return sentDelMembers.indexOf(id)<0;});
     } else {
-      // 失敗時は取り外した変更フラグを戻し、次回の保存で再送する
-      sentTouched.forEach(markSiteTouched);
-      sentDirtySites.forEach(markSiteDirty);
-      sentDirtyTM.forEach(markDirtyTM);
-      sentDirtyMembers.forEach(markDirtyMember);
-      sentDirtyRepairs.forEach(markDirtyRepair);
-      sentRenames.forEach(function(r){_renameTMs.push(r);});
-      if(sentCfg)_cfgDirty=true;
-      if(!silent)toast('⚠ 保存に失敗しました（通信エラー）');
+      // 失敗した操作は取り消す（スマホ内に残さない）。画面の数もサーバーの状態に戻す
+      rollbackUnsaved();
+      toast('⚠ 保存できませんでした。電波の良い所でやり直してください。');
     }
     if(cb)cb();
     // 保存中に来ていた保存要求を続けて実行（変更を取りこぼさない）
@@ -2659,6 +2669,10 @@ function gasAdjust(histEntry, itemAfterQty, type, amt, cb){
         return;
       }
       markHistKnown([histEntry]); // GAS側で履歴追記済み（saveAllで再送しない）
+      if(_lastServerData&&res.qty!=null){ // 取り消し用の控えにも成功分を反映
+        (_lastServerData.items||[]).forEach(function(x){if(x.id===histEntry.iid)x.qty=res.qty;});
+        if(Array.isArray(_lastServerData.hist))_lastServerData.hist.push(Object.assign({},histEntry,{after:res.qty}));
+      }
       // サーバーで確定した残数をローカルに反映（他ユーザーの同時操作分も正しく合算される）
       if(res.qty!=null){
         var it=findItem(histEntry.iid);
