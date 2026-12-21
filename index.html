@@ -331,6 +331,12 @@ var _deletedItemIds=[]; // ローカルで意図的に削除したアイテムID
 var _checkPending=false; // 準備チェックの保存待ち中フラグ（自動リロードブロック用）
 var _touchedSites=[]; // 今回変更した現場ID（GASマージ保存の対象範囲）
 var _deletedRepairIds=[]; // 今回削除した修理ID
+// 操作履歴の送信管理（F：保存時は「まだサーバーに無い履歴」だけを送る）
+// キーはGAS側 histKey と同じ ts_iid_user_type_amt
+var _knownHist={};        // サーバーにあると分かっている履歴のキー
+var _histLoadedOnce=false;// 初回読み込み済みか（初回はデモ用の初期履歴を捨てる）
+function histKeyOf(h){return [h.ts,h.iid,h.user,h.type,h.amt].join('_');}
+function markHistKnown(list){(list||[]).forEach(function(h){if(h)_knownHist[histKeyOf(h)]=true;});}
 var SERVER_V=1;          // GAS側のバージョン（getAll応答のvで判定。2以上でマージ送信・差分adjust）
 var _saveQueued=false;   // 保存中に来た保存要求を捨てずに、完了後に続けて実行するためのフラグ
 var _mutGen=0;           // ローカル変更の世代番号（応答待ち中の自動リロードで巻き戻らないための判定用）
@@ -2371,7 +2377,15 @@ function applyLoadedData(data){
     });
   }
   if(data.items&&Array.isArray(data.items)) items=data.items.map(function(x){x.photo=cleanPhoto(x.photo);return x;});
-  if(data.hist&&Array.isArray(data.hist)) hist=data.hist;
+  if(data.hist&&Array.isArray(data.hist)){
+    var srvKeys={};
+    data.hist.forEach(function(h){if(h)srvKeys[histKeyOf(h)]=true;});
+    // まだ送れていない手元の履歴（保存失敗など）は、再読み込みで消さずに残す
+    var keep=_histLoadedOnce?hist.filter(function(h){var k=histKeyOf(h);return !srvKeys[k]&&!_knownHist[k];}):[];
+    markHistKnown(data.hist);
+    hist=keep.concat(data.hist);
+    _histLoadedOnce=true;
+  }
   if(data.repairs&&Array.isArray(data.repairs)) repairs=data.repairs.map(function(r){r.photo=cleanPhoto(r.photo);return r;});
   GAS_LOADED=true;
 }
@@ -2438,6 +2452,9 @@ function startAutoReload(){
 }
 
 function silentReload(){
+  // 画面が見えていない（別アプリに切替・スリープ中）ときは通信しない。
+  // 通信量節約のため。画面に戻った時は visibilitychange から1回だけ読み込む
+  if(document.hidden)return;
   if(!GAS_LOADED)return;
   if(_saveInProgress)return;
   if(_checkPending)return; // 準備チェック保存待ち中はスキップ（未保存の✓を守る）
@@ -2509,7 +2526,14 @@ function saveAll(cb, silent){
   // 写真(base64)はスプレッドシートに保存しない（URLのみ保存）
   function stripPhoto(x){var p=x.photo||'';return Object.assign({},x,{photo:p.indexOf('data:')===0?'':p});}
 
-  var dataObj={hist:hist};
+  var sentHist=[];
+  var dataObj={};
+  if(SERVER_V>=2){
+    sentHist=hist.filter(function(h){return h&&!_knownHist[histKeyOf(h)];});
+    if(sentHist.length)dataObj.hist=sentHist;
+  } else {
+    dataObj.hist=hist; // 旧GAS向け：従来通り全件
+  }
   if(SERVER_V>=2){
     // ▼ v2: 変更したものだけ送る
     if(sentCfg)dataObj.cfg=cfg;
@@ -2560,6 +2584,7 @@ function saveAll(cb, silent){
     _saveInProgress=false;
     if(!silent)hideLoading();
     if(ok){
+      markHistKnown(sentHist); // 送れた履歴は次回から送らない
       // 送信できた削除IDを追跡リストから除去（送信中に増えた分は次回に持ち越し）
       _deletedItemIds=_deletedItemIds.filter(function(id){return sentDelItems.indexOf(id)<0;});
       _deletedRepairIds=_deletedRepairIds.filter(function(id){return sentDelRepairs.indexOf(id)<0;});
@@ -2633,6 +2658,7 @@ function gasAdjust(histEntry, itemAfterQty, type, amt, cb){
         fallbackSaveAll();
         return;
       }
+      markHistKnown([histEntry]); // GAS側で履歴追記済み（saveAllで再送しない）
       // サーバーで確定した残数をローカルに反映（他ユーザーの同時操作分も正しく合算される）
       if(res.qty!=null){
         var it=findItem(histEntry.iid);
