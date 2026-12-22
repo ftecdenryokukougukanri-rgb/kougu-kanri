@@ -345,6 +345,28 @@ var _dirtyTMIds=[], _deletedTMIds=[], _renameTMs=[]; // 工具マスターの変
 var _dirtyMemberIds=[], _deletedMemberIds=[];  // メンバーの変更・削除
 var _dirtyRepairIds=[];                        // 修理の変更
 var _cfgDirty=false;                           // アプリ設定の変更
+// フェーズ1-2：v3 GAS 向けの状態（SERVER_V>=3 のときだけ使う）
+var HIST_DAYS=90;               // G：getAll で読み込む履歴の日数（今ある工具の履歴はGAS側で全件残る）
+var FULL_RELOAD_MS=600000;      // H：rev が同じでも10分に1回は必ず全取得（手作業でシートを直した場合に備える）
+var _lastRev=null;              // H：手元データが対応しているサーバーの rev
+var _lastFullLoadAt=0;          // H：最後に getAll を適用した時刻
+var _adjPending=0;              // D：応答待ちの差分送信（v3）の件数
+var _saveAllRunning=false;      // D：saveAll の送信中フラグ（_saveInProgress を adjust と共用しているため区別用）
+var _rollbackReloadTimer=null;   // フェーズ1-2：取り消し直後の読み直しタイマー
+var ADJ_RETRY_DELAY_MS=2000;     // D：持出し・返却の送信に失敗したとき、同じ伝票番号で再送するまでの待ち時間
+// フェーズ1-2：_saveInProgress は「saveAll 送信中」か「adjust 応答待ちあり」のときだけ true にする
+function releaseSaveFlag(){ _saveInProgress=(_saveAllRunning||_adjPending>0); }
+// フェーズ1-2（H）：getAll の結果を適用したら rev と時刻を記録
+function noteFullLoad(data){
+  _lastRev=(data&&data.rev!=null&&!isNaN(Number(data.rev)))?Number(data.rev):null;
+  _lastFullLoadAt=Date.now();
+}
+// フェーズ1-2（H）：自分の書き込み応答の rev が「前回+1」のときだけ（＝間に他人の書き込みが無い）手元を最新とみなす
+function noteWriteRev(res){
+  if(SERVER_V<3||!res||res.rev==null||_lastRev==null)return;
+  var r=Number(res.rev);
+  if(!isNaN(r)&&r===_lastRev+1)_lastRev=r;
+}
 function bumpGen(){_mutGen++;}
 // 送れなかった操作は「なかったこと」にする（スマホ内に残さない）。
 // 最後にサーバーから読み込んだ状態に戻し、作業員は電波の良い所でやり直す。
@@ -358,8 +380,38 @@ function rollbackUnsaved(){
   _checkPending=false;
   hist=hist.filter(function(h){return h&&_knownHist[histKeyOf(h)];}); // 送れなかった履歴を捨てる
   if(_lastServerData){applyLoadedData(JSON.parse(JSON.stringify(_lastServerData)));}
+  // フェーズ1-2：控えに戻した手元は、どの rev とも一致するか分からない → 次の自動更新は必ず全取得
+  //（noteWriteRev は _lastRev が null の間は何もしないので、送信中だった書き込みの応答でも「最新」扱いにならない）
+  _lastRev=null;
+  // フェーズ1-2：取り消した操作が実はサーバーに届いていた場合（応答だけ失われた等）に備え、
+  // 3秒後に1回だけ読み直してサーバーの実際の数を表示する（やり直す前に正しい数が見えるように）。
+  // 通常の自動更新と同じ silentReload なので、操作中・保存中・画面が隠れている間は何もしない
+  if(SERVER_V>=3){
+    if(_rollbackReloadTimer)clearTimeout(_rollbackReloadTimer);
+    _rollbackReloadTimer=setTimeout(function(){_rollbackReloadTimer=null;silentReload();},3000);
+  }
   bumpGen();
   try{rerenderCurrentScreen();}catch(e){console.warn(e);}
+}
+// フェーズ1-2（S）：保存に成功し、手元に未送信の変更が一切無いときだけ、
+// 手元データを「サーバーと同じ状態」として取り消し用の控えに保存する。
+// （管理者の保存成功後に別操作が失敗しても、保存済みの変更が画面上で巻き戻らないように）
+function snapshotLocalAsServer(){
+  if(SERVER_V<3)return;
+  if(_saveQueued||_checkPending)return;
+  if(_saveAllRunning||_adjPending>0)return; // 送信中の操作がある間は控えにしない
+  if(_touchedSites.length||_dirtySiteIds.length||_dirtyTMIds.length||_dirtyMemberIds.length||_dirtyRepairIds.length||_renameTMs.length||_cfgDirty)return;
+  if(_deletedItemIds.length||_deletedRepairIds.length||_deletedSiteIds.length||_deletedTMIds.length||_deletedMemberIds.length)return;
+  for(var i=0;i<hist.length;i++){ if(hist[i]&&!_knownHist[histKeyOf(hist[i])])return; } // 未送信の履歴あり
+  function noB64(x){var p=(x&&x.photo)||'';if(typeof p==='string'&&p.indexOf('data:')===0)x.photo='';return x;}
+  try{
+    var snap=JSON.parse(JSON.stringify({
+      v:SERVER_V, rev:_lastRev, cfg:cfg, members:members, sites:sites, TM:TM, items:items,
+      hist:hist.filter(function(h){return h&&_knownHist[histKeyOf(h)];}), repairs:repairs
+    }));
+    snap.TM.forEach(noB64); snap.items.forEach(noB64); snap.repairs.forEach(noB64);
+    _lastServerData=snap;
+  }catch(e){console.warn('控えの保存に失敗',e);}
 }
 function markSiteTouched(siteId){ bumpGen(); if(siteId&&_touchedSites.indexOf(siteId)<0)_touchedSites.push(siteId); }
 function markSiteDirty(id){ bumpGen(); if(id&&_dirtySiteIds.indexOf(id)<0)_dirtySiteIds.push(id); }
@@ -1214,7 +1266,18 @@ function execAdjust(){
   }
   bumpGen(); // ローカル変更あり（応答待ち中の自動リロードで巻き戻らないように）
   var itemRemoved=(pendType==='in'&&item.qty<=0);
-  if(itemRemoved){
+  // フェーズ1-2（E）：v3 GAS では行削除をサーバー側（ロック内）で判定する。
+  // 画面からは即座に消すが、元に戻せるよう位置などを控えておく（markDeletedItem/saveAll は呼ばない）
+  var undo=null;
+  if(itemRemoved&&SERVER_V>=3){
+    undo={item:item, idx:items.indexOf(item), siteId:item.site, tool:null, toolIdx:-1};
+    if(undo.idx>=0)items.splice(undo.idx,1);
+    var us=findSite(item.site);
+    if(us&&us.tools&&item.ref){
+      var uti=us.tools.findIndex(function(x){return x.id===item.ref;});
+      if(uti>=0){undo.tool=us.tools.splice(uti,1)[0];undo.toolIdx=uti;}
+    }
+  } else if(itemRemoved){
     markDeletedItem(item.id); // マージ復活防止
     var idx=items.indexOf(item);
     if(idx>=0)items.splice(idx,1);
@@ -1231,11 +1294,55 @@ function execAdjust(){
   toast((pendType==='out'?'📤':'📥')+' '+ds+' '+ts+' '+curUser+'が'+item.name+' '+amt+item.unit+(pendType==='out'?'を持出し':'を返却'));
   renderContent();
   // 削除が発生した場合はsaveAllのみ（gasAdjustとの競合を防ぐ）。通常は差分送信のみ
-  if(itemRemoved){
+  if(undo){
+    // フェーズ1-2（E）：0本になる返却はサーバーに「0なら行を消す」を依頼。失敗時は gasAdjust 内で取り消し
+    gasAdjust(hEntry, 0, 'in', amt, null, {removeIfZero:true, onResult:function(res){ finishRemoveIfZero(undo, hEntry, res); }});
+  } else if(itemRemoved){
     saveAll(null, true);
   } else {
     gasAdjust(hEntry, item.qty, pendType, amt, null);
   }
+}
+// フェーズ1-2（E）：0本返却（removeIfZero）の応答を反映する
+function finishRemoveIfZero(undo, hEntry, res){
+  var item=undo.item, id=item.id;
+  // removed が無い応答（想定外）は qty で判断する
+  var restored=(res.removed===false)||(res.removed!==true&&!res.notFound&&res.qty>0);
+  var i, s=findSite(undo.siteId);
+  if(restored){
+    // 他の人が同時に持出していた → 行は消えていない。元の位置に戻してサーバーの残数にする
+    var q=parseInt(res.qty)||0;
+    var cur=findItem(id); // 取り消し（rollbackUnsaved）で既に戻っている場合はそれを使う
+    if(cur){cur.qty=q;}
+    else{
+      item.qty=q;
+      items.splice(Math.max(0,Math.min(undo.idx,items.length)),0,item);
+    }
+    if(undo.tool&&s&&s.tools&&!s.tools.some(function(x){return x.id===undo.tool.id;})){
+      s.tools.splice(Math.max(0,Math.min(undo.toolIdx,s.tools.length)),0,undo.tool);
+    }
+    hEntry.after=q;
+    bumpGen();
+    toast('他の人の持出しがあったため、一覧に残しました');
+    renderContent();
+    return;
+  }
+  // サーバーで行が消えた（または既に無い）→ 控えからも除く
+  if(_lastServerData&&Array.isArray(_lastServerData.items)){
+    _lastServerData.items=_lastServerData.items.filter(function(x){return x.id!==id;});
+  }
+  var needSave=false;
+  // 応答待ちの間に取り消し（rollbackUnsaved）で戻っていた場合も消す
+  var spliced=false;
+  for(i=items.length-1;i>=0;i--){ if(items[i].id===id){items.splice(i,1);spliced=true;} }
+  if(res.removed!==true&&!res.notFound){markDeletedItem(id);needSave=true;} // 想定外の応答：従来どおり saveAll で行を消す
+  if(s&&s.tools&&item.ref){
+    var ti=s.tools.findIndex(function(x){return x.id===item.ref;});
+    if(ti>=0){s.tools.splice(ti,1);}
+    if((ti>=0||undo.tool)&&!res.toolRemoved){markSiteDirty(s.id);needSave=true;} // 現場の工具表の行だけ保存（フェーズ1-2：GASが同じロック内で外した場合＝toolRemoved は不要）
+  }
+  if(needSave||spliced)renderContent();
+  if(needSave)saveAll(null,true);
 }
 
 // ============================================================
@@ -2287,15 +2394,40 @@ function hideLoading(){
 }
 
 // GAS GETリクエスト
+// フェーズ1-2：通信の待ち時間の上限。電波の切替などで応答が永久に返らないと、
+// 保存中フラグが立ったままになり自動更新も保存も止まるため、40秒で打ち切って「通信失敗」として扱う。
+// （AbortController が無い古いブラウザでは従来どおり打ち切らない）
+var GAS_TIMEOUT_MS=40000;
+// fetch して JSON を cb(err,data) に返す。cb は必ず1回だけ呼ぶ（打ち切り後に届いた応答は捨てる）
+function gasFetchJson(url, opts, cb, timeoutMs){
+  var done=false, timer=null, ac=null;
+  function finish(err,d){
+    if(done)return;
+    done=true;
+    if(timer){clearTimeout(timer);timer=null;}
+    // cb 内の例外で cb がもう一度呼ばれないよう、例外は外に投げ直してエラーとして記録だけする
+    try{cb(err,d);}catch(e){setTimeout(function(){throw e;},0);}
+  }
+  if(typeof AbortController==='function'){
+    try{ac=new AbortController();opts.signal=ac.signal;}catch(e){ac=null;}
+    if(ac){
+      timer=setTimeout(function(){
+        timer=null;
+        try{ac.abort();}catch(e){}
+        finish(new Error('timeout'),null);
+      },timeoutMs||GAS_TIMEOUT_MS);
+    }
+  }
+  fetch(url,opts)
+    .then(function(r){return r.json();})
+    .then(function(d){finish(null,d);},function(e){finish(e,null);});
+}
 function gasGet(params, cb){
   var url=GAS_URL+'?';
   var parts=[];
   Object.keys(params).forEach(function(k){parts.push(encodeURIComponent(k)+'='+encodeURIComponent(params[k]));});
   url+=parts.join('&');
-  fetch(url,{redirect:'follow'})
-    .then(function(r){return r.json();})
-    .then(function(d){cb(null,d);})
-    .catch(function(e){cb(e,null);});
+  gasFetchJson(url,{redirect:'follow'},cb); // フェーズ1-2：40秒で打ち切り・cb は1回だけ
 }
 
 // GAS POSTリクエスト
@@ -2340,21 +2472,19 @@ function uploadPhoto(kind, base64data, cb){
       return;
     }
     cb(null,res.url);
-  });
+  },90000); // フェーズ1-2：写真は送る量が多いので打ち切りまで90秒待つ
 }
 
 // GAS POST（レスポンスをJSONとして読み取る版）
 // gasPostはno-corsで送るためレスポンスが読めない。
 // アップロードはURLを受け取る必要があるため、こちらは通常モードでPOSTする。
-function gasPostJson(body, cb){
-  fetch(GAS_URL,{
+// フェーズ1-2：40秒（timeoutMs 指定時はその時間）で打ち切り、cb は必ず1回だけ呼ぶ
+function gasPostJson(body, cb, timeoutMs){
+  gasFetchJson(GAS_URL,{
     method:'POST',
     headers:{'Content-Type':'text/plain'},
     body:JSON.stringify(body)
-  })
-  .then(function(r){return r.json();})
-  .then(function(d){cb(null,d);})
-  .catch(function(e){cb(e,null);});
+  },cb,timeoutMs);
 }
 
 // ============================================================
@@ -2416,7 +2546,7 @@ function rerenderCurrentScreen(){
 
 function loadAll(){
   showLoading('データを読み込んでいます...');
-  gasGet({action:'getAll'},function(err,data){
+  gasGet({action:'getAll',histDays:HIST_DAYS},function(err,data){ // フェーズ1-2（G）：履歴は90日分＋今ある工具の分
     hideLoading();
     if(err||!data||data.error){
       console.warn('GAS接続失敗、ローカルデータで続行',err);
@@ -2427,6 +2557,7 @@ function loadAll(){
       return;
     }
     applyLoadedData(data);
+    noteFullLoad(data); // フェーズ1-2（H）
     applyStyle();
     renderNameScreen();
     startAutoReload(); // 自動リロード開始
@@ -2440,7 +2571,7 @@ function loadAll(){
 function refreshData(){
   showLoading('データを更新しています...');
   var gen=_mutGen; // リクエスト時点のローカル変更世代
-  gasGet({action:'getAll'},function(err,data){
+  gasGet({action:'getAll',histDays:HIST_DAYS},function(err,data){ // フェーズ1-2（G）
     hideLoading();
     if(err||!data||data.error){
       toast('⚠ 更新に失敗しました');
@@ -2453,6 +2584,7 @@ function refreshData(){
       return;
     }
     applyLoadedData(data);
+    noteFullLoad(data); // フェーズ1-2（H）
     reconcileDeletedItems(data);
     rerenderCurrentScreen();
     toast('✅ 最新データに更新しました');
@@ -2467,31 +2599,54 @@ function startAutoReload(){
   _autoReloadTimer=setInterval(silentReload, AUTO_RELOAD_MS);
 }
 
-function silentReload(){
+// フェーズ1-2：自動リロードを見送る条件（リクエスト前と rev 応答後の両方で使う）
+function silentReloadBlocked(){
   // 画面が見えていない（別アプリに切替・スリープ中）ときは通信しない。
   // 通信量節約のため。画面に戻った時は visibilitychange から1回だけ読み込む
-  if(document.hidden)return;
-  if(!GAS_LOADED)return;
-  if(_saveInProgress)return;
-  if(_checkPending)return; // 準備チェック保存待ち中はスキップ（未保存の✓を守る）
-  if(_photoUploadPending)return;
+  if(document.hidden)return true;
+  if(!GAS_LOADED)return true;
+  if(_saveInProgress)return true;
+  if(_checkPending)return true; // 準備チェック保存待ち中はスキップ（未保存の✓を守る）
+  if(_photoUploadPending)return true;
   // モーダルが開いている間はスキップ（操作中のデータが消えるのを防ぐ）
-  if(document.getElementById('modal-bg').classList.contains('show'))return;
+  if(document.getElementById('modal-bg').classList.contains('show'))return true;
   // クロップオーバーレイが開いている間もスキップ
-  if(document.getElementById('crop-overlay'))return;
+  if(document.getElementById('crop-overlay'))return true;
+  return false;
+}
+function silentReload(){
+  if(silentReloadBlocked())return;
 
   var gen=_mutGen; // リクエスト時点のローカル変更世代
-  gasGet({action:'getAll'},function(err,data){
-    if(err||!data||data.error)return; // 失敗は無視
-    // 応答待ちの数秒間に操作・保存が始まっていたら、この（古い）応答は捨てる。
-    // リクエスト開始時のチェックだけでは、応答が返るまでの間の操作を守れないため
-    if(gen!==_mutGen||_saveInProgress||_checkPending||_photoUploadPending)return;
-    if(document.getElementById('modal-bg').classList.contains('show'))return;
-    if(document.getElementById('crop-overlay'))return;
-    applyLoadedData(data);
-    reconcileDeletedItems(data);
-    rerenderCurrentScreen();
-  });
+  function fullLoad(){
+    gasGet({action:'getAll',histDays:HIST_DAYS},function(err,data){ // フェーズ1-2（G）
+      if(err||!data||data.error)return; // 失敗は無視
+      // 応答待ちの数秒間に操作・保存が始まっていたら、この（古い）応答は捨てる。
+      // リクエスト開始時のチェックだけでは、応答が返るまでの間の操作を守れないため
+      if(gen!==_mutGen||_saveInProgress||_checkPending||_photoUploadPending)return;
+      if(document.getElementById('modal-bg').classList.contains('show'))return;
+      if(document.getElementById('crop-overlay'))return;
+      applyLoadedData(data);
+      noteFullLoad(data); // フェーズ1-2（H）
+      reconcileDeletedItems(data);
+      rerenderCurrentScreen();
+    });
+  }
+  // フェーズ1-2（H）：v3 GAS では、まず rev（極小応答）だけ確認し、変化が無ければ全取得しない
+  if(SERVER_V>=3&&_lastRev!=null){
+    gasGet({action:'rev'},function(err,r){
+      if(err)return; // 通信失敗は無視（次回に再確認）
+      // 応答待ちの間に操作が始まっていたら何もしない（既存と同じ世代チェック）
+      if(gen!==_mutGen||silentReloadBlocked())return;
+      var rv=(r&&r.rev!=null)?Number(r.rev):NaN;
+      // rev が同じで、最後の全取得から10分以内なら全取得しない
+      if(!isNaN(rv)&&rv===_lastRev&&Date.now()-_lastFullLoadAt<FULL_RELOAD_MS)return;
+      // rev が変わった／rev が読めない（GASが古い版に戻った等）／10分経過 → 全取得
+      fullLoad();
+    });
+    return;
+  }
+  fullLoad();
 }
 
 // ローカル削除したアイテムがリロードで復活しないよう除外し、
@@ -2521,6 +2676,7 @@ function saveAll(cb, silent){
   if(!GAS_LOADED) { if(cb)cb(); return; }
   if(_saveInProgress){ _saveQueued=true; if(cb)cb(); return; } // 実行中なら完了後に自動で続けて保存
   _saveInProgress=true;
+  _saveAllRunning=true; // フェーズ1-2
   if(!silent)showLoading('保存中...');
 
   // 送信分のスナップショット。
@@ -2597,7 +2753,8 @@ function saveAll(cb, silent){
 
   var payload={action:'saveAll',data:dataObj};
   function onDone(ok){
-    _saveInProgress=false;
+    _saveAllRunning=false;
+    releaseSaveFlag(); // フェーズ1-2：v3 の adjust 応答待ちが残っていれば自動リロードのブロックを続ける（無ければ従来どおり false）
     if(!silent)hideLoading();
     if(ok){
       markHistKnown(sentHist); // 送れた履歴は次回から送らない
@@ -2613,8 +2770,12 @@ function saveAll(cb, silent){
       toast('⚠ 保存できませんでした。電波の良い所でやり直してください。');
     }
     if(cb)cb();
+    // フェーズ1-2（S）：未送信の変更が無ければ、今の手元を取り消し用の控えにする。
+    // cb（準備チェックの _checkPending 解除）の後で行う（先に呼ぶと準備チェックの保存後は控えが作られないため）
+    if(ok)snapshotLocalAsServer();
     // 保存中に来ていた保存要求を続けて実行（変更を取りこぼさない）
-    if(_saveQueued){_saveQueued=false;saveAll(null,true);}
+    // フェーズ1-2：v3 の adjust 応答待ち中なら、その完了時に実行する（gasAdjust 側で処理）
+    if(_saveQueued&&!_saveInProgress){_saveQueued=false;saveAll(null,true);}
   }
   gasPostJson(payload, function(err, res){
     if(err||!res||res.status!=='ok'){
@@ -2625,10 +2786,12 @@ function saveAll(cb, silent){
           console.warn('保存失敗（リトライ）',err2,res2);
           onDone(false);
         } else {
+          noteWriteRev(res2); // フェーズ1-2（H）
           onDone(true);
         }
       });
     } else {
+      noteWriteRev(res); // フェーズ1-2（H）
       onDone(true);
     }
   });
@@ -2642,7 +2805,8 @@ function saveAll(cb, silent){
 //   応答で確定後の残数が返るため、ローカル表示もサーバーと一致させる。
 // 旧 GAS: 従来の絶対値方式（no-cors）で送る（後方互換）。
 // ============================================================
-function gasAdjust(histEntry, itemAfterQty, type, amt, cb){
+// フェーズ1-2：opts（省略可）= {removeIfZero:true, onResult:function(res){}}（v3 のときだけ使う）
+function gasAdjust(histEntry, itemAfterQty, type, amt, cb, opts){
   if(!GAS_LOADED){if(cb)cb();return;}
   _saveInProgress=true; // 送信完了まで自動リロードをブロック（巻き戻り防止）
 
@@ -2655,6 +2819,68 @@ function gasAdjust(histEntry, itemAfterQty, type, amt, cb){
     saveAll(cb, true);
   }
 
+  // ▼ フェーズ1-2（D）：v3 GAS。伝票番号（opId）付きで送り、失敗したら同じ opId で1回だけ再送。
+  //   GAS は同じ opId を2回目以降は記録しない（応答だけ失われた場合の二重記録防止）。
+  //   再送も失敗したら現場まるごと保存（fallbackSaveAll）はせず、操作を取り消す。
+  if(SERVER_V>=3){
+    _adjPending++;
+    var opId='op_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);
+    var body={action:'adjust', hist:histEntry, itemId:histEntry.iid, type:type, amt:amt, opId:opId};
+    if(opts&&opts.removeIfZero)body.removeIfZero=true;
+    var finished=false;
+    var endFlag=function(){
+      if(finished)return false; finished=true;
+      _adjPending=Math.max(0,_adjPending-1);
+      releaseSaveFlag(); // 他に送信中のものが無ければ false
+      return true;
+    };
+    var onOk=function(res){
+      if(!endFlag())return;
+      markHistKnown([histEntry]); // GAS側で履歴追記済み（saveAllで再送しない）
+      // 応答待ちの間に別の操作の失敗で取り消し（rollbackUnsaved）が走り、手元の履歴から消えていたら戻す
+      var hk=histKeyOf(histEntry);
+      if(!hist.some(function(h){return h&&histKeyOf(h)===hk;}))hist.unshift(histEntry);
+      if(!res.dup)noteWriteRev(res); // H：再送で dup が返った場合は rev を進めない（次の確認で全取得）
+      if(_lastServerData&&res.qty!=null){ // 取り消し用の控えにも成功分を反映
+        (_lastServerData.items||[]).forEach(function(x){if(x.id===histEntry.iid)x.qty=res.qty;});
+        if(Array.isArray(_lastServerData.hist))_lastServerData.hist.push(Object.assign({},histEntry,{after:res.qty}));
+      }
+      // サーバーで確定した残数をローカルに反映（他ユーザーの同時操作分も正しく合算される）
+      if(res.qty!=null){
+        histEntry.after=res.qty;
+        var it=findItem(histEntry.iid);
+        if(it&&it.qty!==res.qty){
+          it.qty=res.qty;
+          renderContent();
+        }
+      }
+      if(opts&&opts.onResult){try{opts.onResult(res);}catch(e){console.warn(e);}}
+      if(cb)cb();
+      if(_saveQueued&&!_saveInProgress){_saveQueued=false;saveAll(null,true);} // 待たせていた保存を実行
+    };
+    var onFail=function(){
+      if(!endFlag())return;
+      // 送れなかった操作は取り消す（スマホ内に残さない）。画面の数もサーバーの状態に戻す
+      rollbackUnsaved();
+      toast('⚠ 保存できませんでした。電波の良い所でやり直してください。');
+      if(cb)cb();
+    };
+    gasPostJson(body,function(err,res){
+      if(!err&&res&&res.status==='ok'){onOk(res);return;}
+      console.warn('adjust失敗（1回目）、2秒後に同じ伝票番号で再送...',err,res);
+      // フェーズ1-2：電波が不安定な直後にすぐ再送しても失敗しやすいため、2秒待ってから再送する。
+      // 待つ間も _adjPending は減らさない（＝_saveInProgress のまま自動更新を止める）。
+      // 始めた操作の再送なので、画面が隠れていても（スリープ等）送る。
+      setTimeout(function(){
+        gasPostJson(body,function(err2,res2){
+          if(!err2&&res2&&res2.status==='ok'){onOk(res2);return;}
+          console.warn('adjust失敗（再送）',err2,res2);
+          onFail();
+        });
+      },ADJ_RETRY_DELAY_MS);
+    });
+    return;
+  }
   if(SERVER_V>=2){
     gasPostJson({
       action:'adjust',
