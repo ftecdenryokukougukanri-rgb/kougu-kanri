@@ -3279,11 +3279,11 @@ function hitCountHtml(n, tokens){
 //   _grpOpen[scr]：検索語なしで開いているグループ（true/false。未設定は閉じる。修理は選択中を開く）
 //   _grpClosed[scr]：検索語ありで閉じたグループ
 // ============================================================
-var _grpOn=true;
-try{_grpOn=localStorage.getItem('kougu_group')!=='0';}catch(e){}
+var _grpOn=true; // 2026-12-23 中山さんの判断：いつも品名でまとめる（切り替えボタンは出さない。前に OFF にした端末も ON に戻す）
 var _grpOpen={}, _grpClosed={};
 function grpReset(scr){_grpOpen[scr]={};_grpClosed[scr]={};}
 function grpBtnHtml(scr){
+  return ''; // 2026-12-23：切り替えボタンは出さない（機能を減らす）
   return '<button type="button" class="grp-toggle" onclick="toggleGroup(\''+scr+'\')" style="padding:6px 14px;border-radius:16px;border:1px solid '+(_grpOn?'#1a56db':'#e2e8f0')+';background:'+(_grpOn?'#1a56db':'#fff')+';color:'+(_grpOn?'#fff':'#475569')+';font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;margin-right:6px">≡ 品名でまとめる</button>';
 }
 function toggleGroup(scr){
@@ -3443,7 +3443,7 @@ function renderTMModal(){
   var activeRows={};
   kanas.forEach(function(k){var r=getKanaRow(k);if(r)activeRows[r]=true;});
   var h='<div class="modal-title">🔧 工具管理（全体）</div><div class="modal-sub">全体の工具・写真・総数を管理します</div>';
-  h+='<div style="display:flex;justify-content:flex-end;margin-bottom:6px">'+grpBtnHtml('tm')+'</div>'; // フェーズ2：品名でまとめる
+  // 2026-12-23：「≡ 品名でまとめる」の切り替えは無し（いつもまとめる）
   h+=searchBoxHtml({id:'srch-tm',value:_tmSearch}); // フェーズ2：共通の検索欄（✕・🎤）
   h+='<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">';
   KANA_ROWS.forEach(function(r){
