@@ -104,6 +104,9 @@ input,select{font-family:inherit}
 .qty-btn{padding:11px 0;background:#fff;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
 .qty-btn.active{background:#1a56db;color:#fff;border:none}
 .kana-wrap{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+/* フェーズ2：検索（一致部分の色・検索欄のボタン） */
+.hl{background:#fde68a;color:inherit;border-radius:2px;padding:0}
+.srch-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border:none;background:transparent;border-radius:50%;font-size:18px;color:#64748b;cursor:pointer;padding:0;font-family:inherit;line-height:44px;text-align:center}
 .kana-btn{padding:5px 9px;font-size:12px;font-weight:600;border:1px solid #e2e8f0;border-radius:20px;color:#64748b;background:#fff;cursor:pointer;font-family:inherit}
 .kana-btn.active{background:#1a56db;color:#fff;border-color:#1a56db}
 .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;font-size:14px;font-weight:600;line-height:1.45;padding:10px 18px;border-radius:18px;white-space:normal;overflow-wrap:anywhere;text-align:center;width:max-content;opacity:0;transition:opacity .25s;z-index:200;pointer-events:none;max-width:92%;box-sizing:border-box}
@@ -122,8 +125,8 @@ input,select{font-family:inherit}
 .load-fail-btn{width:100%;min-height:52px;background:#1a56db;color:#fff;border:none;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
 .load-fail-auto{font-size:13px;color:#64748b;margin-top:12px}
 /* フェーズ3（監査対応 S6）：工具名は1行目に品名、2行目に仕様（【…】から後ろ）。「…」で切らない */
-.nm-hin{font-weight:700;color:#1e293b;line-height:1.3;overflow-wrap:anywhere}
-.nm-spec{font-weight:600;color:#475569;line-height:1.3;margin-top:1px;overflow-wrap:anywhere}
+.nm-hin{display:block;font-weight:700;color:#1e293b;line-height:1.3;overflow-wrap:anywhere}
+.nm-spec{display:block;font-weight:600;color:#475569;line-height:1.3;margin-top:1px;overflow-wrap:anywhere}
 @keyframes spin{to{transform:rotate(360deg)}}
 .admin-btn{width:100%;display:flex;align-items:center;padding:16px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-bottom:9px;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 1px 4px rgba(0,0,0,.04)}
 .admin-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-right:13px;flex-shrink:0}
@@ -691,22 +694,28 @@ function failBannerOk(){
   var b=document.getElementById('fail-banner'); if(!b)return;
   b.style.display='none'; b.classList.remove('pulse'); _failAttn=false;
 }
-// フェーズ3（監査対応 S6）：工具名を品名と仕様に分ける。最初の【（先頭以外）から後ろが仕様。【…】が無ければ品名だけ
-function nameParts(name){
-  var s=(name==null)?'':String(name), i=s.indexOf('\u3010');
-  if(i>0&&s.indexOf('\u3011',i)>i){var hin=s.slice(0,i).replace(/[\s\u3000]+$/,'');if(hin)return {hin:hin,spec:s.slice(i)};}
-  return {hin:s,spec:''};
+// フェーズ3（監査対応 S6）＋フェーズ2：工具名の2行表示。分け方はフェーズ2の parseToolName（品名でまとめると同じ）。
+//   1行目＝品名（最初の【の前。後ろの空白は除く）、2行目＝仕様（最初の【から後ろ全部、かっこ付き＝文字を落とさない）。
+//   【が無い・【で始まる（品名が空）→ 1行。保存する名前は変えない。
+//   戻り値 {hin, spec, e:品名の終わりの位置, at:仕様の始まりの位置}（検索の色付けを名前全体で付けるため）
+function nameLines(name){
+  var s=(name==null)?'':String(name), p=parseToolName(s), e=p.hin.replace(/[\s\u3000]+$/,'').length;
+  if(!p.hasSpec||!e)return {hin:s,spec:'',e:s.length,at:s.length};
+  return {hin:s.slice(0,e),spec:s.slice(p.hin.length),e:e,at:p.hin.length};
 }
-// 2行の工具名の HTML（hinPx：品名の文字の大きさ、specPx：仕様の文字の大きさ）
-function nameHtml(name, hinPx, specPx){
-  var p=nameParts(name);
-  var h='<div class="nm-hin" style="font-size:'+hinPx+'px">'+esc(p.hin)+'</div>';
-  if(p.spec)h+='<div class="nm-spec" style="font-size:'+specPx+'px">'+esc(p.spec)+'</div>';
+// 2行の工具名の HTML（hinPx：品名の文字の大きさ、specPx：仕様の文字の大きさ、
+//   toks：検索語（あれば一致した所に色。名前全体で探すので品名と仕様にまたがっても付く）、hinAfter：品名の行の後ろに足す HTML）
+function nameHtml(name, hinPx, specPx, toks, hinAfter){
+  var s=(name==null)?'':String(name), L=nameLines(s), mg=(toks&&toks.length)?hlRanges(s,toks):[];
+  var h='<span class="nm-hin" style="font-size:'+hinPx+'px">'+hlSlice(s,mg,0,L.e)+(hinAfter||'')+'</span>';
+  if(L.spec)h+='<span class="nm-spec" style="font-size:'+specPx+'px">'+hlSlice(s,mg,L.at,s.length)+'</span>';
   return h;
 }
 // フェーズ3：page={id, reopen, onLeave}（戻る操作用のページの連なり _navChain を更新する）
 function modalIsOpen(){var m=document.getElementById('modal-bg');return !!(m&&m.classList.contains('show'));}
 function showModal(html, page){
+  stopVoice(); // フェーズ2：画面が変わったら音声検索を止める
+  _isComposing=false; // フェーズ2（レビュー2回目 M1）：入力欄が作り直されると compositionend が来ないことがある
   page=page||{id:'_anon'};
   if(!modalIsOpen()){_navChain=[page];}
   else{
@@ -719,6 +728,9 @@ function showModal(html, page){
   document.getElementById('modal-content').innerHTML=html;document.getElementById('modal-bg').className='modal-bg show';
 }
 function closeModal(){
+  stopVoice(); // フェーズ2：戻る操作で閉じた場合も止める
+  _isComposing=false; // フェーズ2（レビュー2回目 M1）
+  srchCancel(); // フェーズ2（レビュー2回目 M3）：閉じた画面の検索の待ちを捨てる
   _navChain=[]; // フェーズ3
   var ae=document.activeElement;
   if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'))ae.blur();
@@ -1600,7 +1612,7 @@ function openRepairEdit(rid){
   h+='<input type="file" id="repair-photo-cam" accept="image/*" capture="environment" style="display:none" onchange="handleRepairPhoto(event)">';
   h+='<label class="lbl">工具を選択 <span id="rep-tm-selected" style="font-size:11px;color:#1a56db;font-weight:600;margin-left:6px"></span></label>';
   h+='<input type="hidden" id="rep-tm" value="'+(r?r.tmId:'')+'">';
-  h+='<input id="srch-rep" type="text" placeholder="🔍 工具名で検索（2文字以上）..." value="" oninput="searchInput(\'srch-rep\',\'_repSearch\',renderRepTmPicker)" oncompositionstart="onCompStart()" oncompositionend="onCompEnd(\'srch-rep\',\'_repSearch\',renderRepTmPicker)" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;margin-bottom:8px;font-family:inherit;box-sizing:border-box">';
+  h+=searchBoxHtml({id:'srch-rep',value:''}); // フェーズ2：共通の検索欄（✕・🎤）
   h+='<div id="rep-tm-picker"></div>';
   h+='<label class="lbl">どこの現場で修理が必要となったか</label>';
   h+='<select id="rep-site" class="sel">';
@@ -1622,21 +1634,24 @@ function openRepairEdit(rid){
   h+='<button class="btn-primary" onclick="saveRepair()">保存</button>';
   h+='</div>';
   showModal(h,{id:'repedit:'+(_repairEditId||'new'),reopen:function(){openRepairEdit(rid);}}); // フェーズ3（reopen は画面内の「戻る」と同じ openRepairEdit）
-  _repKanaRow=''; _repKana=''; _repNum=''; _repSearch='';
+  srchCancel(); _repKanaRow=''; _repKana=''; _repNum=''; _repSearch=''; // レビュー2回目 M3：srchCancel
+  grpReset('rep'); // フェーズ2
   renderRepTmPicker();
+  srchMark('srch-rep');
   setTimeout(onRepTmChange,50);
 }
 var _repKanaRow='', _repKana='', _repNum='', _repSearch='';
 function renderRepTmPicker(){
+  srchFlush(); // レビュー2回目 M3
   var picker=document.getElementById('rep-tm-picker'); if(!picker)return;
+  stopVoice(); // フェーズ2：結果欄の再描画のたびに音声を止める
   var curId=document.getElementById('rep-tm').value;
   var kanas=TM.reduce(function(a,t){(t.yomis||[t.yomi||'']).forEach(function(y){if(y&&a.indexOf(y)<0)a.push(y);});return a;},[]).sort();
   var activeRows={};
   kanas.forEach(function(k){var r=getKanaRow(k);if(r)activeRows[r]=true;});
-  var disp=_repKana?TM.filter(function(t){return (t.yomis||[t.yomi||'']).indexOf(_repKana)>=0;}):(_repKanaRow?TM.filter(function(t){return (t.yomis||[t.yomi||'']).some(function(y){return getKanaRow(y)===_repKanaRow;});}):TM);
-  if(_repSearch)disp=disp.filter(function(t){return matchSearch(t.name,_repSearch);});
-  if(_repNum)disp=disp.filter(function(t){return matchNum(t.name,_repNum);});
-  var h=bigListBtnHtml('rep');
+  // フェーズ2：絞り込み・並べ替えは共通の tmFilter
+  var res=tmFilter(TM,{q:_repSearch,composing:srchComposing('srch-rep'),kana:_repKana,kanaRow:_repKanaRow,num:_repNum});
+  var h=bigListBtnHtml('rep',grpBtnHtml('rep'));
   h+='<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">';
   KANA_ROWS.forEach(function(r){
     if(!activeRows[r.head])return;
@@ -1658,24 +1673,30 @@ function renderRepTmPicker(){
     }
   }
   h+=renderNumRow('addRepNum','clearRepNum',_repNum);
+  h+=hitCountHtml(res.rows.length,res.tokens);
   h+='<div id="rep-tm-list" style="'+bigListStyle('200px','148px')+'background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;overflow-y:auto;margin-bottom:12px">';
-  if(!disp.length){h+='<div style="padding:20px;text-align:center;color:#94a3b8;font-size:12px">該当する工具がありません</div>';}
-  disp.forEach(function(t){
-    var sel=curId===t.id;
-    var photo=t.photo||'';
-    var img=isPhoto(photo)?'<img src="'+thumbUrl(photo,200)+'" loading="lazy" style="width:36px;height:24px;border-radius:6px;object-fit:contain;background:#fff;border:1px solid #e2e8f0;flex-shrink:0;margin-right:9px">':'<div style="width:36px;height:24px;border-radius:6px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-right:9px">🔧</div>';
-    h+='<div onclick="selectRepTm(\''+t.id+'\')" style="display:flex;align-items:center;padding:8px 6px;border-bottom:1px solid #f1f5f9;cursor:pointer;'+(sel?'background:#eff6ff;border-radius:6px;':'')+'">';
-    h+=img;
-    h+='<div style="flex:1;font-size:13px;color:#1e293b;font-weight:'+(sel?'700':'500')+'">'+esc(t.name)+'</div>';
-    if(sel)h+='<span style="font-size:14px;color:#1a56db">✓</span>';
-    h+='</div>';
-  });
+  if(!res.rows.length){h+=zeroHitHtml({id:'srch-rep',clearFilter:(_repKana||_repKanaRow||_repNum)?'clearRepFilters':''});}
+  else{
+    var openIds={}; if(curId)openIds[curId]=true; // 選択中の工具のグループは検索語なしでも開く
+    h+=tmListHtml('rep',res,function(t,ctx){
+      var sel=curId===t.id;
+      var photo=t.photo||'';
+      var img=isPhoto(photo)?'<img src="'+thumbUrl(photo,200)+'" loading="lazy" style="width:36px;height:24px;border-radius:6px;object-fit:contain;background:#fff;border:1px solid #e2e8f0;flex-shrink:0;margin-right:9px">':'<div style="width:36px;height:24px;border-radius:6px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-right:9px">🔧</div>';
+      var r='<div class="rep-tm-row" data-tmid="'+t.id+'" onclick="selectRepTm(\''+t.id+'\')" style="display:flex;align-items:center;padding:8px 6px;border-bottom:1px solid #f1f5f9;cursor:pointer;'+(sel?'background:#eff6ff;border-radius:6px;':'')+'">';
+      r+=img;
+      r+='<div style="flex:1;min-width:0;font-size:13px;color:#1e293b;font-weight:'+(sel?'700':'500')+'">'+(ctx.inGroup?ctx.label:nameHtml(t.name,13,12,ctx.tokens))+ctx.yomi+'</div>'; // フェーズ3（監査対応 S6）：2行（まとめの中は仕様だけ）
+      if(sel)r+='<span style="font-size:14px;color:#1a56db">✓</span>';
+      r+='</div>';
+      return r;
+    },{openIds:openIds});
+  }
   h+='</div>';
   picker.innerHTML=h;
-  // 選択中の工具名を表示
+  // 選択中の工具名を表示（名前全体）
   var lbl=document.getElementById('rep-tm-selected');
   if(lbl){var tm=curId?findTM(curId):null;lbl.textContent=tm?'→ '+tm.name:'';}
 }
+function clearRepFilters(){_repKana='';_repKanaRow='';_repNum='';renderRepTmPicker();} // フェーズ2
 function setRepKanaRow(r){_repKanaRow=r;_repKana='';renderRepTmPicker();}
 function setRepKana(k){_repKana=k;renderRepTmPicker();}
 function clearRepKana(){_repKanaRow='';_repKana='';renderRepTmPicker();}
@@ -1804,7 +1825,7 @@ function saveRepair(){
 // ============================================================
 // 会社在庫
 // ============================================================
-function openCompanyStock(){_csKana='';_csKanaRow='';_csSearch='';_csNum='';renderCompanyStock();}
+function openCompanyStock(){srchCancel();_csKana='';_csKanaRow='';_csSearch='';_csNum='';grpReset('cs');renderCompanyStock();} // フェーズ2：まとめの開閉も初期化
 // 工具1種類ぶんの在庫情報（一覧の行と詳細ページで共用）
 function csToolInfo(tm){
   var totalAtSites=0, sitesWithTool=[];
@@ -1819,13 +1840,15 @@ function csToolInfo(tm){
   return {totalAtSites:totalAtSites,sitesWithTool:sitesWithTool,inRep:inRep,inCompany:inCompany,low:inCompany<=5};
 }
 // 会社在庫の1行分のHTML（タップでその工具の詳細ページを開く）
-function csToolRowHtml(tm){
+function csToolRowHtml(tm,ctx){
   var ci=csToolInfo(tm);
+  ctx=ctx||{label:esc(tm.name),yomi:''}; // フェーズ2：まとめの中では仕様、色付け、「読み：」
   var photo=tm.photo||'';
   var img=isPhoto(photo)?'<img src="'+thumbUrl(photo,200)+'" loading="lazy" style="width:48px;height:36px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid #e2e8f0;flex-shrink:0;margin-right:10px">':'<div style="width:48px;height:36px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;margin-right:10px">'+esc(photo||'🔧')+'</div>';
-  var h='<div data-tmid="'+tm.id+'" onclick="openToolDetailOverlay(this.dataset.tmid)" style="display:flex;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9;cursor:pointer">'+img;
+  var h='<div class="cs-row" data-tmid="'+tm.id+'" onclick="openToolDetailOverlay(this.dataset.tmid)" style="display:flex;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9;cursor:pointer">'+img;
   h+='<div style="flex:1;min-width:0">';
-  h+=nameHtml(tm.name,14,12); // フェーズ3（監査対応 S6）：品名／仕様の2行（在庫一覧と同じ）
+  // フェーズ3（監査対応 S6）：品名／仕様の2行（在庫一覧と同じ）。まとめの中は見出しに品名があるので今まで通り仕様だけ
+  h+=(ctx.inGroup?'<div style="font-size:13px;font-weight:700;color:#1e293b">'+ctx.label+'</div>':nameHtml(tm.name,14,12,ctx.tokens))+ctx.yomi;
   if(ci.sitesWithTool.length){h+='<div style="font-size:10px;color:#64748b;margin-top:2px">📤 '+ci.sitesWithTool.map(function(s){return esc(s.name)+' '+s.qty+esc(tm.unit);}).join(' ／ ')+'</div>';}
   else{h+='<div style="font-size:10px;color:#94a3b8;margin-top:2px">どの現場にも持出しなし</div>';}
   if(ci.inRep>0)h+='<div style="font-size:10px;color:#c2410c;margin-top:2px;font-weight:600">🔧 修理中 '+ci.inRep+esc(tm.unit)+'</div>';
@@ -1892,15 +1915,14 @@ function closeToolDetailOverlay(){
   var o=document.getElementById('tool-detail-overlay');if(o)o.remove();
 }
 function renderCompanyStock(){
+  srchFlush(); // レビュー2回目 M3：デバウンス待ちの文字を消さない
+  stopVoice(); // フェーズ2
   var kanas=TM.reduce(function(a,t){(t.yomis||[t.yomi||'']).forEach(function(y){if(y&&a.indexOf(y)<0)a.push(y);});return a;},[]).sort();
   var activeRows={};
   kanas.forEach(function(k){var r=getKanaRow(k);if(r)activeRows[r]=true;});
-  var disp=_csKana?TM.filter(function(t){return (t.yomis||[t.yomi||'']).indexOf(_csKana)>=0;}):TM;
-  if(_csSearch)disp=disp.filter(function(t){return matchSearch(t.name,_csSearch);});
-  if(_csNum)disp=disp.filter(function(t){return matchNum(t.name,_csNum);});
   var h='<div class="modal-title">🏢 会社在庫</div><div class="modal-sub">全工具の会社残数と持出し先現場</div>';
-  h+=bigListBtnHtml('cs');
-  h+='<input id="srch-cs" type="text" placeholder="🔍 工具名で検索（2文字以上）..." value="'+esc(_csSearch)+'" oninput="searchInput(\'srch-cs\',\'_csSearch\',updateCSResults)" oncompositionstart="onCompStart()" oncompositionend="onCompEnd(\'srch-cs\',\'_csSearch\',updateCSResults)" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;margin-bottom:8px;font-family:inherit;box-sizing:border-box">';
+  h+=bigListBtnHtml('cs',grpBtnHtml('cs')); // フェーズ2：「Aa 大きく表示」の隣に「≡ 品名でまとめる」
+  h+=searchBoxHtml({id:'srch-cs',value:_csSearch}); // フェーズ2：共通の検索欄
   h+='<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">';
   KANA_ROWS.forEach(function(r){
     if(!activeRows[r.head])return;
@@ -1922,22 +1944,27 @@ function renderCompanyStock(){
     }
   }
   h+=renderNumRow('addCSNum','clearCSNum',_csNum);
-  h+='<div id="cs-results"><div id="cs-list" style="'+bigListStyle('50vh','37vh')+'overflow-y:auto;margin-bottom:12px">';
-  disp.forEach(function(tm){h+=csToolRowHtml(tm);});
-  h+='</div></div>';
+  h+='<div id="cs-results">'+csResultsHtml()+'</div>';
   h+='<button class="btn-full" style="background:#f1f5f9;color:#475569" onclick="closeModal()">閉じる</button>';
   showModal(h,{id:'cstock',reopen:renderCompanyStock}); // フェーズ3（絞り込みの描き直しも同じ id）
+  srchMark('srch-cs');
+}
+// フェーズ2：会社在庫の結果欄（件数・一覧・0件の案内）
+function csResultsHtml(){
+  var res=tmFilter(TM,{q:_csSearch,composing:srchComposing('srch-cs'),kana:_csKana,kanaRow:_csKanaRow,num:_csNum});
+  var h=hitCountHtml(res.rows.length,res.tokens);
+  h+='<div id="cs-list" style="'+bigListStyle('50vh','37vh')+'overflow-y:auto;margin-bottom:12px">';
+  if(!res.rows.length)h+=zeroHitHtml({id:'srch-cs',clearFilter:(_csKana||_csKanaRow||_csNum)?'clearCSFilters':''});
+  else h+=tmListHtml('cs',res,csToolRowHtml);
+  h+='</div>';
+  return h;
 }
 function updateCSResults(){
   var el=document.getElementById('cs-results');if(!el)return;
-  var disp=_csKana?TM.filter(function(t){return (t.yomis||[t.yomi||'']).indexOf(_csKana)>=0;}):TM;
-  if(_csSearch)disp=disp.filter(function(t){return matchSearch(t.name,_csSearch);});
-  if(_csNum)disp=disp.filter(function(t){return matchNum(t.name,_csNum);});
-  var h='<div id="cs-list" style="'+bigListStyle('50vh','37vh')+'overflow-y:auto;margin-bottom:12px">';
-  disp.forEach(function(tm){h+=csToolRowHtml(tm);});
-  h+='</div>';
-  el.innerHTML=h;
+  stopVoice(); // フェーズ2
+  el.innerHTML=csResultsHtml();
 }
+function clearCSFilters(){_csKana='';_csKanaRow='';_csNum='';renderCompanyStock();} // フェーズ2
 function clearCSKanaFilter(){_csKana='';_csKanaRow='';renderCompanyStock();}
 function setCSKanaRow(r){_csKanaRow=r;_csKana='';renderCompanyStock();}
 function setCSKana(k){_csKana=k;renderCompanyStock();}
@@ -2265,12 +2292,20 @@ function execDel(){
 // ============================================================
 // 履歴タブ
 // ============================================================
+// フェーズ2（フェーズ3反映後の気づき）：行が消えた工具の履歴でも単位を出す（同じ名前の在庫行 → 工具マスターの順に探す）
+function histUnitFallback(h){
+  var i,n=h&&h.name;
+  if(!n)return '';
+  for(i=0;i<items.length;i++){if(items[i]&&items[i].name===n&&items[i].unit)return items[i].unit;}
+  for(i=0;i<TM.length;i++){if(TM[i]&&TM[i].name===n&&TM[i].unit)return TM[i].unit;}
+  return '';
+}
 function renderHistory(){
   var hs=hist.filter(function(h){return h.site===curSiteId;}).slice().sort(function(a,b){return b.ts-a.ts;});
   var html='<div class="row-header"><span style="font-size:13px;font-weight:700;color:#1e293b">操作履歴</span><span style="font-size:11px;color:#94a3b8">'+hs.length+'件</span></div>';
   if(!hs.length){html+='<div class="empty-state"><div style="font-size:36px;margin-bottom:10px">📋</div><div style="font-size:12px">履歴がありません</div></div>';document.getElementById('content').innerHTML=html;return;}
   hs.forEach(function(h){
-    var item=findItem(h.iid), unit=item?item.unit:'';
+    var item=findItem(h.iid), unit=item?item.unit:histUnitFallback(h);
     var io=h.type==='out'||h.type==='set_in',em=io?'📤':'📥',ac=io?'#dc2626':'#16a34a',vb=io?'を持出し':'を返却';
     html+='<div class="hist-card"><div style="width:32px;height:32px;border-radius:50%;background:'+(io?'#fff5f5':'#f0fdf4')+';display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-right:9px">'+em+'</div>';
     html+='<div style="flex:1"><div style="font-size:13px;font-weight:700;color:#1e293b">'+esc(h.user)+'</div>';
@@ -2382,7 +2417,9 @@ function liveSiteTools(s){
 function openSiteEdit(idx){
   var s=sites[idx];
   var stools=liveSiteTools(s);
+  srchCancel(); // レビュー2回目 M3
   window._seIdx=idx; window._seKana=''; window._seKanaRow=''; window._seMergedTools=null; window._seSearch=''; window._seNum='';
+  window._seEdits={}; grpReset('se'); // フェーズ2：利用者が変えたチェック・数（閉じたグループ・検索で隠れた工具の分も保つ）
   var h='<div class="modal-title">'+(isAdmin?'現場編集：':'工具追加：')+esc(s.name)+'</div>';
   if(isAdmin){
     function mkSel(id,val){var h='<select id="'+id+'" class="sel"><option value="">（未設定）</option>';members.forEach(function(m){if(!m.admin)h+='<option'+(m.name===val?' selected':'')+'>'+esc(m.name)+'</option>';});return h+'</select>';}
@@ -2395,6 +2432,7 @@ function openSiteEdit(idx){
   var backFn=isAdmin?'openSitesModal()':'closeModal()';
   h+='<div class="modal-actions" style="margin-top:14px"><button class="btn-cancel" onclick="'+backFn+'">戻る</button><button class="btn-primary" data-idx="'+idx+'" onclick="saveSiteEdit(this)">保存</button></div>';
   showModal(h,{id:'sedit:'+s.id,reopen:function(){openSiteEdit(idx);}}); // フェーズ3
+  srchMark('srch-se'); // フェーズ2
 }
 // 指定した工具マスターIDについて「この現場にこれから設定できる最大数」を計算する
 // (マスター総数 - 他現場の在庫合計 - 修理中の合計)。excludeSiteIdを指定すると、その現場の既存配分は
@@ -2405,19 +2443,45 @@ function getSiteToolMaxQty(tmId, excludeSiteId){
   var inRepairQty=repairs.filter(function(r){return r.tmId===tmId;}).reduce(function(sum,r){return sum+(r.qty||1);},0);
   return tm.total-otherSitesQty-inRepairQty;
 }
+// ============================================================
+// フェーズ2：現場編集／工具追加のピッカー（固定部＋結果欄 #se-results。検索・開閉は結果欄だけ作り直す）
+//   チェック・数は「保存済み（liveSiteTools・最新）」に「利用者が変えたもの（_seEdits）」を重ねて決める。
+//   結果欄を作り直す前に必ず seCaptureState() で画面の変更を _seEdits に取り込む
+//   （閉じたグループ・検索で隠れた工具のチェックも保存時に残る。触っていない工具は最新の保存済みの値）
+// ============================================================
+function seStoredList(){var s=sites[window._seIdx];return s?liveSiteTools(s):[];}
+// 保存済み＋変更 → [{id,qty}]（保存済みの順、その後に新しく足したもの）
+function seEffList(){
+  var base=seStoredList(), ed=window._seEdits||{}, res=[], seen={};
+  base.forEach(function(e){
+    if(!e||!e.id){return;}
+    if(seen[e.id])return; seen[e.id]=true;
+    if(ed.hasOwnProperty(e.id)){if(ed[e.id]!==null)res.push({id:e.id,qty:ed[e.id]});}
+    else res.push({id:e.id,qty:e.qty||0});
+  });
+  Object.keys(ed).forEach(function(id){if(!seen[id]&&ed[id]!==null){seen[id]=true;res.push({id:id,qty:ed[id]});}});
+  return res;
+}
+// 画面のチェック・数を _seEdits に取り込む（描いたときの値 data-r と違う行だけ＝利用者が変えた行）
+function seCaptureState(){
+  if(!window._seEdits)window._seEdits={};
+  document.querySelectorAll('.se-tool-chk').forEach(function(chk){
+    var row=chk.parentElement, qEl=row.querySelector('.se-tool-qty');
+    var cur=chk.checked?(parseInt(qEl?qEl.value:0)||0):-1;
+    var r0=parseInt(row.getAttribute('data-r'));
+    if(isNaN(r0)||cur!==r0)window._seEdits[chk.value]=chk.checked?cur:null;
+  });
+  window._seMergedTools=seEffList();
+  return window._seMergedTools;
+}
 function renderSiteToolPicker(stools){
-  // stools: [{id, qty}]
-  var stoolMap={};
-  stools.forEach(function(s){if(s&&s.id)stoolMap[s.id]=s.qty||0;});
+  // stools は互換のため受け取るだけ（チェック・数は seEffList から決める）
   var kanas=TM.reduce(function(a,t){(t.yomis||[t.yomi||'']).forEach(function(y){if(y&&a.indexOf(y)<0)a.push(y);});return a;},[]).sort();
   var activeRows={};
   kanas.forEach(function(k){var r=getKanaRow(k);if(r)activeRows[r]=true;});
-  var disp=window._seKana?TM.filter(function(t){return (t.yomis||[t.yomi||'']).indexOf(window._seKana)>=0;}):TM;
-  if(window._seSearch)disp=disp.filter(function(t){return matchSearch(t.name,window._seSearch);});
-  if(window._seNum)disp=disp.filter(function(t){return matchNum(t.name,window._seNum);});
-  var h='<div style="margin-bottom:4px"><label class="lbl" style="margin-bottom:6px">使用する工具</label>';
-  h+=bigListBtnHtml('se');
-  h+='<input id="srch-se" type="text" placeholder="🔍 工具名で検索（2文字以上）..." value="'+esc(window._seSearch||'')+'" oninput="searchInput(\'srch-se\',\'_seSearch\',updateSEResults)" oncompositionstart="onCompStart()" oncompositionend="onCompEnd(\'srch-se\',\'_seSearch\',updateSEResults)" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;margin-bottom:8px;font-family:inherit;box-sizing:border-box">';
+  var h='<div id="se-picker" style="margin-bottom:4px"><label class="lbl" style="margin-bottom:6px">使用する工具</label>';
+  h+=bigListBtnHtml('se',grpBtnHtml('se')); // フェーズ2：「≡ 品名でまとめる」
+  h+=searchBoxHtml({id:'srch-se',value:window._seSearch||''}); // フェーズ2：共通の検索欄
   h+='<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">';
   KANA_ROWS.forEach(function(r){
     if(!activeRows[r.head])return;
@@ -2439,33 +2503,57 @@ function renderSiteToolPicker(stools){
     }
   }
   h+=renderNumRow('addSeNum','clearSeNum',window._seNum||'');
+  h+='<div id="se-results">'+seResultsHtml()+'</div>';
+  h+='</div>';
+  return h;
+}
+// フェーズ2：結果欄（件数・一覧 #se-tool-list・0件の案内）
+function seResultsHtml(){
+  var eff={}, effL=seEffList(), stSet={};
+  effL.forEach(function(e){eff[e.id]=e.qty||0;});
+  seStoredList().forEach(function(e){if(e&&e.id)stSet[e.id]=true;});
+  var res=tmFilter(TM,{q:window._seSearch||'',composing:srchComposing('srch-se'),kana:window._seKana,kanaRow:window._seKanaRow,num:window._seNum||''});
+  var h=hitCountHtml(res.rows.length,res.tokens);
   h+='<div style="'+bigListStyle('220px','163px')+'background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;overflow-y:auto" id="se-tool-list">';
-  var curSiteIdForCalc=(window._seIdx!=null&&sites[window._seIdx])?sites[window._seIdx].id:null;
-  disp.forEach(function(t){
-    var chk=stoolMap.hasOwnProperty(t.id);
-    // 登録済みの工具は一般ユーザーからは変更不可（数の増減は持出し・返却で行う運用）。
-    // 管理者の現場編集では従来どおり変更・削除できる（間違い修正の手段を残す）
-    var lockRow=chk&&!isAdmin;
-    var qty=chk?stoolMap[t.id]:0;
-    var photo=t.photo||'';
-    var maxQty=Math.max(0,getSiteToolMaxQty(t.id,curSiteIdForCalc));
-    // 写真と工具名をタップすると詳細（大きな写真・残数・持出し先）をかぶせて表示
-    var dtl=' data-tmid="'+t.id+'" onclick="openToolDetailOverlay(this.dataset.tmid)"';
-    var img=isPhoto(photo)?'<img src="'+thumbUrl(photo,200)+'" loading="lazy"'+dtl+' style="width:44px;height:28px;border-radius:6px;object-fit:contain;background:#fff;border:1px solid #e2e8f0;margin-right:9px;flex-shrink:0;cursor:pointer">':'<div'+dtl+' style="width:28px;height:28px;border-radius:6px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-right:9px;cursor:pointer">'+esc(photo||'🔧')+'</div>';
-    h+='<div class="se-tool-row" data-tname="'+esc(t.name)+'" style="display:flex;align-items:center;padding:6px 0;border-bottom:1px solid #f1f5f9">';
-    h+=img;
-    h+='<input type="checkbox" class="se-tool-chk" value="'+t.id+'"'+(chk?' checked':'')+(lockRow?' disabled':'')+' style="width:16px;height:16px;margin-right:9px;accent-color:#1a56db;flex-shrink:0" onchange="seToolChkChange(this)">';
-    var tc=t.cat||'工具';var tcStyle=tc==='工具'?'background:#e8f0ff;color:#1241a8':tc==='機械'?'background:#f1f5f9;color:#475569':tc==='保護具'?'background:#f0fdf4;color:#166534':tc==='消耗品'?'background:#fff7ed;color:#9a3412':'background:#fdf4ff;color:#7e22ce';
-    h+='<span'+dtl+' style="font-size:13px;color:#1e293b;font-weight:500;flex:1;min-width:0;cursor:pointer">'+esc(t.name)+'<span style="font-size:9px;'+tcStyle+';padding:1px 5px;border-radius:8px;margin-left:5px;font-weight:600">'+esc(tc)+'</span><span style="display:block;font-size:10px;color:'+(maxQty>0?'#16a34a':'#dc2626')+';margin-top:2px;font-weight:600">会社残数 '+maxQty+esc(t.unit||'')+'</span>'+(lockRow?'<span style="display:block;font-size:9px;color:#94a3b8;margin-top:1px">登録済み（数の変更は持出し・返却で）</span>':'')+'</span>';
-    h+='<div style="display:flex;align-items:center;gap:2px;flex-shrink:0">';
-    var qtyOn=chk&&!lockRow; // 数量を操作できる状態か
-    h+='<button type="button" onclick="seToolQtyAdj(this,-1)"'+(qtyOn?'':' disabled')+' style="width:26px;height:30px;border:1px solid #e2e8f0;background:'+(qtyOn?'#f1f5f9':'#f8fafc')+';border-radius:6px;font-size:12px;font-weight:700;color:#475569;cursor:pointer;font-family:inherit;padding:0">▼</button>';
-    h+='<input type="number" class="se-tool-qty" data-tid="'+t.id+'" value="'+qty+'" min="0" placeholder="数量" inputmode="numeric"'+(qtyOn?'':' disabled')+' style="width:54px;padding:4px 4px;border:1px solid #e2e8f0;border-radius:6px;font-size:16px;font-weight:700;text-align:center;background:'+(qtyOn?'#fff':'#f1f5f9')+';color:#1e293b;-webkit-appearance:none">';
-    h+='<button type="button" onclick="seToolQtyAdj(this,1)"'+(qtyOn?'':' disabled')+' style="width:26px;height:30px;border:1px solid #e2e8f0;background:'+(qtyOn?'#f1f5f9':'#f8fafc')+';border-radius:6px;font-size:12px;font-weight:700;color:#475569;cursor:pointer;font-family:inherit;padding:0">▲</button>';
-    h+='</div>';
-    h+='</div>';
-  });
-  h+='</div></div>';
+  if(!res.rows.length){
+    h+=zeroHitHtml({id:'srch-se',clearFilter:(window._seKana||window._seKanaRow||window._seNum)?'clearSeFilters':''});
+  }else{
+    // 見出しの ✓n（このグループで今チェックされている数）
+    var gcnt={};
+    effL.forEach(function(e){var t=findTM(e.id);if(t){var k=tmGroupKey(t);gcnt[k]=(gcnt[k]||0)+1;}});
+    var curSiteIdForCalc=(window._seIdx!=null&&sites[window._seIdx])?sites[window._seIdx].id:null;
+    h+=tmListHtml('se',res,function(t,ctx){return seRowHtml(t,ctx,eff,curSiteIdForCalc,stSet);},{
+      badge:function(k){return gcnt[k]?'<span class="grp-chk" style="flex-shrink:0;margin-left:6px;background:#1a56db;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700">✓'+gcnt[k]+'</span>':'';}
+    });
+  }
+  h+='</div>';
+  return h;
+}
+// フェーズ2：現場編集の1行（今の行と同じ部品。工具名の代わりに ctx.label＝仕様／色付き工具名）
+function seRowHtml(t,ctx,eff,curSiteIdForCalc,stSet){
+  var chk=eff.hasOwnProperty(t.id);
+  // 登録済みの工具は一般ユーザーからは変更不可（数の増減は持出し・返却で行う運用）。
+  // 管理者の現場編集では従来どおり変更・削除できる（間違い修正の手段を残す）
+  var lockRow=chk&&!isAdmin&&!!(stSet&&stSet[t.id]);
+  var qty=chk?eff[t.id]:0;
+  var photo=t.photo||'';
+  var maxQty=Math.max(0,getSiteToolMaxQty(t.id,curSiteIdForCalc));
+  // 写真と工具名をタップすると詳細（大きな写真・残数・持出し先）をかぶせて表示
+  var dtl=' data-tmid="'+t.id+'" onclick="openToolDetailOverlay(this.dataset.tmid)"';
+  var img=isPhoto(photo)?'<img src="'+thumbUrl(photo,200)+'" loading="lazy"'+dtl+' style="width:44px;height:28px;border-radius:6px;object-fit:contain;background:#fff;border:1px solid #e2e8f0;margin-right:9px;flex-shrink:0;cursor:pointer">':'<div'+dtl+' style="width:28px;height:28px;border-radius:6px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-right:9px;cursor:pointer">'+esc(photo||'🔧')+'</div>';
+  var h='<div class="se-tool-row" data-tname="'+esc(t.name)+'" data-r="'+(chk?qty:-1)+'" style="display:flex;align-items:center;padding:6px 0;border-bottom:1px solid #f1f5f9">';
+  h+=img;
+  h+='<input type="checkbox" class="se-tool-chk" value="'+t.id+'"'+(chk?' checked':'')+(lockRow?' disabled':'')+' style="width:16px;height:16px;margin-right:9px;accent-color:#1a56db;flex-shrink:0" onchange="seToolChkChange(this)">';
+  var tc=t.cat||'工具';var tcStyle=tc==='工具'?'background:#e8f0ff;color:#1241a8':tc==='機械'?'background:#f1f5f9;color:#475569':tc==='保護具'?'background:#f0fdf4;color:#166534':tc==='消耗品'?'background:#fff7ed;color:#9a3412':'background:#fdf4ff;color:#7e22ce';
+  var tcBadge='<span style="font-size:9px;'+tcStyle+';padding:1px 5px;border-radius:8px;margin-left:5px;font-weight:600">'+esc(tc)+'</span>'; // フェーズ3（監査対応 S6）：2行（まとめの中は仕様だけ）。種類は品名の行の後ろ
+  h+='<span'+dtl+' style="font-size:13px;color:#1e293b;font-weight:500;flex:1;min-width:0;cursor:pointer">'+(ctx.inGroup?ctx.label+tcBadge:nameHtml(t.name,13,12,ctx.tokens,tcBadge))+ctx.yomi+'<span style="display:block;font-size:10px;color:'+(maxQty>0?'#16a34a':'#dc2626')+';margin-top:2px;font-weight:600">会社残数 '+maxQty+esc(t.unit||'')+'</span>'+(lockRow?'<span style="display:block;font-size:9px;color:#94a3b8;margin-top:1px">登録済み（数の変更は持出し・返却で）</span>':'')+'</span>';
+  h+='<div style="display:flex;align-items:center;gap:2px;flex-shrink:0">';
+  var qtyOn=chk&&!lockRow; // 数量を操作できる状態か
+  h+='<button type="button" onclick="seToolQtyAdj(this,-1)"'+(qtyOn?'':' disabled')+' style="width:26px;height:30px;border:1px solid #e2e8f0;background:'+(qtyOn?'#f1f5f9':'#f8fafc')+';border-radius:6px;font-size:12px;font-weight:700;color:#475569;cursor:pointer;font-family:inherit;padding:0">▼</button>';
+  h+='<input type="number" class="se-tool-qty" data-tid="'+t.id+'" value="'+qty+'" min="0" placeholder="数量" inputmode="numeric"'+(qtyOn?'':' disabled')+' style="width:54px;padding:4px 4px;border:1px solid #e2e8f0;border-radius:6px;font-size:16px;font-weight:700;text-align:center;background:'+(qtyOn?'#fff':'#f1f5f9')+';color:#1e293b;-webkit-appearance:none">';
+  h+='<button type="button" onclick="seToolQtyAdj(this,1)"'+(qtyOn?'':' disabled')+' style="width:26px;height:30px;border:1px solid #e2e8f0;background:'+(qtyOn?'#f1f5f9':'#f8fafc')+';border-radius:6px;font-size:12px;font-weight:700;color:#475569;cursor:pointer;font-family:inherit;padding:0">▲</button>';
+  h+='</div>';
+  h+='</div>';
   return h;
 }
 function seToolQtyAdj(btn,d){
@@ -2489,13 +2577,14 @@ function seToolChkChange(el){
   });
 }
 function clearSeKana(){window._seKana='';window._seKanaRow='';reRenderSitePicker();}
+// フェーズ2：検索・開閉は結果欄だけ作り直す（行の出し入れ方式は廃止）。作り直す前に画面の変更を取り込む
 function updateSEResults(){
-  var q=window._seSearch||'';
-  document.querySelectorAll('.se-tool-row').forEach(function(row){
-    var name=row.getAttribute('data-tname')||'';
-    row.style.display=matchSearch(name,q)?'flex':'none';
-  });
+  var el=document.getElementById('se-results');if(!el)return;
+  stopVoice();
+  seCaptureState();
+  el.innerHTML=seResultsHtml();
 }
+function clearSeFilters(){window._seKana='';window._seKanaRow='';window._seNum='';reRenderSitePicker();} // フェーズ2
 function setSeKanaRow(r){window._seKanaRow=r;window._seKana='';reRenderSitePicker();}
 function setSeKana(k){window._seKana=k;reRenderSitePicker();}
 function addSeNum(d){window._seNum=(window._seNum||'')+d;reRenderSitePicker();}
@@ -2513,23 +2602,15 @@ function collectSeTools(){
   return result;
 }
 function reRenderSitePicker(){
-  var cur=collectSeTools(); // [{id,qty}] currently visible & checked
-  var s=sites[window._seIdx]; var stored=s?liveSiteTools(s):[];
-  // _seMergedToolsがあれば前回の切替で保存した状態をベースにする（チェック状態を保持）
-  var base=window._seMergedTools||stored;
-  var map={};
-  base.forEach(function(e){if(e&&e.id)map[e.id]=e.qty||0;});
-  // apply unchecked removals (現在DOMに表示されているもののみ)
-  document.querySelectorAll('.se-tool-chk:not(:checked)').forEach(function(c){delete map[c.value];});
-  // apply current checks
-  cur.forEach(function(e){map[e.id]=e.qty;});
-  var merged=Object.keys(map).map(function(id){return {id:id,qty:map[id]};});
-  window._seMergedTools=merged;
-  var picker=document.getElementById('se-tool-list');
+  srchFlush(); // レビュー2回目 M3
+  // フェーズ2：画面の変更を _seEdits に取り込んでから、ピッカー全体（検索欄・50音・数字・結果欄）を作り直す
+  var merged=seCaptureState();
+  var picker=document.getElementById('se-picker');
   if(!picker)return;
-  var parent=picker.parentElement;
+  stopVoice();
   var tmp=document.createElement('div');tmp.innerHTML=renderSiteToolPicker(merged);
-  parent.replaceWith(tmp.firstChild);
+  picker.replaceWith(tmp.firstChild);
+  srchMark('srch-se');
 }
 function saveSiteEdit(el){
   var idx=parseInt(el.dataset.idx);
@@ -2538,16 +2619,9 @@ function saveSiteEdit(el){
   // まず画面の状態を集めるだけにして、この時点では何も書き換えない。
   // （上限エラーで中断したとき、保存フラグや選択状態が変わったまま残ると、
   //   次の無関係な保存で古いデータが送られる事故につながるため）
-  var visibleTools=collectSeTools();
-  var stored=liveSiteTools(s);
-  var map={};
-  stored.forEach(function(e){if(e&&e.id)map[e.id]=e.qty||0;});
-  document.querySelectorAll('.se-tool-chk:not(:checked)').forEach(function(c){delete map[c.value];});
-  visibleTools.forEach(function(e){map[e.id]=e.qty;});
-  if(window._seMergedTools){
-    window._seMergedTools.forEach(function(e){if(!map.hasOwnProperty(e.id))map[e.id]=e.qty;});
-  }
-  var finalTools=Object.keys(map).map(function(id){return {id:id,qty:map[id]};});
+  // フェーズ2：保存済み（最新）＋利用者が変えたもの（画面に出ていない工具の分も _seEdits に残っている）
+  if(window._seIdx!==idx){window._seIdx=idx;}
+  var finalTools=seCaptureState().map(function(e){return {id:e.id,qty:e.qty};});
 
   // ▼ 会社全体の在庫上限チェック（他現場在庫＋修理中も含めて、マスター総数を超えないか確認）
   //   エラー時はここで中断＝データ・フラグとも一切変更なし（修正してそのまま保存し直せる）
@@ -2562,7 +2636,7 @@ function saveSiteEdit(el){
   }
 
   // ▼ チェックを通ったのでここから確定処理
-  window._seMergedTools=null;
+  window._seMergedTools=null; window._seEdits={}; // フェーズ2
   markSiteTouched(siteId); // 編集した現場（在庫マージの対象範囲）
   markSiteDirty(siteId);   // 現場行（責任者・班長・工具表）の変更をマージ送信
   if(isAdmin){
@@ -2697,28 +2771,615 @@ var _tmSearch='';
 var _csSearch='';
 var _addSearch='';
 var _tmNum='', _csNum='';
-// 半角カナ→全角カナ変換＋濁点無視＋小文字化（検索用）
-function normalizeStr(s){
-  var str=String(s||'').replace(/[\uFF10-\uFF19\uFF21-\uFF3A\uFF41-\uFF5A]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/[\uFF65-\uFF9F]/g,function(c){
-    var code=c.charCodeAt(0);
-    var map='\u30F2\u30A1\u30A3\u30A5\u30A7\u30A9\u30E3\u30E5\u30E7\u30C3\u30FC\u30A2\u30A4\u30A6\u30A8\u30AA\u30AB\u30AD\u30AF\u30B1\u30B3\u30B5\u30B7\u30B9\u30BB\u30BD\u30BF\u30C1\u30C4\u30C6\u30C8\u30CA\u30CB\u30CC\u30CD\u30CE\u30CF\u30D2\u30D5\u30D8\u30DB\u30DE\u30DF\u30E0\u30E1\u30E2\u30E4\u30E6\u30E8\u30E9\u30EA\u30EB\u30EC\u30ED\u30EF\u30F3\u3099\u309A';
-    return map[code-0xFF66]||c;
-  });
-  // カタカナ→ひらがな統一（ァ-ヶ → ぁ-ゖ）
-  str=str.replace(/[\u30A1-\u30F6]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);});
-  if(str.normalize)str=str.normalize('NFD');
-  return str.replace(/[\u3099\u309A]/g,'').toLowerCase();
+// ============================================================
+// フェーズ2：検索の正規化・一致・色付け（SPEC2 §3.2〜§3.4）
+//   クライアントは常に srchNorm / srchNormMap だけを使う（画面ごとに別の正規化を書かない）。
+//   GAS の srchNormGs_ も同じ定義（頭文字の算出と読みの重複除去に使う）
+// ============================================================
+// フェーズ2：半角カタカナ U+FF66〜U+FF9D → 全角カタカナ
+var SN_HW='\u30F2\u30A1\u30A3\u30A5\u30A7\u30A9\u30E3\u30E5\u30E7\u30C3\u30FC\u30A2\u30A4\u30A6\u30A8\u30AA\u30AB\u30AD\u30AF\u30B1\u30B3\u30B5\u30B7\u30B9\u30BB\u30BD\u30BF\u30C1\u30C4\u30C6\u30C8\u30CA\u30CB\u30CC\u30CD\u30CE\u30CF\u30D2\u30D5\u30D8\u30DB\u30DE\u30DF\u30E0\u30E1\u30E2\u30E4\u30E6\u30E8\u30E9\u30EA\u30EB\u30EC\u30ED\u30EF\u30F3';
+// フェーズ2：濁点・半濁点を外す表（端末差を無くすため NFD は使わない）
+var SN_DK_FROM='\u304C\u304E\u3050\u3052\u3054\u3056\u3058\u305A\u305C\u305E\u3060\u3062\u3065\u3067\u3069\u3070\u3073\u3076\u3079\u307C\u3071\u3074\u3077\u307A\u307D\u3094';
+var SN_DK_TO  ='\u304B\u304D\u304F\u3051\u3053\u3055\u3057\u3059\u305B\u305D\u305F\u3061\u3064\u3066\u3068\u306F\u3072\u3075\u3078\u307B\u306F\u3072\u3075\u3078\u307B\u3075';
+// フェーズ2：小さい文字 → 大きい文字（ゐ→い・ゑ→え も）
+var SN_SM_FROM='\u3041\u3043\u3045\u3047\u3049\u3063\u3083\u3085\u3087\u308E\u3095\u3096\u3090\u3091';
+var SN_SM_TO  ='\u3042\u3044\u3046\u3048\u304A\u3064\u3084\u3086\u3088\u308F\u304B\u3051\u3044\u3048';
+// フェーズ2：NFKC が無い端末用の単位記号の表
+var SN_UNIT={'\u339C':'mm','\u339D':'cm','\u339E':'km','\u338F':'kg','\u338E':'mg','\u33A1':'m2','\u339F':'mm2','\u33A0':'cm2','\u33A5':'m3'};
+// フェーズ2：ヴの合成（手順1）。[ヴ, ゔ, ｳﾞ] の後に [ァィェォ] [ぁぃぇぉ] [ｧｨｪｫ] が続けば は/ひ/へ/ほ、無ければ ふ
+var SN_VU_NEXT=['\u30A1\u30A3\u30A7\u30A9','\u3041\u3043\u3047\u3049','\uFF67\uFF68\uFF6A\uFF6B'];
+var SN_VU_OUT='\u306F\u3072\u3078\u307B';
+var SN_HAS_NFKC=(typeof ''.normalize==='function');
+// フェーズ2：正規化の本体。withMap のとき元の文字列の位置（st:開始、en:終了・排他）も返す
+function srchNormCore(str, withMap){
+  var src=(str===undefined||str===null)?'':String(str);
+  var out='', st=withMap?[]:null, en=withMap?[]:null;
+  var n=src.length, i=0, c, cc, r, us, ue, j, d, dc, k;
+  while(i<n){
+    us=i; c=src.charAt(i); cc=src.charCodeAt(i); r=null;
+    // 手順1：ヴの合成（ヴ／ゔ／ｳﾞ ＋ 小さいァィェォ）
+    var vk=-1, vlen=0;
+    if(cc===0x30F4){vk=0;vlen=1;}
+    else if(cc===0x3094){vk=1;vlen=1;}
+    else if(cc===0xFF73&&src.charCodeAt(i+1)===0xFF9E){vk=2;vlen=2;}
+    if(vk>=0){
+      var nx=src.charAt(i+vlen), p=nx?SN_VU_NEXT[vk].indexOf(nx):-1;
+      if(p>=0){r=SN_VU_OUT.charAt(p);i+=vlen+1;}
+      else{r='\u3075';i+=vlen;}
+    }else{
+      // 手順2：1単位（サロゲートペアは2コード単位）
+      if(cc>=0xD800&&cc<=0xDBFF&&i+1<n){c=src.substr(i,2);i+=2;}else{i+=1;}
+      // 手順3：互換文字の展開
+      if(cc>=0xFF66&&cc<=0xFF9D){r=SN_HW.charAt(cc-0xFF66);}
+      else if(cc===0xFF9E||cc===0xFF9F||(cc>=0x3099&&cc<=0x309C)){
+        // 濁点・半濁点：出力なし。直前に出力した文字の終わりをここまで延ばす（色付けで ｶﾞ の ﾞ まで含める）
+        if(withMap&&en.length)en[en.length-1]=i;
+        continue;
+      }
+      else if(cc<0x80||(cc>=0x3041&&cc<=0x3096)||(cc>=0x30A1&&cc<=0x30FA)||(cc>=0x3400&&cc<=0x4DBF)||(cc>=0x4E00&&cc<=0x9FFF)){r=c;}
+      else if(SN_HAS_NFKC){try{r=c.normalize('NFKC');}catch(e){r=c;}}
+      else if(cc>=0xFF01&&cc<=0xFF5E){r=String.fromCharCode(cc-0xFEE0);}
+      else if(SN_UNIT[c]){r=SN_UNIT[c];}
+      else{r=c;}
+    }
+    ue=i;
+    // 手順4：1文字ずつ変換し、残すものだけ出力
+    for(j=0;j<r.length;j++){
+      d=r.charAt(j); dc=r.charCodeAt(j);
+      if(dc>=0x30A1&&dc<=0x30F6){dc-=0x60;d=String.fromCharCode(dc);}
+      if(dc>=0x3041&&dc<=0x3096){
+        k=SN_DK_FROM.indexOf(d); if(k>=0){d=SN_DK_TO.charAt(k);}
+        else{k=SN_SM_FROM.indexOf(d); if(k>=0)d=SN_SM_TO.charAt(k);}
+        dc=d.charCodeAt(0);
+      }else if(d==='\u3090'||d==='\u3091'){d=SN_SM_TO.charAt(SN_SM_FROM.indexOf(d));dc=d.charCodeAt(0);}
+      else if((dc>=0x41&&dc<=0x5A)||(dc>=0x391&&dc<=0x3A9)){d=d.toLowerCase();dc=d.charCodeAt(0);}
+      var keep=(dc>=0x30&&dc<=0x39)||(dc>=0x61&&dc<=0x7A)||dc===0x2E||(dc>=0x3B1&&dc<=0x3C9)||(dc>=0x3041&&dc<=0x3096)||
+        (dc>=0x3400&&dc<=0x4DBF)||(dc>=0x4E00&&dc<=0x9FFF)||(dc>=0xF900&&dc<=0xFAFF)||dc===0x3005;
+      if(!keep)continue;
+      out+=d;
+      if(withMap){st.push(us);en.push(ue);}
+    }
+  }
+  return withMap?{s:out,st:st,en:en}:out;
+}
+function srchNorm(str){return srchNormCore(str,false);}
+// フェーズ2：色付け用の位置対応はキャッシュする（上限2000件。超えたら全部消す）
+var _nmCache={}, _nmCacheN=0;
+function srchNormMap(str){
+  var k=(str===undefined||str===null)?'':String(str);
+  var hit=_nmCache['_'+k]; if(hit)return hit;
+  if(_nmCacheN>=2000){_nmCache={};_nmCacheN=0;}
+  hit=srchNormCore(k,true); _nmCache['_'+k]=hit; _nmCacheN++;
+  return hit;
+}
+// フェーズ2：旧関数は名前を残し、中身を新しい正規化にする（呼び出し側の互換）
+function normalizeStr(s){return srchNorm(s);}
+// フェーズ2：入力 → トークン（空白で区切り、正規化して空のものは捨てる）。
+//   composing（IME 変換中）は最後のトークンの末尾の半角英字（ローマ字入力の途中）を取り除く
+function srchTokens(query, composing){
+  var parts=String(query==null?'':query).split(/[\s\u3000]+/), res=[], i, t;
+  for(i=0;i<parts.length;i++){t=srchNorm(parts[i]); if(t)res.push(t);}
+  // レビュー2回目 M2：かなの後ろのローマ字（けn）だけ取り除く。英字1文字だけ（k）も捨てる（かなになる前）。
+  //   英字だけの2文字以上（opgw。Android のキーボードは英単語も変換中にする）は残して絞り込む
+  if(composing&&res.length){
+    t=res[res.length-1];
+    if(/[^\x00-\x7f][a-z]+$/.test(t))res[res.length-1]=t.replace(/[a-z]+$/,'');
+    else if(/^[a-z]$/.test(t))res.pop();
+  }
+  return res;
 }
 function matchSearch(name, query){
-  if(!query||query.length<2)return true;
-  var n=normalizeStr(name), q=normalizeStr(query);
-  return n.indexOf(q)>=0;
+  var toks=srchTokens(query); if(!toks.length)return true;
+  var n=srchNorm(name);
+  for(var i=0;i<toks.length;i++){if(n.indexOf(toks[i])<0)return false;}
+  return true;
 }
-// 数字絞り込み：工具名に数字列（例:'34'）が含まれるか（全角数字も可）
+// 数字絞り込み：工具名に数字列（例:'34'）が含まれるか（読みは見ない）
 function matchNum(name,num){
   if(!num)return true;
-  return normalizeStr(name).indexOf(num)>=0;
+  var n=(typeof name==='object'&&name)?tmSearchKey(name).name:srchNorm(name);
+  return n.indexOf(String(num))>=0;
 }
+// フェーズ2：品名・仕様（name＝「品名【仕様】」から導く。§2.2）
+function parseToolName(name){
+  var s=(name===undefined||name===null)?'':String(name);
+  var i=s.indexOf('\u3010');
+  if(i<0)return {hin:s,spec:'',hasSpec:false};
+  var j=s.lastIndexOf('\u3011');
+  return {hin:s.slice(0,i),spec:s.slice(i+1,j>i?j:s.length),hasSpec:true};
+}
+function composeToolName(hin, spec){
+  var h=String(hin==null?'':hin).trim(), p=String(spec==null?'':spec).trim();
+  return h+(p?'\u3010'+p+'\u3011':'');
+}
+function groupKeyOf(name){
+  var k=srchNorm(parseToolName(name).hin);
+  return k||srchNorm(name);
+}
+// フェーズ2：読み・別名の正規形（§2.3）
+function canonAlias(text){
+  if(text===undefined||text===null)return '';
+  var parts=String(text).split(/[,\u3001\uFF0C;\uFF1B\r\n]/), out=[], seen={}, i, p, k;
+  for(i=0;i<parts.length;i++){
+    p=parts[i].replace(/^[\s\u3000]+|[\s\u3000]+$/g,'');
+    if(!p)continue;
+    k=srchNorm(p); if(!k||seen['_'+k])continue;
+    seen['_'+k]=true; out.push(p);
+  }
+  return out.join(',');
+}
+function aliasList(t){var a=canonAlias(t&&t.alias); return a?a.split(','):[];}
+// フェーズ2：数量表示の正規化（必要数・一式 以外は ''＝数字）
+function qtyDispNorm(v){var s=(v==null)?'':String(v).trim();return (s==='必要数'||s==='一式')?s:'';}
+// フェーズ2：1件分の検索キー（キャッシュ。src が今の値と違えば作り直す。TM オブジェクトには書き足さない）
+var _tmKeyCache={};
+function tmSearchKey(t){
+  var src=String(t.name==null?'':t.name)+'\u0001'+(t.alias==null?'':String(t.alias));
+  var c=_tmKeyCache['_'+t.id];
+  if(c&&c.src===src)return c.key;
+  var p=parseToolName(t.name), al=aliasList(t), aln=[], i;
+  for(i=0;i<al.length;i++)aln.push(srchNorm(al[i]));
+  var nm=srchNorm(t.name);
+  var key={name:nm,hin:srchNorm(p.hin),spec:srchNorm(p.spec),al:aln,alRaw:al,all:nm+(aln.length?'|'+aln.join('|'):'')};
+  _tmKeyCache['_'+t.id]={src:src,key:key};
+  return key;
+}
+// フェーズ2：もう存在しない工具のキーを消す（applyLoadedData の最後で呼ぶ）
+function tmKeyCacheGc(){
+  var live={}; TM.forEach(function(t){live['_'+t.id]=true;});
+  Object.keys(_tmKeyCache).forEach(function(k){if(!live[k])delete _tmKeyCache[k];});
+}
+// フェーズ2：絞り込み＋並べ替え（§3.3）。f={q, composing, kana, kanaRow, num}
+//   → {rows:[{t,idx,rank,aliasHit}], tokens}。トークンがあれば 関連順→元の順 で並べる
+function tmFilter(list, f){
+  f=f||{};
+  var toks=srchTokens(f.q||'', !!f.composing), rows=[], i, j, t, ys, key, ok, t0=toks[0];
+  for(i=0;i<list.length;i++){
+    t=list[i]; if(!t)continue;
+    if(f.kana||f.kanaRow){
+      ys=t.yomis||[t.yomi||''];
+      if(f.kana){if(ys.indexOf(f.kana)<0)continue;}
+      else{ok=false;for(j=0;j<ys.length;j++){if(getKanaRow(ys[j])===f.kanaRow){ok=true;break;}}if(!ok)continue;}
+    }
+    key=tmSearchKey(t);
+    if(f.num&&key.name.indexOf(String(f.num))<0)continue;
+    ok=true;
+    for(j=0;j<toks.length;j++){if(key.all.indexOf(toks[j])<0){ok=false;break;}}
+    if(!ok)continue;
+    var rank=0, aliasHit=false;
+    if(toks.length){
+      rank=2;
+      if(key.name.indexOf(t0)===0)rank=0;
+      else{for(j=0;j<key.al.length;j++){if(key.al[j].indexOf(t0)===0){rank=0;break;}}}
+      if(rank===2){
+        if(key.hin.indexOf(t0)>=0)rank=1;
+        else{for(j=0;j<key.al.length;j++){if(key.al[j].indexOf(t0)>=0){rank=1;break;}}}
+      }
+      for(j=0;j<toks.length;j++){if(key.name.indexOf(toks[j])<0){aliasHit=true;break;}}
+    }
+    rows.push({t:t,idx:i,rank:rank,aliasHit:aliasHit});
+  }
+  if(toks.length)rows.sort(function(a,b){return (a.rank-b.rank)||(a.idx-b.idx);});
+  return {rows:rows,tokens:toks};
+}
+// フェーズ2：一致部分に色を付ける（§3.4）。部分ごとに esc する
+function hlHtml(text, tokens){
+  var s=(text===undefined||text===null)?'':String(text);
+  if(typeof tokens==='string')tokens=srchTokens(tokens);
+  if(!tokens||!tokens.length)return esc(s);
+  return hlSlice(s,hlRanges(s,tokens),0,s.length);
+}
+// フェーズ3（S6 の2行表示）：一致する範囲（元の文字の位置、重なりはまとめる）
+function hlRanges(s, tokens){
+  if(typeof tokens==='string')tokens=srchTokens(tokens);
+  if(!tokens||!tokens.length)return [];
+  var m=srchNormMap(s), rg=[], i, a, p, tk;
+  for(i=0;i<tokens.length;i++){
+    tk=tokens[i]; if(!tk)continue;
+    p=0;
+    while((a=m.s.indexOf(tk,p))>=0){rg.push([m.st[a],m.en[a+tk.length-1]]);p=a+tk.length;}
+  }
+  if(!rg.length)return [];
+  rg.sort(function(x,y){return x[0]-y[0]||x[1]-y[1];});
+  var mg=[rg[0].slice()];
+  for(i=1;i<rg.length;i++){
+    var last=mg[mg.length-1];
+    if(rg[i][0]<=last[1]){if(rg[i][1]>last[1])last[1]=rg[i][1];}
+    else mg.push(rg[i].slice());
+  }
+  return mg;
+}
+// s の a〜b の部分を、範囲 mg に色を付けて HTML にする（範囲は a〜b に切る）
+function hlSlice(s, mg, a, b){
+  var h='', pos=a, i, x, y;
+  for(i=0;i<mg.length;i++){
+    x=Math.max(mg[i][0],a); y=Math.min(mg[i][1],b);
+    if(y<=x)continue;
+    h+=esc(s.slice(pos,x))+'<mark class="hl">'+esc(s.slice(x,y))+'</mark>';
+    pos=y;
+  }
+  return h+esc(s.slice(pos,b));
+}
+// フェーズ2：読み・別名でだけ一致した行に出す「読み：…」（一致した要素だけ）
+function aliasHitHtml(t, tokens){
+  if(!tokens||!tokens.length)return '';
+  var key=tmSearchKey(t), miss=[], hits=[], i, j;
+  for(i=0;i<tokens.length;i++){if(key.name.indexOf(tokens[i])<0)miss.push(tokens[i]);}
+  if(!miss.length)return '';
+  for(i=0;i<key.al.length;i++){
+    for(j=0;j<miss.length;j++){if(key.al[i].indexOf(miss[j])>=0){hits.push(hlHtml(key.alRaw[i],tokens));break;}}
+  }
+  if(!hits.length)return '';
+  return '<div class="srch-yomi" style="font-size:10px;color:#64748b;margin-top:1px;font-weight:400">読み：'+hits.join('、')+'</div>';
+}
+// フェーズ2：頭文字の自動算出（§5.3）。name と読み・別名の各要素の正規化後の最初の文字が50音なら頭文字
+function initialsFrom(name, aliasStr){
+  var src=[name], al=canonAlias(aliasStr), res=[], i, c;
+  if(al)src=src.concat(al.split(','));
+  for(i=0;i<src.length;i++){
+    c=srchNorm(src[i]).charAt(0);
+    if(c&&GOJUON.indexOf(c)>=0&&res.indexOf(c)<0)res.push(c);
+  }
+  return res.sort(function(a,b){return GOJUON.indexOf(a)-GOJUON.indexOf(b);});
+}
+// フェーズ2：漢字を含むか（E の案内の条件）
+function hasKanji(s){return /[\u3400-\u9FFF]/.test(String(s||''));}
+
+// ============================================================
+// フェーズ2：検索欄の部品（✕・🎤。§3.5）と入力の扱い
+//   再描画は結果欄だけ（入力欄の DOM は作り直さない＝キーボードが閉じない・変換が途切れない）
+// ============================================================
+// 検索欄 id → 状態変数・結果欄の再描画関数（名前で持つ。関数は後ろで定義されるため）
+var SRCH_CFG={
+  'srch-tm':{v:'_tmSearch',r:'updateTMResults',g:'tm'},
+  'srch-cs':{v:'_csSearch',r:'updateCSResults',g:'cs'},
+  'srch-se':{v:'_seSearch',r:'updateSEResults',g:'se'},
+  'srch-rep':{v:'_repSearch',r:'renderRepTmPicker',g:'rep'}
+};
+var SRCH_DEBOUNCE_MS=250;
+var SRCH_PH='🔍 工具名・読み・仕様（1文字から）';
+var _srchTok={};   // 検索欄ごとに、最後に描画したときのトークン（同じなら描き直さない）
+var _searchTimer=null;
+var _searchPending=''; // レビュー2回目 M3：デバウンス待ちの検索欄の id（無ければ ''）
+var _isComposing=false;
+var _enterBlur=null;   // レビュー2回目 M2：変換中に Enter が押された {id, ts}（確定のあと英字ならキーボードを閉じる）
+function searchBoxHtml(opt){
+  var id=opt.id, v=opt.value||'';
+  var h='<div class="srch-box" style="position:relative;margin-bottom:8px">';
+  h+='<input id="'+id+'" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="'+SRCH_PH+'" value="'+esc(v)+'"';
+  h+=' oninput="onSearchInput(\''+id+'\')" onkeydown="onSearchKey(event,\''+id+'\')"';
+  // 監査 S5：✕・🎤 は 44×44px、間を 8px（✕ は右端から 2px、🎤 は 54px）。入力欄は高さ 48px・文字 16px（iPhone で拡大されない）
+  h+=' style="width:100%;height:48px;padding:0 '+(voiceAvailable()?102:50)+'px 0 12px;border:1px solid #e2e8f0;border-radius:10px;font-size:16px;font-family:inherit;box-sizing:border-box">';
+  h+='<button type="button" id="'+id+'-mic" class="srch-btn" aria-label="音声で検索" onclick="startVoice(\''+id+'\')" style="right:54px;'+(voiceAvailable()?'':'display:none;')+'">🎤</button>';
+  h+='<button type="button" id="'+id+'-x" class="srch-btn" aria-label="検索を消す" onclick="clearSearch(\''+id+'\')" style="right:2px;'+(v?'':'display:none;')+'">✕</button>';
+  h+='</div>';
+  return h;
+}
+// 状態変数（'_tmSearch' か 'window._seSearch' の形）
+function _getSearchVar(varName){return varName.indexOf('.')<0?window[varName]:window[varName.split('.')[1]];}
+function _setSearchVar(varName,val){if(varName.indexOf('.')<0){window[varName]=val;}else{window[varName.split('.')[1]]=val;}}
+// フェーズ2：2文字の特例を削除（前と値が違えば描画）
+function _needsRender(oldVal,newVal){return (oldVal||'')!==(newVal||'');}
+function srchXUpdate(id){
+  var el=document.getElementById(id), x=document.getElementById(id+'-x');
+  if(x)x.style.display=(el&&el.value)?'':'none';
+}
+// 検索を実行（値を状態変数に入れ、トークンが前と違えば結果欄だけ描き直す）
+function srchRun(id, force){
+  if(_searchPending===id)_searchPending='';
+  var cf=SRCH_CFG[id]; if(!cf)return;
+  var el=document.getElementById(id); if(!el)return;
+  _setSearchVar(cf.v, el.value);
+  var tk=srchTokens(el.value,srchComposing(id)).join(' ');
+  if(!force&&_srchTok[id]===tk)return;
+  _srchTok[id]=tk;
+  _grpClosed[cf.g]={}; // 検索語が変わったら、検索中に閉じたグループを開き直す（§4.1）
+  if(typeof window[cf.r]==='function')window[cf.r]();
+}
+function onSearchInput(id){
+  srchXUpdate(id); // ✕ はすぐ出し入れする（デバウンスを待たない）
+  clearTimeout(_searchTimer);
+  _searchPending=id;
+  _searchTimer=setTimeout(function(){srchRun(id);},SRCH_DEBOUNCE_MS);
+}
+// フェーズ2（レビュー2回目 M1）：変換中の扱いは、その検索欄にフォーカスがあるときだけ（_isComposing が残っても誤らない）
+function srchComposing(id){
+  if(!_isComposing)return false;
+  var ae=document.activeElement;
+  return !!(ae&&ae.id===id);
+}
+// フェーズ2（レビュー2回目 M3）：全体を描き直す前に、デバウンス待ちの入力を状態変数に入れる
+//   （50音・数字・まとめ・大きく表示のボタンを 250ms 以内に押すと、最後に打った文字が消えていた）
+function srchFlush(){
+  var id=_searchPending; if(!id)return;
+  clearTimeout(_searchTimer); _searchPending='';
+  var cf=SRCH_CFG[id], el=document.getElementById(id);
+  if(cf&&el)_setSearchVar(cf.v, el.value);
+}
+// 画面を開き直す（検索語を空にする）ときは待ちを捨てる
+function srchCancel(){clearTimeout(_searchTimer);_searchPending='';}
+// 互換：旧形式の呼び出し（searchInput(id,varName,renderFn)）
+function searchInput(id,varName,renderFn){onSearchInput(id);}
+function onCompStart(id){_isComposing=true;}
+function onCompEnd(id){
+  if(!SRCH_CFG[id]){_isComposing=false;return;} // 旧形式の呼び出し（id,varName,renderFn）も id で動く
+  _isComposing=false;
+  clearTimeout(_searchTimer);
+  srchXUpdate(id);
+  srchRun(id);
+  // レビュー2回目 M2：Android のキーボード（英単語も変換中として扱う）で Enter を押したとき、
+  //   確定した最後の語が英数字だけならキーボードを閉じる（かなの変換の確定 Enter では閉じない）
+  var eb=_enterBlur; _enterBlur=null;
+  if(eb&&eb.id===id&&Date.now()-eb.ts<1500){
+    var el=document.getElementById(id), v=el?String(el.value).replace(/[\s\u3000]+$/,''):'';
+    var last=v.split(/[\s\u3000]+/).pop()||'';
+    if(last&&/^[\x21-\x7e]+$/.test(last)&&el&&el.blur)el.blur();
+  }
+}
+// Enter（検索キー）：すぐ検索してキーボードを閉じる
+function onSearchKey(e,id){
+  if(!e||(e.key!=='Enter'&&e.keyCode!==13))return;
+  if(e.isComposing||e.keyCode===229){_enterBlur={id:id,ts:Date.now()};return;} // 変換の確定の Enter は除く（M2：確定後に英字なら閉じる）
+  if(e.preventDefault)e.preventDefault();
+  clearTimeout(_searchTimer);
+  srchRun(id);
+  var el=document.getElementById(id); if(el&&el.blur)el.blur();
+}
+function clearSearch(id){
+  var cf=SRCH_CFG[id]; if(!cf)return;
+  clearTimeout(_searchTimer); _searchPending='';
+  _isComposing=false;
+  var el=document.getElementById(id);
+  if(el)el.value='';
+  _setSearchVar(cf.v,'');
+  srchXUpdate(id);
+  _srchTok[id]='';
+  _grpClosed[cf.g]={};
+  if(typeof window[cf.r]==='function')window[cf.r]();
+  el=document.getElementById(id);
+  if(el&&el.focus){try{el.focus();}catch(e){}}
+}
+// 変換（IME）の開始・終了：検索欄の oncompositionstart/end 属性は一部のブラウザ（Chrome 等）で動かないため、
+// document で受けて検索欄のものだけ扱う（入力欄を作り直しても付け直しが要らない）
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('compositionstart',function(e){var t=e.target;if(t&&t.id&&SRCH_CFG[t.id])onCompStart(t.id);},true);
+  document.addEventListener('compositionend',function(e){var t=e.target;if(t&&t.id&&SRCH_CFG[t.id])onCompEnd(t.id);},true);
+}
+// 画面を開いた・全体を描き直したときに、描画済みのトークンを覚え直す
+function srchMark(id){_isComposing=false;var el=document.getElementById(id);_srchTok[id]=el?srchTokens(el.value,false).join(' '):'';} // レビュー2回目 M1：全体を描き直したら変換中ではない
+// 今の検索語のトークン（各画面の描画で使う）
+function srchCurTokens(id){var cf=SRCH_CFG[id];return srchTokens(cf?(_getSearchVar(cf.v)||''):'',srchComposing(id));}
+
+// ============================================================
+// フェーズ2：音声検索（§3.8）
+// ============================================================
+var _voiceOff=false, _voiceRec=null, _voiceId='', _voiceTimer=null;
+var _voiceSilent=0; // レビュー2回目 M5：何も返ってこないまま10秒たった回数（続けて2回でこの端末では使わない）
+var _voiceAborted=0; // 監査 S3：自分で止めていないのに aborted で終わった回数（続けて2回で使わない）
+function voiceSupported(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
+// フェーズ2（監査対応 S3）：iPhone のホーム画面アプリでは音声認識が動かない報告が多いので 🎤 を出さない（キーボードのマイクは使える）
+function voiceIosApp(){return isIOS()&&isStandalone();}
+function voiceAvailable(){return voiceSupported()&&!_voiceOff&&!voiceIosApp();}
+function voiceFix(s){
+  s=String(s||'').replace(/[。、\s\u3000]+$/,'');
+  return s.replace(/([0-9０-９])\s*ミリ/g,'$1mm').replace(/([0-9０-９])\s*メートル/g,'$1m').replace(/([0-9０-９])\s*トン/g,'$1t');
+}
+function voiceUi(id,on){
+  var b=document.getElementById(id+'-mic'), el=document.getElementById(id);
+  if(b){b.style.background=on?'#dc2626':'';b.style.color=on?'#fff':'';}
+  if(el)el.placeholder=on?'🎤 聞き取り中…（もう一度押すと止まります）':SRCH_PH;
+}
+function voiceDisable(){
+  _voiceOff=true;
+  var bs=document.querySelectorAll('.srch-btn[id$="-mic"]');
+  for(var i=0;i<bs.length;i++)bs[i].style.display='none';
+}
+function stopVoice(){
+  clearTimeout(_voiceTimer); _voiceTimer=null;
+  var r=_voiceRec, id=_voiceId;
+  _voiceRec=null; _voiceId='';
+  if(r){try{r.abort();}catch(e){}}
+  if(id)voiceUi(id,false);
+}
+function startVoice(id){
+  if(_voiceRec){var same=(_voiceId===id);stopVoice();if(same)return;}
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR||_voiceOff||voiceIosApp()){voiceDisable();return;}
+  var rec, got=false, failed=false;
+  try{
+    rec=new SR();
+    rec.lang='ja-JP'; rec.interimResults=false; rec.maxAlternatives=1; rec.continuous=false;
+  }catch(e){toast('音声検索が使えません。キーボードのマイクをお使いください');voiceDisable();return;}
+  rec.onresult=function(ev){
+    if(_voiceRec!==rec)return; // 止めた後・閉じた後の結果は捨てる
+    _voiceSilent=0; _voiceAborted=0;
+    var txt='';
+    try{txt=ev.results[0][0].transcript;}catch(e){}
+    txt=voiceFix(txt);
+    var el=document.getElementById(id);
+    if(!el)return;
+    if(!txt)return;
+    got=true;
+    el.value=txt;
+    srchXUpdate(id);
+    clearTimeout(_searchTimer);
+    srchRun(id,true); // すぐ検索（デバウンスなし）
+  };
+  rec.onerror=function(ev){
+    if(_voiceRec!==rec)return;
+    _voiceSilent=0; // 応答があった＝音声認識は動いている
+    var er=ev&&ev.error;
+    if(er!=='aborted')_voiceAborted=0;
+    failed=true;
+    if(er==='not-allowed'||er==='service-not-allowed'||er==='audio-capture'||er==='network'){
+      stopVoice(); toast('音声検索が使えません。キーボードのマイクをお使いください'); voiceDisable();
+    }else if(er==='aborted'){
+      // 監査 S3：自分で止めた abort はここに来ない（stopVoice が先に _voiceRec を外す）。続けて2回なら使えないとみなす
+      stopVoice(); _voiceAborted++;
+      if(_voiceAborted>=2){toast('音声検索が使えません。キーボードのマイクをお使いください');voiceDisable();}
+      return;
+    }
+    else{stopVoice(); toast('聞き取れませんでした。もう一度どうぞ');}
+  };
+  rec.onend=function(){
+    if(_voiceRec!==rec)return;
+    _voiceSilent=0;
+    stopVoice();
+    if(!got&&!failed)toast('聞き取れませんでした。もう一度どうぞ');
+  };
+  _voiceRec=rec; _voiceId=id;
+  try{rec.start();}catch(e){_voiceRec=null;_voiceId='';toast('音声検索が使えません。キーボードのマイクをお使いください');voiceDisable();return;}
+  voiceUi(id,true);
+  // レビュー2回目 M5：10秒たっても終わらない（iPhone のホーム画面アプリ等で何も返ってこない）→ 止めて知らせる。
+  //   続けて2回なら、この端末（このページを開いている間）ではマイクのボタンを隠す
+  _voiceTimer=setTimeout(function(){
+    if(_voiceRec!==rec)return;
+    stopVoice();
+    _voiceSilent++;
+    if(_voiceSilent>=2){toast('音声検索が使えません。キーボードのマイクをお使いください');voiceDisable();}
+    else toast('聞き取れませんでした。もう一度どうぞ');
+  },10000);
+}
+
+// ============================================================
+// フェーズ2：0件の案内（§3.9）。ctx={id, clearFilter:'関数名'|'' }
+// ============================================================
+function zeroHitHtml(ctx){
+  var q=(SRCH_CFG[ctx.id]?(_getSearchVar(SRCH_CFG[ctx.id].v)||''):'').replace(/^[\s\u3000]+|[\s\u3000]+$/g,'');
+  var toks=srchTokens(q,false);
+  var bs='padding:9px 14px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;margin:4px';
+  var h='<div class="zero-hit" style="padding:16px 12px;text-align:left;color:#475569;font-size:12px;line-height:1.6">';
+  if(toks.length){
+    h+='<div style="font-size:13px;font-weight:700;color:#1e293b;margin-bottom:8px;text-align:center">「'+esc(q)+'」に一致する工具はありません</div>';
+    h+='<div>・言葉を短くしてみてください（1文字でも探せます）</div>';
+    h+='<div>・ひらがなでも探せます（例：けんでん）</div>';
+    h+='<div>・数字は仕様（太さ・長さ）でも探せます（例：14）</div>';
+    h+='<div>・漢字の工具は、読みが登録されていないとひらがなでは見つかりません。漢字1文字でも探せます（例：検）</div>';
+    if(toks.length>=2)h+='<div>・言葉の間の空白を消してみてください</div>';
+  }else{
+    h+='<div style="font-size:13px;font-weight:700;color:#1e293b;margin-bottom:4px;text-align:center">この絞り込みに当てはまる工具はありません</div>';
+  }
+  h+='<div style="text-align:center;margin-top:10px">';
+  if(toks.length)h+='<button type="button" class="zero-clear" onclick="clearSearch(\''+ctx.id+'\')" style="'+bs+';background:#1a56db;color:#fff;border:none">検索を消す</button>';
+  if(ctx.clearFilter)h+='<button type="button" class="zero-unfilter" onclick="'+ctx.clearFilter+'()" style="'+bs+';background:#fff;color:#475569;border:1px solid #e2e8f0">50音・数字の絞り込みを解除</button>';
+  h+='</div>';
+  if(toks.length&&typeof isAdmin!=='undefined'&&isAdmin)h+='<div style="margin-top:10px;font-size:11px;color:#64748b;text-align:center">（管理者）工具管理 →［編集］→「読み・別名」に読みを登録すると、次からひらがなで探せます</div>';
+  h+='</div>';
+  return h;
+}
+// フェーズ2：件数（検索語があって1件以上のとき）
+function hitCountHtml(n, tokens){
+  if(!tokens||!tokens.length||!n)return '';
+  return '<div class="hit-count" style="text-align:right;font-size:11px;color:#94a3b8;margin:-2px 2px 4px">'+n+'件</div>';
+}
+
+// ============================================================
+// フェーズ2：品名まとめ表示（§4）
+//   _grpOn：端末ごと（localStorage 'kougu_group'、初期 ON）
+//   _grpOpen[scr]：検索語なしで開いているグループ（true/false。未設定は閉じる。修理は選択中を開く）
+//   _grpClosed[scr]：検索語ありで閉じたグループ
+// ============================================================
+var _grpOn=true;
+try{_grpOn=localStorage.getItem('kougu_group')!=='0';}catch(e){}
+var _grpOpen={}, _grpClosed={};
+function grpReset(scr){_grpOpen[scr]={};_grpClosed[scr]={};}
+function grpBtnHtml(scr){
+  return '<button type="button" class="grp-toggle" onclick="toggleGroup(\''+scr+'\')" style="padding:6px 14px;border-radius:16px;border:1px solid '+(_grpOn?'#1a56db':'#e2e8f0')+';background:'+(_grpOn?'#1a56db':'#fff')+';color:'+(_grpOn?'#fff':'#475569')+';font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;margin-right:6px">≡ 品名でまとめる</button>';
+}
+function toggleGroup(scr){
+  srchFlush(); // レビュー2回目 M3
+  _grpOn=!_grpOn;
+  try{localStorage.setItem('kougu_group',_grpOn?'1':'0');}catch(e){}
+  if(scr==='tm')renderTMModal();
+  else if(scr==='cs')renderCompanyStock();
+  else if(scr==='se')reRenderSitePicker();
+  else if(scr==='rep')renderRepTmPicker();
+}
+// 画面ごとの一覧の要素 id（開閉でスクロール位置を保つため）
+var GRP_LIST_ID={tm:'tm-list',cs:'cs-list',se:'se-tool-list',rep:'rep-tm-list'};
+var GRP_RENDER={tm:'updateTMResults',cs:'updateCSResults',se:'updateSEResults',rep:'renderRepTmPicker'};
+function grpToggle(scr,key){
+  var searching=!!(window._grpSearching&&window._grpSearching[scr]);
+  if(!_grpOpen[scr])_grpOpen[scr]={};
+  if(!_grpClosed[scr])_grpClosed[scr]={};
+  var el=document.querySelector('.grp-hd[data-scr="'+scr+'"][data-gk="'+String(key).replace(/["\\]/g,'')+'"]');
+  var isOpen=el?el.getAttribute('data-open')==='1':false;
+  if(searching){if(isOpen)_grpClosed[scr][key]=true;else delete _grpClosed[scr][key];}
+  else{_grpOpen[scr][key]=!isOpen;}
+  var listEl=document.getElementById(GRP_LIST_ID[scr]);
+  var keep=listEl?listEl.scrollTop:0;
+  var mi=document.getElementById('modal-inner'), miKeep=mi?mi.scrollTop:0;
+  if(typeof window[GRP_RENDER[scr]]==='function')window[GRP_RENDER[scr]]();
+  listEl=document.getElementById(GRP_LIST_ID[scr]);
+  if(listEl)listEl.scrollTop=keep;
+  if(mi)mi.scrollTop=miKeep;
+}
+window._grpSearching={};
+// 一覧の組み立て。res＝tmFilter の結果。rowFn(t, ctx) が各画面の行（ctx.label＝工具名・仕様の HTML）
+//   フェーズ3（監査対応 S6）：各画面の行は、まとめの外（ctx.inGroup=false）では nameHtml(t.name,…,ctx.tokens) で品名／仕様の2行、
+//   まとめの中では見出しに品名があるので ctx.label（仕様だけ）＝品名を2回出さない
+//   opt={openIds:{id:true}（検索語なしでも開くグループの工具）, badge:function(members)→HTML}
+function tmListHtml(scr, res, rowFn, opt){
+  opt=opt||{};
+  var toks=res.tokens, rows=res.rows, h='', i;
+  window._grpSearching[scr]=toks.length>0;
+  function label(t, inGrp, headHin){
+    var nm=t.name, lb;
+    if(inGrp){
+      var p=parseToolName(nm);
+      if(p.hin.trim()===headHin){var sp=p.spec.trim(); lb=sp?hlHtml(sp,toks):'<span style="color:#94a3b8">（仕様なし）</span>';}
+      else lb=hlHtml(nm,toks);
+    }else lb=hlHtml(nm,toks);
+    return lb;
+  }
+  function ctxOf(r, inGrp, headHin){
+    return {label:label(r.t,inGrp,headHin), yomi:r.aliasHit?aliasHitHtml(r.t,toks):'', tokens:toks, inGroup:inGrp, rank:r.rank};
+  }
+  if(!_grpOn){
+    for(i=0;i<rows.length;i++)h+=rowFn(rows[i].t, ctxOf(rows[i],false,''));
+    return h;
+  }
+  // 品名ごとの件数は工具マスター全体で数える（2件以上の品名だけまとめる）
+  var total={}, firstT={}, photoT={}, k;
+  for(i=0;i<TM.length;i++){
+    k=tmGroupKey(TM[i]);
+    if(!total[k]){total[k]=0;firstT[k]=TM[i];}
+    total[k]++;
+    if(!photoT[k]&&isPhoto(TM[i].photo||''))photoT[k]=TM[i];
+  }
+  var groups={}, order=[];
+  for(i=0;i<rows.length;i++){
+    k=tmGroupKey(rows[i].t);
+    if((total[k]||0)<2){order.push({single:rows[i]});continue;}
+    if(!groups[k]){groups[k]={key:k,rows:[]};order.push({grp:groups[k]});}
+    groups[k].rows.push(rows[i]);
+  }
+  var openMap=_grpOpen[scr]||{}, closedMap=_grpClosed[scr]||{};
+  for(i=0;i<order.length;i++){
+    if(order[i].single){h+=rowFn(order[i].single.t, ctxOf(order[i].single,false,''));continue;}
+    var g=order[i].grp, gr=g.rows.slice().sort(function(a,b){return a.idx-b.idx;});
+    var first=firstT[g.key], j;
+    var headHin=parseToolName((first||gr[0].t).name).hin.trim();
+    var open;
+    if(toks.length)open=!closedMap[g.key];
+    else if(openMap.hasOwnProperty(g.key))open=!!openMap[g.key];
+    else{open=false; if(opt.openIds){for(j=0;j<gr.length;j++){if(opt.openIds[gr[j].t.id]){open=true;break;}}}}
+    var pt=photoT[g.key];
+    var img=pt?'<img src="'+thumbUrl(pt.photo,200)+'" loading="lazy" style="width:44px;height:30px;border-radius:6px;object-fit:contain;background:#fff;border:1px solid #e2e8f0;flex-shrink:0;margin-right:9px">':'<div style="width:44px;height:30px;border-radius:6px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;margin-right:9px">🔧</div>';
+    var n=total[g.key]||gr.length, cnt=(toks.length?'一致 '+gr.length+'／':(gr.length<n?gr.length+'／':''))+n+'種類'+(open?'':' ›');
+    h+='<div class="grp-hd" data-scr="'+scr+'" data-gk="'+esc(g.key)+'" data-open="'+(open?'1':'0')+'" onclick="grpToggle(\''+scr+'\',this.getAttribute(\'data-gk\'))" style="display:flex;align-items:center;min-height:44px;padding:4px 6px;background:#f8fafc;border-bottom:1px solid #e2e8f0;cursor:pointer;box-sizing:border-box">';
+    h+='<span style="width:16px;flex-shrink:0;color:#64748b;font-size:11px">'+(open?'▼':'▶')+'</span>'+img;
+    h+='<div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1e293b">'+hlHtml(headHin,toks)+'</div>';
+    if(opt.badge)h+=opt.badge(g.key);
+    h+='<span class="grp-cnt" style="flex-shrink:0;margin-left:6px;font-size:11px;color:#64748b">'+cnt+'</span>';
+    h+='</div>';
+    if(open){for(j=0;j<gr.length;j++)h+='<div class="grp-row" style="padding-left:12px">'+rowFn(gr[j].t, ctxOf(gr[j],true,headHin))+'</div>';}
+  }
+  return h;
+}
+// 品名のまとめキー（検索キーのキャッシュを使う）
+function tmGroupKey(t){var k=tmSearchKey(t);return k.hin||k.name;}
+
 // 大きく表示モード（高齢者向け）。端末ごとに記憶され、一覧の写真・文字が約1.35倍になる
 var _bigList=false;
 try{_bigList=localStorage.getItem('kougu_biglist')==='1';}catch(e){}
@@ -2728,10 +3389,11 @@ try{_bigList=localStorage.getItem('kougu_biglist')==='1';}catch(e){}
 function bigListStyle(normalMax,bigMax){
   return _bigList?('zoom:1.35;max-height:'+bigMax+';'):('max-height:'+normalMax+';');
 }
-function bigListBtnHtml(scr){
-  return '<div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button type="button" onclick="toggleBigList(\''+scr+'\')" style="padding:6px 14px;border-radius:16px;border:1px solid '+(_bigList?'#1a56db':'#e2e8f0')+';background:'+(_bigList?'#1a56db':'#fff')+';color:'+(_bigList?'#fff':'#475569')+';font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">'+(_bigList?'Aa 標準の大きさに戻す':'Aa 大きく表示')+'</button></div>';
+function bigListBtnHtml(scr,pre){ // フェーズ2：pre＝ボタンの左に並べるもの（「≡ 品名でまとめる」）
+  return '<div style="display:flex;justify-content:flex-end;margin-bottom:6px">'+(pre||'')+'<button type="button" onclick="toggleBigList(\''+scr+'\')" style="padding:6px 14px;border-radius:16px;border:1px solid '+(_bigList?'#1a56db':'#e2e8f0')+';background:'+(_bigList?'#1a56db':'#fff')+';color:'+(_bigList?'#fff':'#475569')+';font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">'+(_bigList?'Aa 標準の大きさに戻す':'Aa 大きく表示')+'</button></div>';
 }
 function toggleBigList(scr){
+  srchFlush(); // レビュー2回目 M3
   _bigList=!_bigList;
   try{localStorage.setItem('kougu_biglist',_bigList?'1':'0');}catch(e){}
   // スクロール位置の保持：倍率計算はブラウザごとに挙動が違いズレるため、
@@ -2770,47 +3432,19 @@ function renderNumRow(addFn, clearFn, cur){
   h+='</div>';
   return h;
 }
-var _searchTimer=null;
-function _getSearchVar(varName){return varName.indexOf('.')<0?window[varName]:window[varName.split('.')[1]];}
-function _setSearchVar(varName,val){if(varName.indexOf('.')<0){window[varName]=val;}else{window[varName.split('.')[1]]=val;}}
-function _needsRender(oldVal,newVal){
-  // 両方2文字未満なら描画不要（どちらも全件表示で変化なし）
-  if((!oldVal||oldVal.length<2)&&(!newVal||newVal.length<2))return false;
-  return oldVal!==newVal;
-}
-function searchInput(id,varName,renderFn){
-  if(window._isComposing)return;
-  clearTimeout(_searchTimer);
-  _searchTimer=setTimeout(function(){
-    if(window._isComposing)return;
-    var el=document.getElementById(id);if(!el)return;
-    var oldVal=_getSearchVar(varName)||'';
-    var newVal=el.value;
-    _setSearchVar(varName,newVal);
-    if(_needsRender(oldVal,newVal))renderFn();
-  },300);
-}
-var _isComposing=false;
-function onCompStart(){_isComposing=true;}
-function onCompEnd(id,varName,renderFn){
-  _isComposing=false;
-  clearTimeout(_searchTimer);
-  var el=document.getElementById(id);if(!el)return;
-  var oldVal=_getSearchVar(varName)||'';
-  var newVal=el.value;
-  _setSearchVar(varName,newVal);
-  if(_needsRender(oldVal,newVal))renderFn();
-}
-function openToolMasterModal(){_tmKana='';_tmKanaRow='';_tmSearch='';_tmNum='';renderTMModal();}
+// フェーズ2：検索欄の入力の扱いは上の「検索欄の部品」に移した（searchInput・onCompStart・onCompEnd・_needsRender）
+function openToolMasterModal(){srchCancel();_tmKana='';_tmKanaRow='';_tmSearch='';_tmNum='';grpReset('tm');renderTMModal();} // フェーズ2：開き直したらまとめの開閉も初期化
+// フェーズ2：絞り込みの条件（50音の行だけ押した状態でも絞る。4画面で同じ）
+function tmFilterOpts(){return {q:_tmSearch,composing:srchComposing('srch-tm'),kana:_tmKana,kanaRow:_tmKanaRow,num:_tmNum};}
 function renderTMModal(){
+  srchFlush(); // レビュー2回目 M3
+  stopVoice(); // フェーズ2
   var kanas=TM.reduce(function(a,t){(t.yomis||[t.yomi||'']).forEach(function(y){if(y&&a.indexOf(y)<0)a.push(y);});return a;},[]).sort();
   var activeRows={};
   kanas.forEach(function(k){var r=getKanaRow(k);if(r)activeRows[r]=true;});
-  var disp=_tmKana?TM.filter(function(t){return (t.yomis||[t.yomi||'']).indexOf(_tmKana)>=0;}):TM;
-  if(_tmSearch)disp=disp.filter(function(t){return matchSearch(t.name,_tmSearch);});
-  if(_tmNum)disp=disp.filter(function(t){return matchNum(t.name,_tmNum);});
   var h='<div class="modal-title">🔧 工具管理（全体）</div><div class="modal-sub">全体の工具・写真・総数を管理します</div>';
-  h+='<input id="srch-tm" type="text" placeholder="🔍 工具名で検索（2文字以上）..." value="'+esc(_tmSearch)+'" oninput="searchInput(\'srch-tm\',\'_tmSearch\',updateTMResults)" oncompositionstart="onCompStart()" oncompositionend="onCompEnd(\'srch-tm\',\'_tmSearch\',updateTMResults)" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;margin-bottom:8px;font-family:inherit;box-sizing:border-box">';
+  h+='<div style="display:flex;justify-content:flex-end;margin-bottom:6px">'+grpBtnHtml('tm')+'</div>'; // フェーズ2：品名でまとめる
+  h+=searchBoxHtml({id:'srch-tm',value:_tmSearch}); // フェーズ2：共通の検索欄（✕・🎤）
   h+='<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">';
   KANA_ROWS.forEach(function(r){
     if(!activeRows[r.head])return;
@@ -2832,70 +3466,172 @@ function renderTMModal(){
     }
   }
   h+=renderNumRow('addTMNum','clearTMNum',_tmNum);
-  h+='<div id="tm-results"><div style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:14px;overflow:hidden;max-height:50vh;overflow-y:auto">';
-  if(!disp.length){h+='<div style="padding:24px;text-align:center;color:#94a3b8;font-size:12px">該当する工具がありません</div>';}
-  disp.forEach(function(t){
-    var photo=t.photo||'';
-    var dtl=' data-tmid="'+t.id+'" onclick="openToolDetailOverlay(this.dataset.tmid)"';
-    var img=isPhoto(photo)?'<img src="'+thumbUrl(photo,200)+'" loading="lazy"'+dtl+' style="width:64px;height:42px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid #e2e8f0;flex-shrink:0;margin-right:11px;cursor:pointer">':'<div'+dtl+' style="width:64px;height:42px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;margin-right:11px;cursor:pointer">'+esc(photo||'🔧')+'</div>';
-    h+='<div style="display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid #f1f5f9">'+img;
-    h+='<div'+dtl+' style="flex:1;min-width:0;cursor:pointer"><div style="font-size:13px;font-weight:600;color:#1e293b">'+esc(t.name)+'</div>';
-    h+='<div style="font-size:11px;color:#64748b;margin-top:1px">総数 '+t.total+esc(t.unit)+'</div></div>';
-    h+='<button data-tmid="'+t.id+'" onclick="openTMEdit(this)" style="padding:6px 12px;background:#f1f5f9;color:#475569;border:none;border-radius:8px;font-size:11px;cursor:pointer;font-family:inherit;flex-shrink:0">編集</button>';
-    h+='</div>';
-  });
-  h+='</div></div>';
+  h+='<div id="tm-results">'+tmResultsHtml()+'</div>';
   h+='<button class="btn-full" style="background:#1a56db;color:#fff" onclick="openAddTM()">＋ 新しい工具を追加</button>';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="closeModal()">← 戻る</button></div>';
   showModal(h,{id:'tm',reopen:renderTMModal}); // フェーズ3（openToolMasterModal も同じ id）
+  srchMark('srch-tm');
+}
+// フェーズ2：工具管理の1行（まとめの中では工具名の代わりに仕様。読み・別名で一致したら「読み：」）
+function tmRowHtml(t,ctx){
+  var photo=t.photo||'';
+  var dtl=' data-tmid="'+t.id+'" onclick="openToolDetailOverlay(this.dataset.tmid)"';
+  var img=isPhoto(photo)?'<img src="'+thumbUrl(photo,200)+'" loading="lazy"'+dtl+' style="width:64px;height:42px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid #e2e8f0;flex-shrink:0;margin-right:11px;cursor:pointer">':'<div'+dtl+' style="width:64px;height:42px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;margin-right:11px;cursor:pointer">'+esc(photo||'🔧')+'</div>';
+  var h='<div class="tm-row" style="display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid #f1f5f9">'+img;
+  h+='<div'+dtl+' style="flex:1;min-width:0;cursor:pointer">'+(ctx.inGroup?'<div style="font-size:13px;font-weight:600;color:#1e293b">'+ctx.label+'</div>':nameHtml(t.name,14,12,ctx.tokens))+ctx.yomi; // フェーズ3（監査対応 S6）：2行（まとめの中は仕様だけ）
+  h+='<div style="font-size:11px;color:#64748b;margin-top:1px">総数 '+t.total+esc(t.unit)+'</div></div>';
+  h+='<button data-tmid="'+t.id+'" onclick="openTMEdit(this)" style="padding:6px 12px;background:#f1f5f9;color:#475569;border:none;border-radius:8px;font-size:11px;cursor:pointer;font-family:inherit;flex-shrink:0">編集</button>';
+  h+='</div>';
+  return h;
+}
+// フェーズ2：結果欄（件数・一覧・0件の案内）の HTML
+function tmResultsHtml(){
+  var res=tmFilter(TM,tmFilterOpts());
+  var h=hitCountHtml(res.rows.length,res.tokens);
+  h+='<div id="tm-list" style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:14px;overflow:hidden;max-height:50vh;overflow-y:auto">';
+  if(!res.rows.length)h+=zeroHitHtml({id:'srch-tm',clearFilter:(_tmKana||_tmKanaRow||_tmNum)?'clearTmFilters':''});
+  else h+=tmListHtml('tm',res,tmRowHtml);
+  h+='</div>';
+  return h;
 }
 function updateTMResults(){
   var el=document.getElementById('tm-results');if(!el)return;
-  var disp=_tmKana?TM.filter(function(t){return (t.yomis||[t.yomi||'']).indexOf(_tmKana)>=0;}):TM;
-  if(_tmSearch)disp=disp.filter(function(t){return matchSearch(t.name,_tmSearch);});
-  if(_tmNum)disp=disp.filter(function(t){return matchNum(t.name,_tmNum);});
-  var h='<div style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:14px;overflow:hidden;max-height:50vh;overflow-y:auto">';
-  if(!disp.length){h+='<div style="padding:24px;text-align:center;color:#94a3b8;font-size:12px">該当する工具がありません</div>';}
-  disp.forEach(function(t){
-    var photo=t.photo||'';
-    var dtl=' data-tmid="'+t.id+'" onclick="openToolDetailOverlay(this.dataset.tmid)"';
-    var img=isPhoto(photo)?'<img src="'+thumbUrl(photo,200)+'" loading="lazy"'+dtl+' style="width:64px;height:42px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid #e2e8f0;flex-shrink:0;margin-right:11px;cursor:pointer">':'<div'+dtl+' style="width:64px;height:42px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;margin-right:11px;cursor:pointer">'+esc(photo||'🔧')+'</div>';
-    h+='<div style="display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid #f1f5f9">'+img;
-    h+='<div'+dtl+' style="flex:1;min-width:0;cursor:pointer"><div style="font-size:13px;font-weight:600;color:#1e293b">'+esc(t.name)+'</div>';
-    h+='<div style="font-size:11px;color:#64748b;margin-top:1px">総数 '+t.total+esc(t.unit)+'</div></div>';
-    h+='<button data-tmid="'+t.id+'" onclick="openTMEdit(this)" style="padding:6px 12px;background:#f1f5f9;color:#475569;border:none;border-radius:8px;font-size:11px;cursor:pointer;font-family:inherit;flex-shrink:0">編集</button>';
-    h+='</div>';
-  });
-  h+='</div>';
-  el.innerHTML=h;
+  stopVoice(); // フェーズ2：結果欄の再描画のたびに音声を止める
+  el.innerHTML=tmResultsHtml();
 }
+function clearTmFilters(){_tmKana='';_tmKanaRow='';_tmNum='';renderTMModal();} // フェーズ2：0件の案内の「絞り込みを解除」
 function clearTmKanaFilter(){_tmKana='';_tmKanaRow='';renderTMModal();}
 function setTmKanaRow(r){_tmKanaRow=r;_tmKana='';renderTMModal();}
 function setTmKana(k){_tmKana=k;renderTMModal();}
 function addTMNum(d){_tmNum=(_tmNum||'')+d;renderTMModal();}
 function clearTMNum(){_tmNum='';renderTMModal();}
-function openTMEdit(el){
-  var id=el.dataset.tmid, t=findTM(id); if(!t)return;
-  var photo=t.photo||'';
-  var pp=isPhoto(photo)?'<img src="'+photo+'" alt="">':'<div><span style="font-size:28px">'+(photo||'📷')+'</span><div style="font-size:11px;margin-top:5px;font-weight:500">タップして写真を追加</div></div>';
-  var curYomis=t.yomis||(t.yomi?[t.yomi]:[]);
-  var h='<div class="modal-title">工具名編集：'+esc(t.name)+'</div>';
-  h+='<div class="photo-area" id="tme-photo-area" onclick="triggerTMPhoto()">'+pp+'</div>';
-  h+='<input type="file" id="tme-photo-inp" accept="image/*" style="display:none" onchange="handleTMPhoto(event)">';
-  h+='<input type="file" id="tme-photo-cam" accept="image/*" capture="environment" style="display:none" onchange="handleTMPhoto(event)">';
-  h+='<label class="lbl">工具名</label><input id="tme-name" class="inp" type="text" value="'+esc(t.name)+'">';
-  h+='<label class="lbl">読み（複数選択可）<span style="font-size:10px;color:#94a3b8;margin-left:6px">別名・異なる呼び方も追加できます</span></label>';
-  h+='<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px">';
+// ============================================================
+// フェーズ2：工具の追加・編集の画面（§5）
+//   品名・仕様（name＝「品名【仕様】」から分ける）、読み・別名（alias）、数量の表示（qtyDisp）、
+//   50音ボタンの頭文字（グリッドは初期は閉じる。読み・別名・品名から自動で足す）
+//   読み・別名と数量の表示の欄は GAS v5 以上（SERVER_V>=5）のときだけ出す
+// ============================================================
+var _tmf=null; // フェーズ2：開いている工具フォームの状態 {mode:'add'|'edit', id, hin0, spec0, warned, gridOpen, alias0, qd0}
+// フェーズ2（レビュー2回目 I2）：alias・qtyDisp を送る工具の id（新しい工具・欄を変えた工具だけ）。
+//   それ以外の工具の保存ではこの2つのキーを送らない＝GAS の keepKeys でシートの今の値が残る
+//   （古いデータのまま開いた画面で総数だけ直しても、夜の一括登録の読みを消さない）
+var _tmSendKeys={};
+// 開いた時の読み・数量表示（フォームに出した値を正規形にしたもの。比べて変わったときだけ送る）
+function tmfOrig(){
+  var al=document.getElementById('tmf-alias'), qd=document.getElementById('tmf-qd');
+  return {alias0:al?canonAlias(al.value):null, qd0:qd?qtyDispNorm(qd.value):null};
+}
+function tmFormHtml(t){
+  var isEdit=!!t, v5=SERVER_V>=5;
+  var p=isEdit?parseToolName(t.name):{hin:'',spec:''};
+  var curYomis=isEdit?(t.yomis||(t.yomi?[t.yomi]:[])):[];
+  var h='';
+  // 品名・仕様は元の文字列のまま入れる（trim しない。1文字も変えなければ名前は元のまま保存）
+  h+='<label class="lbl">品名</label><input id="tmf-hin" class="inp" type="text" value="'+esc(p.hin)+'" placeholder="例：ケブラーロープ" oninput="tmfUpd()">';
+  h+='<label class="lbl">仕様（任意）</label><input id="tmf-spec" class="inp" type="text" value="'+esc(p.spec)+'" placeholder="例：14㎜×300ｍ" oninput="tmfUpd()" style="margin-bottom:4px">';
+  h+='<div id="tmf-preview" style="font-size:11px;color:#64748b;margin-bottom:2px"></div>';
+  h+='<div style="font-size:10px;color:#94a3b8;margin-bottom:12px">※【 】は入れなくても自動で付きます</div>';
+  if(v5){
+    var al=isEdit?canonAlias(t.alias).split(',').join('、'):'';
+    h+='<label class="lbl">読み・別名（任意）</label><input id="tmf-alias" class="inp" type="text" value="'+esc(al)+'" placeholder="例：けぶらーろーぷ、けぷらー" oninput="tmfUpd(true)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:4px">';
+    h+='<div style="font-size:10px;color:#64748b;margin-bottom:8px;line-height:1.5">ひらがなで入れると「けぶ」「ケブ」などで探せます。<br>別名は「、」で区切って何個でも入れられます</div>';
+    h+='<div id="tmf-warn" style="display:none;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#92400e;line-height:1.6"><div style="font-weight:700;margin-bottom:2px">⚠ 漢字の工具は読みを入れてください</div>読みが無いと「けんでん」のように ひらがなで探せません。読みを入れるか、もう一度［'+(isEdit?'保存':'追加')+'］を押すと読みなしで'+(isEdit?'保存':'追加')+'します。</div>';
+  }
+  h+='<div id="tmf-ini-hd" onclick="tmfToggleGrid()" style="display:flex;align-items:center;min-height:40px;cursor:pointer;font-size:12px;color:#475569;margin-bottom:4px"><span id="tmf-ini-arrow" style="width:16px">▸</span><span style="font-weight:600">50音ボタンの頭文字</span><span id="tmf-ini" style="margin-left:8px;color:#1a56db;font-weight:600"></span></div>';
+  h+='<div id="tmf-grid" style="display:none;flex-wrap:wrap;gap:4px;margin-bottom:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px">';
   GOJUON.forEach(function(k){var chk=curYomis.indexOf(k)>=0;h+='<button type="button" class="kana-btn'+(chk?' active':'')+'" data-k="'+k+'" onclick="toggleTMYomi(this)" style="'+(chk?'background:#1a56db;color:#fff;border-color:#1a56db;':'')+'">'+(k)+'</button>';});
   h+='</div>';
   var cats=['工具','機械','保護具','消耗品','その他'], copts='';
-  cats.forEach(function(c){copts+='<option'+(((t.cat||'工具')===c)?' selected':'')+'>'+c+'</option>';});
-  h+='<label class="lbl">カテゴリ</label><select id="tme-cat" class="sel">'+copts+'</select>';
-  h+='<label class="lbl">単位</label><input id="tme-unit" class="inp" type="text" value="'+esc(t.unit)+'">';
-  h+='<label class="lbl">総数</label><input id="tme-total" class="inp" type="number" value="'+t.total+'" min="0">';
-  h+='<div class="modal-actions"><button class="btn-danger" data-tmid="'+id+'" onclick="deleteTMFromBtn(this)">削除</button><button class="btn-cancel" onclick="renderTMModal()">戻る</button><button class="btn-primary" data-tmid="'+id+'" onclick="saveTMEdit(this)">保存</button></div>';
+  cats.forEach(function(c){copts+='<option'+((((isEdit?t.cat:'')||'工具')===c)?' selected':'')+'>'+c+'</option>';});
+  h+='<label class="lbl">カテゴリ</label><select id="tmf-cat" class="sel">'+copts+'</select>';
+  h+='<label class="lbl">単位</label><input id="tmf-unit" class="inp" type="text" placeholder="本・個・台" value="'+esc(isEdit?t.unit:'本')+'">';
+  h+='<label class="lbl">総数</label><input id="tmf-total" class="inp" type="number" value="'+(isEdit?t.total:1)+'" min="0">';
+  if(v5){
+    var qd=isEdit?qtyDispNorm(t.qtyDisp):'';
+    h+='<label class="lbl">数量の表示（工具表PDF用）</label><select id="tmf-qd" class="sel">';
+    [['','数字'],['必要数','必要数'],['一式','一式']].forEach(function(o){h+='<option value="'+o[0]+'"'+(qd===o[0]?' selected':'')+'>'+o[1]+'</option>';});
+    h+='</select>';
+  }
+  return h;
+}
+// 表示名・頭文字の「現在：」を更新。aliasTyped：読み・別名に何か入れたら案内を消してボタンを戻す
+function tmfUpd(aliasTyped){
+  if(!_tmf)return;
+  var hinEl=document.getElementById('tmf-hin'), spEl=document.getElementById('tmf-spec'), alEl=document.getElementById('tmf-alias');
+  if(!hinEl||!spEl)return;
+  var nm=tmfName(), pv=document.getElementById('tmf-preview');
+  if(pv)pv.textContent=nm?'表示名：'+nm:'';
+  var ini=document.getElementById('tmf-ini');
+  if(ini){
+    var sel=tmfGridSel(), auto=initialsFrom(nm,alEl?alEl.value:''), all=tmfUnion(sel,auto);
+    ini.textContent=all.length?'現在：'+all.join('・')+(auto.length?'（自動'+(sel.length?'＋選択':'')+'）':''):'現在：なし';
+  }
+  if(aliasTyped&&alEl&&alEl.value.replace(/[\s\u3000,、]/g,'')&&_tmf.warned){
+    _tmf.warned=false;
+    var w=document.getElementById('tmf-warn'); if(w)w.style.display='none';
+    var b=document.getElementById('tmf-save'); if(b)b.textContent=_tmf.mode==='edit'?'保存':'追加';
+  }
+}
+// 品名欄・仕様欄が開いた時から変わっていなければ元の名前のまま（空白の違いで名前を変えない）
+function tmfName(){
+  var hin=document.getElementById('tmf-hin').value, sp=document.getElementById('tmf-spec').value;
+  if(_tmf&&_tmf.mode==='edit'&&hin===_tmf.hin0&&sp===_tmf.spec0)return _tmf.name0;
+  return composeToolName(hin,sp);
+}
+function tmfNameChanged(){
+  var hin=document.getElementById('tmf-hin').value, sp=document.getElementById('tmf-spec').value;
+  return !(_tmf&&_tmf.mode==='edit'&&hin===_tmf.hin0&&sp===_tmf.spec0);
+}
+function tmfGridSel(){var r=[];document.querySelectorAll('#tmf-grid .kana-btn.active[data-k]').forEach(function(b){r.push(b.dataset.k);});return r;}
+function tmfUnion(a,b){
+  var r=[];a.concat(b).forEach(function(k){if(k&&r.indexOf(k)<0)r.push(k);});
+  return r.sort(function(x,y){return GOJUON.indexOf(x)-GOJUON.indexOf(y);});
+}
+function tmfToggleGrid(force){
+  var g=document.getElementById('tmf-grid'), ar=document.getElementById('tmf-ini-arrow'); if(!g)return;
+  var open=(force===true)?true:(g.style.display==='none');
+  g.style.display=open?'flex':'none';
+  if(ar)ar.textContent=open?'▾':'▸';
+}
+// 保存前の検査と値の決定（§5.1 の順）。問題があれば toast を出して null
+function tmfCollect(){
+  var hin=document.getElementById('tmf-hin').value, sp=document.getElementById('tmf-spec').value;
+  var alEl=document.getElementById('tmf-alias'), qdEl=document.getElementById('tmf-qd');
+  if(!hin.trim()){toast('品名を入力してください');return null;}
+  if(/[\u3010\u3011]/.test(hin)||/[\u3010\u3011]/.test(sp)){toast('【 】は使えません（仕様欄に入れると自動で付きます）');return null;}
+  var alias=alEl?canonAlias(alEl.value):null;
+  if(alias!==null&&alias.length>300){toast('読み・別名が長すぎます（300文字まで）');return null;}
+  var name=tmfName(), changed=tmfNameChanged();
+  // E：漢字の工具を追加（編集では品名・仕様を変えたとき）、読み・別名が空 → 1回目は案内だけ
+  if(alEl&&!alias&&hasKanji(name)&&(_tmf.mode==='add'||changed)&&!_tmf.warned){
+    _tmf.warned=true;
+    var w=document.getElementById('tmf-warn'); if(w)w.style.display='';
+    var b=document.getElementById('tmf-save'); if(b)b.textContent=_tmf.mode==='edit'?'読みなしで保存':'読みなしで追加';
+    try{alEl.focus();}catch(e){}
+    return null;
+  }
+  var yomis=tmfUnion(tmfGridSel(),initialsFrom(name,alias||''));
+  if(!yomis.length){toast('読み・別名をひらがなで入れるか、50音の頭文字を1つ選んでください');tmfToggleGrid(true);return null;}
+  return {name:name,changed:changed,alias:alias,qtyDisp:qdEl?qtyDispNorm(qdEl.value):null,yomis:yomis,
+    cat:document.getElementById('tmf-cat').value||'工具',unit:document.getElementById('tmf-unit').value.trim()||'個',total:parseInt(document.getElementById('tmf-total').value)||0};
+}
+function openTMEdit(el){
+  var id=el.dataset.tmid, t=findTM(id); if(!t)return;
+  stopVoice();
+  var photo=t.photo||'';
+  var pp=isPhoto(photo)?'<img src="'+photo+'" alt="">':'<div><span style="font-size:28px">'+(photo||'📷')+'</span><div style="font-size:11px;margin-top:5px;font-weight:500">タップして写真を追加</div></div>';
+  var p=parseToolName(t.name);
+  _tmf={mode:'edit',id:id,name0:t.name,hin0:p.hin,spec0:p.spec,warned:false};
+  var h='<div class="modal-title">工具の編集：'+esc(t.name)+'</div>';
+  h+='<div class="photo-area" id="tme-photo-area" onclick="triggerTMPhoto()">'+pp+'</div>';
+  h+='<input type="file" id="tme-photo-inp" accept="image/*" style="display:none" onchange="handleTMPhoto(event)">';
+  h+='<input type="file" id="tme-photo-cam" accept="image/*" capture="environment" style="display:none" onchange="handleTMPhoto(event)">';
+  h+=tmFormHtml(t);
+  h+='<div class="modal-actions"><button class="btn-danger" data-tmid="'+id+'" onclick="deleteTMFromBtn(this)">削除</button><button class="btn-cancel" onclick="renderTMModal()">戻る</button><button class="btn-primary" id="tmf-save" data-tmid="'+id+'" onclick="saveTMEdit(this)">保存</button></div>';
   window._tmePhotoData=photo;
   showModal(h,{id:'tmedit:'+id,reopen:function(){openTMEdit({dataset:{tmid:id}});}}); // フェーズ3（削除確認から戻れるよう reopen を付ける）
+  var o0=tmfOrig(); _tmf.alias0=o0.alias0; _tmf.qd0=o0.qd0; // レビュー2回目 I2
+  tmfUpd();
 }
 function toggleTMYomi(el){
   el.classList.toggle('active');
@@ -2903,6 +3639,7 @@ function toggleTMYomi(el){
   el.style.background=on?'#1a56db':'';
   el.style.color=on?'#fff':'';
   el.style.borderColor=on?'#1a56db':'';
+  tmfUpd(); // フェーズ2：「現在：」の頭文字を更新
 }
 function triggerTMPhoto(){showPhotoSourceChooser('tme-photo-inp','tme-photo-cam');}
 function handleTMPhoto(e){
@@ -2914,48 +3651,50 @@ function handleTMPhoto(e){
 function saveTMEdit(el){
   if(_photoUploadPending){toast('📷 写真をアップロード中です。少し待ってから保存してください');return;}
   var id=el.dataset.tmid, t=findTM(id); if(!t)return;
-  var name=document.getElementById('tme-name').value.trim();
-  if(!name){toast('工具名を入力してください');return;}
-  var oldName=t.name;
-  var yomiChks=document.querySelectorAll('.kana-btn.active[data-k]');var yomisArr=Array.from(yomiChks).map(function(b){return b.dataset.k;});
-  if(!yomisArr.length){toast('読みを1つ以上選択してください');return;}
-  var newCat=document.getElementById('tme-cat').value||'工具';
+  if(!_tmf||_tmf.id!==id)_tmf={mode:'edit',id:id,name0:t.name,hin0:parseToolName(t.name).hin,spec0:parseToolName(t.name).spec,warned:false,alias0:canonAlias(t.alias),qd0:qtyDispNorm(t.qtyDisp)};
+  var v=tmfCollect(); if(!v)return; // フェーズ2：検査（品名・【】・長さ・漢字の読みの案内・頭文字）
+  var name=v.name, oldName=t.name, oldCat=t.cat||'工具', oldPhoto=t.photo||''; // レビュー2回目 N2：cat が無い工具は「工具」と比べる
+  var newCat=v.cat;
   var newPhoto=window._tmePhotoData||t.photo||'';
-  t.name=name; t.cat=newCat; t.yomis=yomisArr; t.yomi=yomisArr[0]; t.unit=document.getElementById('tme-unit').value||'個'; t.total=parseInt(document.getElementById('tme-total').value)||0; t.photo=newPhoto;
-  items.forEach(function(x){if(x.ref===id){x.name=name;x.cat=newCat;x.photo=newPhoto;}});
+  t.name=name; t.cat=newCat; t.yomis=v.yomis; t.yomi=v.yomis[0]; t.unit=v.unit; t.total=v.total; t.photo=newPhoto;
+  // フェーズ2：GAS v5 のときだけ読み・別名と数量の表示を文字列で送る（空にすれば消せる）
+  //   レビュー2回目 I2：開いた時から変えた欄だけ（変えていなければキーを送らず、シートの今の値を残す）
+  if(v.alias!==null&&v.alias!==_tmf.alias0){t.alias=v.alias;_tmSendKeys[id]=true;}
+  if(v.qtyDisp!==null&&v.qtyDisp!==_tmf.qd0){t.qtyDisp=v.qtyDisp;_tmSendKeys[id]=true;}
   markDirtyTM(id);
   // 全現場のitemsへの名称反映はGAS側で行う（name/cat/photo列のみ更新。
   // 以前の「全上書き」は他ユーザーの持出し・返却を巻き戻すため廃止）
-  _renameTMs.push({id:id,name:name,cat:newCat,photo:newPhoto.indexOf('data:')===0?'':newPhoto});
+  // フェーズ2：名前・カテゴリ・写真のどれかが変わったときだけ（読みだけの変更で全現場の在庫行を書き換えない）
+  if(name!==oldName||newCat!==oldCat||newPhoto!==oldPhoto){
+    items.forEach(function(x){if(x.ref===id){x.name=name;x.cat=newCat;x.photo=newPhoto;}});
+    _renameTMs.push({id:id,name:name,cat:newCat,photo:newPhoto.indexOf('data:')===0?'':newPhoto});
+  }
+  _tmf=null;
   toast('更新しました'); window._tmePhotoData=''; renderTMModal();
   saveAll(null);
 }
 function deleteTMFromBtn(el){var t=findTM(el.dataset.tmid);if(t)showDeleteConfirm('tm',el.dataset.tmid,t.name);}
 function openAddTM(){
+  stopVoice();
+  _tmf={mode:'add',id:null,warned:false};
   var h='<div class="modal-title">新しい工具を追加</div>';
-  h+='<label class="lbl">工具名</label><input id="tm-name" class="inp" type="text" placeholder="例：ペンチ">';
-  h+='<label class="lbl">読み（複数選択可）<span style="font-size:10px;color:#94a3b8;margin-left:6px">別名も追加できます</span></label>';
-  h+='<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px">';
-  GOJUON.forEach(function(k){h+='<button type="button" class="kana-btn" data-k="'+k+'" onclick="toggleTMYomi(this)">'+k+'</button>';});
-  h+='</div>';
-  var cats2=['工具','機械','保護具','消耗品','その他'], copts2='';
-  cats2.forEach(function(c){copts2+='<option'+(c==='工具'?' selected':'')+'>'+c+'</option>';});
-  h+='<label class="lbl">カテゴリ</label><select id="tm-cat" class="sel">'+copts2+'</select>';
-  h+='<label class="lbl">単位</label><input id="tm-unit" class="inp" type="text" placeholder="本・個・台" value="本">';
-  h+='<label class="lbl">総数</label><input id="tm-total" class="inp" type="number" value="1" min="0">';
-  h+='<div class="modal-actions"><button class="btn-cancel" onclick="renderTMModal()">← 戻る</button><button class="btn-primary" onclick="saveTM()">追加</button></div>';
+  h+=tmFormHtml(null);
+  h+='<div class="modal-actions"><button class="btn-cancel" onclick="renderTMModal()">← 戻る</button><button class="btn-primary" id="tmf-save" onclick="saveTM()">追加</button></div>';
   showModal(h,{id:'tmadd'}); // フェーズ3
+  tmfUpd();
 }
 function saveTM(){
-  var name=document.getElementById('tm-name').value.trim();
-  if(!name){toast('工具名を入力してください');return;}
-  var yomiChks=document.querySelectorAll('.kana-btn.active[data-k]');
-  var yomisArr=Array.from(yomiChks).map(function(b){return b.dataset.k;});
-  if(!yomisArr.length){toast('読みを1つ以上選択してください');return;}
+  if(!_tmf||_tmf.mode!=='add')_tmf={mode:'add',id:null,warned:false};
+  var v=tmfCollect(); if(!v)return; // フェーズ2
   var newTmId=mkId();
-  TM.push({id:newTmId,name:name,cat:document.getElementById('tm-cat').value||'工具',yomis:yomisArr,yomi:yomisArr[0],unit:document.getElementById('tm-unit').value.trim()||'個',total:parseInt(document.getElementById('tm-total').value)||0,photo:''});
+  var t={id:newTmId,name:v.name,cat:v.cat,yomis:v.yomis,yomi:v.yomis[0],unit:v.unit,total:v.total,photo:''};
+  if(v.alias!==null)t.alias=v.alias;       // フェーズ2：GAS v5 のときだけ（空でも文字列で送る）
+  if(v.qtyDisp!==null)t.qtyDisp=v.qtyDisp;
+  TM.push(t);
+  _tmSendKeys[newTmId]=true; // レビュー2回目 I2：新しい工具は必ず送る
   markDirtyTM(newTmId);
-  toast('追加しました：'+name); updateCnts(); renderTMModal();
+  _tmf=null;
+  toast('追加しました：'+v.name); updateCnts(); renderTMModal();
   saveAll(null);
 }
 
@@ -3356,6 +4095,7 @@ function applyLoadedData(data){
     _histLoadedOnce=true;
   }
   if(data.repairs&&Array.isArray(data.repairs)) repairs=data.repairs.map(function(r){r.photo=cleanPhoto(r.photo);return r;});
+  tmKeyCacheGc(); // フェーズ2：もう無い工具の検索キーを消す（読み・名前の変更は src の照合で自動で作り直される）
   GAS_LOADED=true;
 }
 
@@ -3595,7 +4335,13 @@ function saveJobSeal(job){
     }
     if(sentDirtyTM.length||sentDelTM.length){
       dataObj.mergeTM=true;
-      dataObj.TM=TM.filter(function(t){return sentDirtyTM.indexOf(t.id)>=0;}).map(stripPhoto);
+      // レビュー2回目 I2：alias・qtyDisp は新しい工具・欄を変えた工具だけ送る（他は GAS の keepKeys でシートの値が残る）
+      dataObj.TM=TM.filter(function(t){return sentDirtyTM.indexOf(t.id)>=0;}).map(function(t){
+        var o=stripPhoto(t);
+        if(!_tmSendKeys[t.id]){delete o.alias;delete o.qtyDisp;}
+        return o;
+      });
+      sentDirtyTM.forEach(function(id){delete _tmSendKeys[id];});
       dataObj.deletedTMIds=sentDelTM;
     }
     if(sentDirtySites.length||sentDelSites.length){
