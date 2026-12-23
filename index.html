@@ -87,7 +87,7 @@ input,select{font-family:inherit}
 .sel{width:100%;padding:10px 11px;border:1px solid #e2e8f0;border-radius:10px;font-size:16px;background:#f8fafc;color:#1e293b;margin-bottom:12px;outline:none;-webkit-appearance:none}
 .modal-actions{display:flex;gap:8px;margin-top:4px}
 .btn-cancel{flex:1;padding:14px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;font-size:15px;color:#475569;font-weight:600;cursor:pointer;font-family:inherit}
-.btn-primary{flex:2;padding:11px;background:#1a56db;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-primary{flex:2;padding:14px;background:#1a56db;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
 .btn-danger{flex:1;padding:11px;background:#fff;color:#dc2626;border:2px solid #dc2626;border-radius:10px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:500}
 .btn-full{width:100%;padding:11px;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:8px}
 .detail-img{width:100%;height:170px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:56px;margin-bottom:14px;overflow:hidden;border:1px solid #e2e8f0}
@@ -106,8 +106,24 @@ input,select{font-family:inherit}
 .kana-wrap{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
 .kana-btn{padding:5px 9px;font-size:12px;font-weight:600;border:1px solid #e2e8f0;border-radius:20px;color:#64748b;background:#fff;cursor:pointer;font-family:inherit}
 .kana-btn.active{background:#1a56db;color:#fff;border-color:#1a56db}
-.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;font-size:11px;font-weight:600;padding:10px 18px;border-radius:20px;white-space:nowrap;opacity:0;transition:opacity .25s;z-index:200;pointer-events:none;max-width:90%}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;font-size:14px;font-weight:600;line-height:1.45;padding:10px 18px;border-radius:18px;white-space:normal;overflow-wrap:anywhere;text-align:center;width:max-content;opacity:0;transition:opacity .25s;z-index:200;pointer-events:none;max-width:92%;box-sizing:border-box}
 .toast.show{opacity:1}
+/* フェーズ3（監査対応 M2）：保存できなかった（取り消し）の知らせは、OK を押すまで消えない赤い帯 */
+.fail-banner{display:none;position:fixed;top:0;left:0;right:0;max-width:480px;margin:0 auto;z-index:1000;background:#b91c1c;color:#fff;padding:12px 12px 12px 14px;padding-top:calc(12px + env(safe-area-inset-top, 0px));align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.35);box-sizing:border-box}
+.fail-banner-msg{flex:1;min-width:0;font-size:16px;font-weight:700;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+.fail-banner-ok{flex-shrink:0;min-width:64px;min-height:48px;padding:0 16px;background:#fff;color:#b91c1c;border:none;border-radius:10px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+.fail-banner.pulse{animation:fbpulse .45s ease 3}
+@keyframes fbpulse{50%{background:#7f1d1d}}
+/* フェーズ3（監査対応 M3）：最初の読み込みに失敗したときの全画面 */
+.load-fail{display:none;position:fixed;top:0;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#f0f4f8;z-index:998;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.load-fail-box{background:#fff;border-radius:16px;padding:28px 22px;text-align:center;width:100%;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.load-fail-ttl{font-size:18px;font-weight:700;color:#b91c1c;margin:10px 0 8px}
+.load-fail-txt{font-size:15px;color:#1e293b;line-height:1.6;margin-bottom:18px}
+.load-fail-btn{width:100%;min-height:52px;background:#1a56db;color:#fff;border:none;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+.load-fail-auto{font-size:13px;color:#64748b;margin-top:12px}
+/* フェーズ3（監査対応 S6）：工具名は1行目に品名、2行目に仕様（【…】から後ろ）。「…」で切らない */
+.nm-hin{font-weight:700;color:#1e293b;line-height:1.3;overflow-wrap:anywhere}
+.nm-spec{font-weight:600;color:#475569;line-height:1.3;margin-top:1px;overflow-wrap:anywhere}
 @keyframes spin{to{transform:rotate(360deg)}}
 .admin-btn{width:100%;display:flex;align-items:center;padding:16px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-bottom:9px;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 1px 4px rgba(0,0,0,.04)}
 .admin-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-right:13px;flex-shrink:0}
@@ -220,6 +236,10 @@ input,select{font-family:inherit}
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<!-- フェーズ3（監査対応 M2）：保存できなかった知らせ（OK を押すまで残る） -->
+<div class="fail-banner" id="fail-banner" role="alert" data-noswipe="1"><div class="fail-banner-msg" id="fail-banner-msg"></div><button type="button" class="fail-banner-ok" id="fail-banner-ok" onclick="failBannerOk()">OK</button></div>
+<!-- フェーズ3（監査対応 M3）：最初の読み込みに失敗（見本データでは動かさない） -->
+<div class="load-fail" id="load-fail" data-noswipe="1"><div class="load-fail-box"><div style="font-size:40px">📶</div><div class="load-fail-ttl">⚠ データを読み込めませんでした</div><div class="load-fail-txt">電波の良い所で<br>［もう一度読み込む］を押してください</div><button type="button" class="load-fail-btn" id="load-fail-btn" onclick="loadAllRetryNow()">もう一度読み込む</button><div class="load-fail-auto" id="load-fail-auto"></div></div></div>
 <!-- ローディングオーバーレイ -->
 <div id="loading-overlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:rgba(15,23,42,.72);z-index:999;align-items:center;justify-content:center;flex-direction:column">
   <div style="background:#fff;border-radius:16px;padding:28px 32px;text-align:center;min-width:180px">
@@ -254,67 +274,12 @@ var KANA_ROWS = [
   {head:'わ',chars:['わ','を','ん']}
 ];
 function getKanaRow(k){for(var i=0;i<KANA_ROWS.length;i++){if(KANA_ROWS[i].chars.indexOf(k)>=0)return KANA_ROWS[i].head;}return null;}
-var TM = [
-  {id:'tm1',name:'ペンチ',yomis:['へ'],unit:'本',total:20,photo:''},
-  {id:'tm2',name:'電工ナイフ',yomis:['て','で'],unit:'本',total:10,photo:''},
-  {id:'tm3',name:'安全帯',yomis:['あ','せ'],unit:'個',total:15,photo:''},
-  {id:'tm4',name:'絶縁テープ',yomis:['せ','ひ'],unit:'巻',total:30,photo:''},
-  {id:'tm5',name:'チェーンブロック',yomis:['ち'],unit:'台',total:2,photo:''},
-  {id:'tm6',name:'ハンマー',yomis:['は'],unit:'本',total:8,photo:''},
-  {id:'tm7',name:'ヘルメット',yomis:['へ','ぼ'],unit:'個',total:25,photo:''},
-  {id:'tm8',name:'プライヤー',yomis:['ふ'],unit:'本',total:12,photo:''},
-  {id:'tm9',name:'スパナ',yomis:['す'],unit:'本',total:20,photo:''},
-  {id:'tm10',name:'ドライバー',yomis:['と'],unit:'本',total:15,photo:''},
-  {id:'tm11',name:'モンキーレンチ',yomis:['も'],unit:'本',total:10,photo:''},
-  {id:'tm12',name:'ニッパー',yomis:['に'],unit:'本',total:15,photo:''},
-  {id:'tm13',name:'ワイヤーストリッパー',yomis:['わ'],unit:'本',total:8,photo:''},
-  {id:'tm14',name:'圧着ペンチ',yomis:['あ','か'],unit:'本',total:10,photo:''},
-  {id:'tm15',name:'検電器',yomis:['け'],unit:'個',total:10,photo:''},
-  {id:'tm16',name:'テスター',yomis:['て'],unit:'個',total:5,photo:''},
-  {id:'tm17',name:'安全ロープ',yomis:['あ'],unit:'本',total:20,photo:''},
-  {id:'tm18',name:'胴綱',yomis:['と'],unit:'本',total:20,photo:''},
-  {id:'tm19',name:'ウインチ',yomis:['う'],unit:'台',total:3,photo:''},
-  {id:'tm20',name:'滑車',yomis:['か'],unit:'個',total:10,photo:''},
-  {id:'tm21',name:'ワイヤークリップ',yomis:['わ'],unit:'個',total:50,photo:''},
-  {id:'tm22',name:'シャックル',yomis:['し'],unit:'個',total:30,photo:''},
-  {id:'tm23',name:'水平器',yomis:['す'],unit:'個',total:5,photo:''},
-  {id:'tm24',name:'巻尺',yomis:['ま'],unit:'個',total:10,photo:''},
-  {id:'tm25',name:'トランシーバー',yomis:['と'],unit:'台',total:8,photo:''},
-  {id:'tm26',name:'脚立',yomis:['き'],unit:'台',total:6,photo:''},
-  {id:'tm27',name:'安全靴',yomis:['あ'],unit:'足',total:20,photo:''},
-  {id:'tm28',name:'保護手袋',yomis:['ほ','て'],unit:'双',total:40,photo:''},
-  {id:'tm29',name:'防護メガネ',yomis:['ほ'],unit:'個',total:20,photo:''},
-  {id:'tm30',name:'コードリール',yomis:['こ'],unit:'個',total:5,photo:''}
-];
-var members = [
-  {id:'m0',name:'管理者',admin:true},
-  {id:'m1',name:'山田 太郎',admin:false},
-  {id:'m2',name:'鈴木 一郎',admin:false},
-  {id:'m3',name:'田中 花子',admin:false},
-  {id:'m4',name:'佐藤 次郎',admin:false},
-  {id:'m5',name:'中村 健',admin:false}
-];
-var sites = [
-  {id:'s0',name:'新小松線 No.64',chief:'山田 太郎',leaders:['鈴木 一郎','田中 花子',''],tools:[{id:'tm1',qty:12},{id:'tm2',qty:3},{id:'tm3',qty:4},{id:'tm4',qty:2},{id:'tm5',qty:1}]},
-  {id:'s1',name:'新小松線 No.65',chief:'佐藤 次郎',leaders:['中村 健','',''],tools:[{id:'tm6',qty:3},{id:'tm7',qty:20}]},
-  {id:'s2',name:'資材置き場',chief:'',leaders:['','',''],tools:[]}
-];
-var items = [
-  {id:'i1',name:'ペンチ',cat:'工具',site:'s0',unit:'本',total:20,qty:12,mach:false,note:'',photo:'🔧',ref:'tm1'},
-  {id:'i2',name:'電工ナイフ',cat:'工具',site:'s0',unit:'本',total:10,qty:3,mach:false,note:'',photo:'🔪',ref:'tm2'},
-  {id:'i3',name:'安全帯',cat:'保護具',site:'s0',unit:'個',total:15,qty:4,mach:false,note:'',photo:'🦺',ref:'tm3'},
-  {id:'i4',name:'絶縁テープ',cat:'消耗品',site:'s0',unit:'巻',total:30,qty:2,mach:false,note:'',photo:'🎞️',ref:'tm4'},
-  {id:'i5',name:'チェーンブロック',cat:'機械',site:'s0',unit:'台',total:2,qty:1,mach:true,note:'',photo:'⛓️',ref:'tm5'},
-  {id:'i6',name:'ハンマー',cat:'工具',site:'s1',unit:'本',total:8,qty:3,mach:false,note:'',photo:'🔨',ref:'tm6'},
-  {id:'i7',name:'ヘルメット',cat:'保護具',site:'s2',unit:'個',total:25,qty:20,mach:false,note:'',photo:'⛑️',ref:'tm7'}
-];
-var hist = [
-  {ts:Date.now()-172800000,type:'out',iid:'i1',name:'ペンチ',site:'s0',amt:5,user:'鈴木 一郎',note:'',after:15},
-  {ts:Date.now()-86400000,type:'out',iid:'i1',name:'ペンチ',site:'s0',amt:3,user:'田中 花子',note:'資材搬入',after:12},
-  {ts:Date.now()-72000000,type:'out',iid:'i2',name:'電工ナイフ',site:'s0',amt:7,user:'山田 太郎',note:'',after:3},
-  {ts:Date.now()-14400000,type:'in',iid:'i1',name:'ペンチ',site:'s0',amt:2,user:'鈴木 一郎',note:'',after:12},
-  {ts:Date.now()-7200000,type:'out',iid:'i3',name:'安全帯',site:'s0',amt:11,user:'渡辺 博',note:'',after:4}
-];
+// フェーズ3（監査対応 M3）：見本データは使わない（読み込みに失敗したら全画面の案内を出す。見本の現場名で動かさない）
+var TM = [];
+var members = [];
+var sites = [];
+var items = [];
+var hist = [];
 var repairs = [];
 
 // ============================================================
@@ -354,8 +319,207 @@ var _adjPending=0;              // D：応答待ちの差分送信（v3）の件
 var _saveAllRunning=false;      // D：saveAll の送信中フラグ（_saveInProgress を adjust と共用しているため区別用）
 var _rollbackReloadTimer=null;   // フェーズ1-2：取り消し直後の読み直しタイマー
 var ADJ_RETRY_DELAY_MS=2000;     // D：持出し・返却の送信に失敗したとき、同じ伝票番号で再送するまでの待ち時間
-// フェーズ1-2：_saveInProgress は「saveAll 送信中」か「adjust 応答待ちあり」のときだけ true にする
-function releaseSaveFlag(){ _saveInProgress=(_saveAllRunning||_adjPending>0); }
+// ============================================================
+// フェーズ3（レビュー C1）：書き込みの列（端末ごとに1本の FIFO）
+//   持出し・返却（adjust）・移動（transfer）・保存（saveAll）は全部「仕事」として列の末尾に入れ、
+//   一度に1件だけ送る。仕事の再送（同じ伝票番号）もその仕事の中で行い、最終結果が出てから次を始める。
+//   ・saveAll は列の中の1件。列の最後が「まだ始まっていない saveAll」なら新しく足さずにまとめる。
+//     その saveAll の中身（送る変更）は、後ろに持出し・移動が並ぶ直前（wqSealTail）か、始まるときに決める
+//   ・取り消し（rollbackUnsaved）のときは、列に残っている仕事を全部捨てる（画面は控えに戻る）
+//   ・列が空になるまで _saveInProgress=true（自動更新を止める）
+//   画面はすぐ変わる（トーストもすぐ）。サーバーに届くのが順番になるだけ
+// ============================================================
+var _wq=[];        // フェーズ3：まだ始めていない仕事 [{kind:'adjust'|'transfer'|'save', run:function(fin){}, ...}]
+var _wqCur=null;   // フェーズ3：送信中の仕事（一度に1件だけ）
+// フェーズ3：古いフラグは列の状態から作る（_adjPending＝送信中＋待ちの持出し・移動の件数、
+//   _saveAllRunning＝送信中が saveAll、_saveQueued＝待ちの saveAll あり、_saveInProgress＝列が空でない）
+function wqSync(){
+  var n=0, sq=false;
+  if(_wqCur&&_wqCur.kind!=='save')n++;
+  for(var i=0;i<_wq.length;i++){ if(_wq[i].kind==='save')sq=true; else n++; }
+  _adjPending=n;
+  _saveAllRunning=!!(_wqCur&&_wqCur.kind==='save');
+  _saveQueued=sq;
+  _saveInProgress=!!_wqCur||_wq.length>0;
+}
+function releaseSaveFlag(){ wqSync(); }
+function wqBusy(){ return !!_wqCur||_wq.length>0; }
+// 列の最後の saveAll の中身をここで決める（この後に並ぶ持出し・移動の手元の変更を含めないため）
+function wqSealTail(){
+  var t=_wq[_wq.length-1];
+  if(t&&t.kind==='save'&&!t.sealed)saveJobSeal(t);
+}
+function wqPush(job){
+  wqSealTail();
+  _wq.push(job);
+  wqSync();
+  wqKick();
+}
+// 送信中が無ければ、列の先頭を始める。仕事は最終結果の処理が終わったら fin() を1回だけ呼ぶ
+// ▼ フェーズ3（レビュー2回目 M1）：見張り。仕事が「最後に送ってから、画面が見えている時間で100秒」たっても
+//   終わらなければ（完了処理の例外など想定外で fin が呼ばれない）、失敗として取り消し＋トースト1回で列を進める。
+//   通常は 40秒の打ち切り＋2秒＋40秒で必ず終わる。画面が隠れている間（タイマーが止まる・遅れる）は数えない。
+//   見張りで終えた仕事（j.dead）は、後で応答が来ても何もしない（各仕事の完了処理の最初で確かめる）
+var WQ_WATCHDOG_MS=100000, WQ_WD_TICK_MS=10000;
+function wqKick(){
+  if(_wqCur||!_wq.length){wqSync();return;}
+  var j=_wq.shift();
+  _wqCur=j; wqSync();
+  var ended=false, wd=null, wdIdle=0, wdSends=-1;
+  function fin(){
+    if(ended)return; ended=true;
+    if(wd){clearInterval(wd);wd=null;}
+    var k=wqJobOpId(j); if(k)delete _wqBatchRes[k]; // フェーズ3（I1）：使わなかった batch の結果は捨てる
+    if(_wqCur===j)_wqCur=null;
+    wqSync();
+    wqKick();
+  }
+  wd=setInterval(function(){
+    if(ended){clearInterval(wd);wd=null;return;}
+    if(document.hidden)return;
+    var sn=j.sends||0;
+    if(sn!==wdSends){wdSends=sn;wdIdle=0;return;}
+    wdIdle+=WQ_WD_TICK_MS;
+    if(wdIdle<WQ_WATCHDOG_MS)return;
+    console.warn('書き込みの仕事が終わらない（見張り）→ 取り消し',j.kind);
+    j.dead=true;
+    if(j.kind==='save'&&!j.silent){try{hideLoading();}catch(eH){}}
+    try{ rollbackUnsaved(); toast('⚠ 保存できませんでした。電波の良い所でやり直してください。'); }catch(eW){console.warn(eW);}
+    (j.cbs||[]).forEach(function(cb){ try{cb();}catch(eC){console.warn(eC);} });
+    fin();
+  },WQ_WD_TICK_MS);
+  try{ j.run(fin); }catch(e){ console.warn('書き込みの仕事でエラー',e); fin(); }
+}
+// 取り消しのとき：まだ始めていない仕事を全部捨てる（送信中の1件はそのまま続ける）
+function wqDiscard(){
+  var d=_wq; _wq=[];
+  _wqBatchRes={}; // フェーズ3（I1）：捨てた仕事の batch の結果も使わない
+  wqSync();
+  d.forEach(function(j){ (j.cbs||[]).forEach(function(cb){ try{cb();}catch(e){console.warn(e);} }); });
+}
+// 列（送信中も含む）の持出し・返却・移動の履歴のキー（saveAll では送らない＝二重にしない）
+function wqHistOwned(){
+  var o={};
+  function add(j){ if(j&&j.hists)j.hists.forEach(function(h){ if(h)o[histKeyOf(h)]=true; }); }
+  add(_wqCur); _wq.forEach(add);
+  return o;
+}
+// まだ始めていない仕事がこの行を変えるか（その行の数をサーバーの途中の値で上書きしない）
+function wqRowQueued(id){
+  if(id==null)return false;
+  id=String(id);
+  for(var i=0;i<_wq.length;i++){
+    var j=_wq[i];
+    if(j.ids&&j.ids.indexOf(id)>=0)return true;
+    if(j.kind==='save'){
+      if(j.sealed){ if(j.ctx&&j.ctx.rowIds&&j.ctx.rowIds[id])return true; }
+      else if(_itemF[id]||_itemAdd[id]||_itemDq.some(function(d){return d.id===id;}))return true;
+      // フェーズ3（レビュー2回目 M4）：v3 GAS では現場編集は _touchedSites（現場まるごと）にだけ記録される
+      else if(!SERVER_P3&&_touchedSites.length){ var tit=findItem(id); if(tit&&_touchedSites.indexOf(tit.site)>=0)return true; }
+    }
+  }
+  return false;
+}
+// 行の id がサーバーで付け替わったら、まだ送っていない仕事の中の id も付け替える
+function wqRemapId(oldId, newId){
+  if(!oldId||!newId||oldId===newId)return;
+  function rm(v){return v===oldId?newId:v;}
+  _wq.forEach(function(j){
+    if(j.ids)j.ids=j.ids.map(rm);
+    var b=j.body;
+    if(j.kind==='adjust'&&b){
+      b.itemId=rm(b.itemId);
+      if(b.hist&&b.hist!==j.hists[0])b.hist.iid=rm(b.hist.iid);
+      if(b.item)b.item.id=rm(b.item.id);
+    } else if(j.kind==='transfer'&&b){
+      (b.moves||[]).forEach(function(m){ m.srcId=rm(m.srcId); m.dstId=rm(m.dstId); if(m.hSrc)m.hSrc.iid=rm(m.hSrc.iid); if(m.hDst)m.hDst.iid=rm(m.hDst.iid); });
+      if(j.tctx)(j.tctx.moves||[]).forEach(function(m){ m.srcId=rm(m.srcId); m.dstId=rm(m.dstId); });
+    } else if(j.kind==='save'&&j.sealed&&j.ctx){
+      var ip=j.ctx.payload&&j.ctx.payload.data&&j.ctx.payload.data.itemPatch;
+      if(ip){
+        (ip.upd||[]).forEach(function(u){u.id=rm(u.id);});
+        (ip.dq||[]).forEach(function(d){d.id=rm(d.id);});
+        if(ip.del)ip.del=ip.del.map(rm);
+      }
+      if(j.ctx.rowIds&&j.ctx.rowIds[oldId]){delete j.ctx.rowIds[oldId];j.ctx.rowIds[newId]=true;}
+    }
+  });
+}
+// ============================================================
+// フェーズ3（レビュー2回目 I1）：画面が隠れる・閉じるときに、列の残りを1回で送る（batch）
+//   列で待っている仕事は、前の仕事が終わるまで端末から出ない。作業員が続けて操作した直後に
+//   アプリを閉じる・画面を消すと、それらが送られないまま消えるのを防ぐ。
+//   ・visibilitychange（hidden）と pagehide で、列に待ちの仕事があり、GAS が bt:1 を返しているときだけ
+//   ・送信中の1件（同じ opId）＋待ちの仕事を順番どおりに、keepalive の1回の要求で送る
+//     （どちらが先にサーバーに届いても、2回目は opId で dup になる）
+//   ・画面が見えているときの動きは変えない。列はそのまま続ける（各仕事は同じ opId で送るので二重にならない）
+//   ・batch の応答が届いたら、各仕事の結果として控えておき（_wqBatchRes）、その仕事の順番が来たら
+//     通信せずにその結果を使う。届かなければ何もしない（列が普通に送り、サーバーが dup を返す）
+// ============================================================
+var SERVER_BT=false;          // フェーズ3（I1）：直近の getAll 応答に bt===1（batch を処理できる GAS）
+var BATCH_MAX_OPS=8, BATCH_MAX_BYTES=60000, BATCH_TIMEOUT_MS=90000; // フェーズ3（監査対応 S7）：20→8 件（GAS がロックを持つ時間を短くする。残りはページが残っていれば列が送る）
+var _wqBatchRes={};           // フェーズ3（I1）：{opId:応答} batch で届いた、まだ使っていない仕事の結果
+var _wqHideSig='';            // フェーズ3（I1）：この「隠れている間」に送った batch の opId の並び（同じなら送らない）
+// 仕事がサーバーに送る本文（batch に入れられるもの）。入れられない仕事は null、送る物が無い保存は 'skip'
+function wqJobBody(j){
+  if(!j)return null;
+  if(j.kind==='adjust'||j.kind==='transfer'){ var b=j.body; return (b&&b.cv===4&&b.opId)?b:null; }
+  if(j.kind==='save'){
+    if(!j.sealed||!j.ctx)return null;
+    if(j.ctx.useP3&&!Object.keys(j.ctx.dataObj||{}).length)return 'skip';
+    var p=j.ctx.payload; return (p&&p.cv===4&&p.opId)?p:null;
+  }
+  return null;
+}
+function wqJobOpId(j){ var b=wqJobBody(j); return (b&&b!=='skip')?b.opId:null; }
+// 列の仕事の送信（batch の結果が届いていれば通信せずにそれを使う）。見張り用に送った回数を数える
+function wqPost(j, body, cb, timeoutMs){
+  j.sends=(j.sends||0)+1;
+  var k=body&&body.opId, r=k?_wqBatchRes[k]:null;
+  if(r){
+    delete _wqBatchRes[k];
+    var cp=JSON.parse(JSON.stringify(r));
+    setTimeout(function(){ cb(null,cp); },0);
+    return;
+  }
+  gasPostJson(body,cb,timeoutMs,j.sends>1); // 再送は keepalive なし（keepalive が動かない端末の保険。gasFetchJson 参照）
+}
+function wqFlushOnHide(){
+  try{
+    if(!SERVER_BT||!SERVER_P3||!GAS_LOADED||!_wq.length)return;
+    var list=(_wqCur?[_wqCur]:[]).concat(_wq);
+    var ops=[], ids=[], nq=0, budget=BATCH_MAX_BYTES-200;
+    var cb0=wqJobBody(_wqCur);
+    if(cb0&&cb0!=='skip')budget-=utf8Len(JSON.stringify(cb0)); // 送信中の要求（keepalive）の分。フェーズ3（監査対応 S1）：バイト数
+    for(var i=0;i<list.length&&ops.length<BATCH_MAX_OPS;i++){
+      var j=list[i];
+      if(j.kind==='save'&&!j.sealed)saveJobSeal(j); // 列の最後の保存の中身をここで決める
+      var b=wqJobBody(j);
+      if(b==='skip')continue;
+      if(!b)break; // batch に入れられない仕事（旧形式）から後ろは順番を守るため入れない
+      var len=utf8Len(JSON.stringify(b))+1; // フェーズ3（監査対応 S1）：バイト数で数える
+      if(len>budget)break;
+      budget-=len; ops.push(b); ids.push(b.opId);
+      if(j!==_wqCur)nq++;
+    }
+    if(!nq)return; // 待ちの仕事を1件も入れられない
+    var sig=ids.join(',');
+    if(sig===_wqHideSig)return; // visibilitychange と pagehide の両方で来ても1回だけ
+    _wqHideSig=sig;
+    gasPostJson({action:'batch', cv:4, ops:ops},function(err,res){ wqBatchReply(ids,err,res); },BATCH_TIMEOUT_MS);
+  }catch(e){console.warn('batch の準備に失敗',e);}
+}
+// batch の応答：まだ終わっていない仕事の結果として控える（成功・拒否だけ。エラーはその仕事が自分で送る）
+function wqBatchReply(ids, err, res){
+  if(err||!res||res.status!=='ok'||!Array.isArray(res.results))return;
+  var live={};
+  (_wqCur?[_wqCur]:[]).concat(_wq).forEach(function(j){ var k=wqJobOpId(j); if(k)live[k]=true; });
+  for(var i=0;i<res.results.length&&i<ids.length;i++){
+    var r=res.results[i];
+    if(!r||typeof r!=='object'||(r.status!=='ok'&&r.status!=='rejected'))break;
+    if(live[ids[i]])_wqBatchRes[ids[i]]=r;
+  }
+}
 // フェーズ1-2（H）：getAll の結果を適用したら rev と時刻を記録
 function noteFullLoad(data){
   _lastRev=(data&&data.rev!=null&&!isNaN(Number(data.rev)))?Number(data.rev):null;
@@ -368,6 +532,54 @@ function noteWriteRev(res){
   if(!isNaN(r)&&r===_lastRev+1)_lastRev=r;
 }
 function bumpGen(){_mutGen++;}
+// ============================================================
+// フェーズ3：状態（p3 GAS 向けの在庫の行単位保存・移動・戻る操作・まとめて移動）
+// ============================================================
+var SERVER_P3=false;      // フェーズ3：直近の getAll 応答に p3===1 があれば true（p3 の機能はこれだけで判断する）
+var SITE_QTY_MODE='delta';// フェーズ3（Q1）：現場編集で数を直した行の送り方。'delta'=差分（既定）／'set'=後勝ち
+var TRANSFER_MAX=50;      // フェーズ3：まとめて移動で1回に送れる最大件数
+var _itemF={};            // フェーズ3：{id:{項目名:true}} まだ送っていない項目の変更
+var _itemAdd={};          // フェーズ3：{id:true} まだ送っていない新しい行
+var _itemAddHist={};      // フェーズ3：{id:hEntry} 新しい行に付ける履歴（現場編集）
+var _itemDq=[];           // フェーズ3：[{id,mode,dq,q,base,h,r}] まだ送っていない数の変更
+var _itemRevSeen={};      // フェーズ3：{id:rev} その行に最後に反映したサーバーの数の rev
+var _bulkSel=null;        // フェーズ3：選ぶモードの状態 {siteId, ids:{id:true}, order:[id...]}
+var _bulk=null;           // フェーズ3：移動先・確認画面の状態 {from, to, ids:[...], qty:{id:n}, note:''}
+var _navChain=[];         // フェーズ3：モーダルのページの連なり [{id, reopen, onLeave}]
+var _navD=0, _navGoPending=false, _navExpectD=0, _navLastPopAt=0, NAV_ON=false, NAV_SWIPE_ON=false;
+var _navGoTimer=null, _navInPop=false, _navShowCount=0;
+var NAV_EDGE_PX=24, NAV_SWIPE_DX=70, NAV_SWIPE_MAX_MS=1200, NAV_SWIPE_FIRE_DELAY_MS=250, NAV_DEDUPE_MS=600;
+// フェーズ3（レビュー I1）：自分の history.go の待ち。時間だけでは解除しない（history.state.d で確かめる）
+var _navPendingFrom=0, _navGoStartAt=0, _navLateOwn=null;
+var NAV_GO_CHECK_MS=1000, NAV_GO_GIVEUP_MS=5000, NAV_LATE_OWN_MS=10000;
+// フェーズ3（レビュー I2）：自前のスワイプで戻した直後（この時間内）に来た2回目以降の popstate は同じ操作とみなす
+var NAV_SWIPE_SAME_MS=800, _navSwipeGesture=null;
+// フェーズ3：変更の記録（markSiteTouched は呼び出し元で今まで通り呼ぶ。v3 GAS に戻ったときの保存に使う）
+function markItemField(id, names){
+  bumpGen();
+  if(!id)return;
+  var f=_itemF[id]||(_itemF[id]={});
+  (names||[]).forEach(function(n){f[n]=true;});
+}
+function markItemAdded(id, hEntry){
+  bumpGen();
+  if(!id)return;
+  _itemAdd[id]=true;
+  if(hEntry)_itemAddHist[id]=hEntry;
+}
+// フェーズ3：行が消えていた場合に作り直すための項目（写真は URL だけ）
+function itemRestoreFields(x){
+  var p=(x&&x.photo)||'';
+  return {site:x.site, ref:x.ref||'', name:x.name, cat:x.cat||'', unit:x.unit||'', total:x.total||0, mach:x.mach?1:0, note:x.note||'', photo:(typeof p==='string'&&p.indexOf('data:')===0)?'':p, checked:x.checked?1:0};
+}
+function queueItemDq(item, newQty, beforeQty, hEntry){
+  bumpGen();
+  if(!item)return;
+  _itemDq.push({id:item.id, mode:SITE_QTY_MODE, dq:newQty-beforeQty, q:newQty, base:beforeQty, h:hEntry||null, r:itemRestoreFields(item)});
+}
+function itemPatchPending(){
+  return Object.keys(_itemF).length>0||Object.keys(_itemAdd).length>0||_itemDq.length>0;
+}
 // 送れなかった操作は「なかったこと」にする（スマホ内に残さない）。
 // 最後にサーバーから読み込んだ状態に戻し、作業員は電波の良い所でやり直す。
 var _lastServerData=null; // 最後にサーバーから受け取ったデータ（取り消し用）
@@ -375,7 +587,11 @@ function rollbackUnsaved(){
   _touchedSites=[];_dirtySiteIds=[];_dirtyTMIds=[];_dirtyMemberIds=[];_dirtyRepairIds=[];
   _renameTMs=[];_cfgDirty=false;
   _deletedItemIds=[];_deletedRepairIds=[];_deletedSiteIds=[];_deletedTMIds=[];_deletedMemberIds=[];
-  _saveQueued=false;
+  // フェーズ3（C1）：列に残っている仕事（まだ送っていない持出し・移動・保存）を品目に関係なく全部捨てる。
+  //   画面は下の控えに戻るので、捨てた操作は画面からも消える（送信中の1件は応答で反映する）
+  wqDiscard();
+  // フェーズ3：まだ送っていない行単位の変更も捨てる（選ぶモードは残し、無くなった行は再描画のときに外す）
+  _itemF={};_itemAdd={};_itemAddHist={};_itemDq=[];_itemRevSeen={};
   if(_checkSaveTimer){clearTimeout(_checkSaveTimer);_checkSaveTimer=null;}
   _checkPending=false;
   hist=hist.filter(function(h){return h&&_knownHist[histKeyOf(h)];}); // 送れなかった履歴を捨てる
@@ -398,15 +614,18 @@ function rollbackUnsaved(){
 // （管理者の保存成功後に別操作が失敗しても、保存済みの変更が画面上で巻き戻らないように）
 function snapshotLocalAsServer(){
   if(SERVER_V<3)return;
-  if(_saveQueued||_checkPending)return;
-  if(_saveAllRunning||_adjPending>0)return; // 送信中の操作がある間は控えにしない
+  if(_checkPending)return;
+  // フェーズ3（C1）：列に他の仕事が残っている（送信中が saveAll 以外・待ちあり）間は控えにしない
+  if(_wq.length>0||(_wqCur&&_wqCur.kind!=='save'))return;
   if(_touchedSites.length||_dirtySiteIds.length||_dirtyTMIds.length||_dirtyMemberIds.length||_dirtyRepairIds.length||_renameTMs.length||_cfgDirty)return;
   if(_deletedItemIds.length||_deletedRepairIds.length||_deletedSiteIds.length||_deletedTMIds.length||_deletedMemberIds.length)return;
+  if(itemPatchPending())return; // フェーズ3：まだ送っていない行単位の変更あり
   for(var i=0;i<hist.length;i++){ if(hist[i]&&!_knownHist[histKeyOf(hist[i])])return; } // 未送信の履歴あり
   function noB64(x){var p=(x&&x.photo)||'';if(typeof p==='string'&&p.indexOf('data:')===0)x.photo='';return x;}
   try{
     var snap=JSON.parse(JSON.stringify({
-      v:SERVER_V, rev:_lastRev, cfg:cfg, members:members, sites:sites, TM:TM, items:items,
+      // フェーズ3：p3 も控える（取り消しで SERVER_P3 が変わらないように）
+      v:SERVER_V, p3:(SERVER_P3?1:0), bt:(SERVER_BT?1:0), rev:_lastRev, cfg:cfg, members:members, sites:sites, TM:TM, items:items,
       hist:hist.filter(function(h){return h&&_knownHist[histKeyOf(h)];}), repairs:repairs
     }));
     snap.TM.forEach(noB64); snap.items.forEach(noB64); snap.repairs.forEach(noB64);
@@ -428,13 +647,79 @@ function markDeletedMember(id){ bumpGen(); if(id&&_deletedMemberIds.indexOf(id)<
 // ============================================================
 // ユーティリティ
 // ============================================================
-function mkId(){return 'x'+Date.now().toString(36)+Math.floor(Math.random()*999);}
+// フェーズ3（監査対応 M1）：同じミリ秒に続けて作っても重ならない id（時刻＋端末の中の連番3桁＋乱数4桁、36進）。
+//   以前は「時刻＋0〜998の乱数」だけで、1回の保存で工具を何個も足すと同じ id になり、1つが黙って消えた
+var _idSeq=Math.floor(Math.random()*46656);
+function mkId(){
+  _idSeq=(_idSeq+1)%46656;
+  return 'x'+Date.now().toString(36)+('00'+_idSeq.toString(36)).slice(-3)+('000'+Math.floor(Math.random()*1679616).toString(36)).slice(-4);
+}
 function esc(s){if(s==null)return '';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function fmtFull(ts){var d=new Date(ts);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
 function fmtShort(ts){var d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
-function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.className='toast show';if(t._t)clearTimeout(t._t);t._t=setTimeout(function(){t.className='toast';},2800);}
-function showModal(html){document.getElementById('modal-content').innerHTML=html;document.getElementById('modal-bg').className='modal-bg show';}
+// フェーズ3（監査対応 M2）：トーストは折り返して大きく、長い文ほど長く出す（3〜7秒）。
+//   「保存できなかった（取り消し）」の知らせだけは赤い帯で OK を押すまで残す（showFailBanner）
+var TOAST_MIN_MS=3000, TOAST_PER_CHAR_MS=120, TOAST_MAX_MS=7000;
+var _noticeSeq=0; // 最後に出た知らせ（トースト・帯）の順番（要素の _seq）
+function toast(msg){
+  if(isFailNotice(msg)){showFailBanner(String(msg));return;}
+  var t=document.getElementById('toast');t.textContent=msg;t.className='toast show';t._seq=++_noticeSeq;
+  var ms=Math.min(TOAST_MAX_MS,Math.max(TOAST_MIN_MS,String(msg==null?'':msg).length*TOAST_PER_CHAR_MS));
+  if(t._t)clearTimeout(t._t);t._t=setTimeout(function(){t.className='toast';},ms);
+}
+var FAIL_TEXT='⚠ 保存できませんでした。電波の良い所でやり直してください。';
+var _failAttn=false; // 画面が隠れている間に帯を出した → 見えたときに知らせる（振動・点滅）
+function isFailNotice(msg){
+  msg=(msg==null)?'':String(msg);
+  return msg===FAIL_TEXT||msg.indexOf('⚠ 移動できませんでした')===0; // 移動の拒否も取り消しの知らせ
+}
+function showFailBanner(msg){
+  var b=document.getElementById('fail-banner'), m=document.getElementById('fail-banner-msg');
+  if(!b||!m)return;
+  m.textContent=msg; b.style.display='flex'; b._seq=++_noticeSeq;
+  if(document.hidden){_failAttn=true;return;} // ポケットの中など：見えるようになったら知らせる
+  failBannerAttn();
+}
+function failBannerAttn(){
+  _failAttn=false;
+  var b=document.getElementById('fail-banner'); if(!b||b.style.display!=='flex')return;
+  b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
+  try{ if(navigator.vibrate)navigator.vibrate(300); }catch(e){} // iPhone は無視されるだけ
+}
+function failBannerShown(){var b=document.getElementById('fail-banner');return !!(b&&b.style.display==='flex');}
+function failBannerOk(){
+  var b=document.getElementById('fail-banner'); if(!b)return;
+  b.style.display='none'; b.classList.remove('pulse'); _failAttn=false;
+}
+// フェーズ3（監査対応 S6）：工具名を品名と仕様に分ける。最初の【（先頭以外）から後ろが仕様。【…】が無ければ品名だけ
+function nameParts(name){
+  var s=(name==null)?'':String(name), i=s.indexOf('\u3010');
+  if(i>0&&s.indexOf('\u3011',i)>i){var hin=s.slice(0,i).replace(/[\s\u3000]+$/,'');if(hin)return {hin:hin,spec:s.slice(i)};}
+  return {hin:s,spec:''};
+}
+// 2行の工具名の HTML（hinPx：品名の文字の大きさ、specPx：仕様の文字の大きさ）
+function nameHtml(name, hinPx, specPx){
+  var p=nameParts(name);
+  var h='<div class="nm-hin" style="font-size:'+hinPx+'px">'+esc(p.hin)+'</div>';
+  if(p.spec)h+='<div class="nm-spec" style="font-size:'+specPx+'px">'+esc(p.spec)+'</div>';
+  return h;
+}
+// フェーズ3：page={id, reopen, onLeave}（戻る操作用のページの連なり _navChain を更新する）
+function modalIsOpen(){var m=document.getElementById('modal-bg');return !!(m&&m.classList.contains('show'));}
+function showModal(html, page){
+  page=page||{id:'_anon'};
+  if(!modalIsOpen()){_navChain=[page];}
+  else{
+    var k=-1;
+    for(var i=0;i<_navChain.length;i++){if(_navChain[i]&&_navChain[i].id===page.id){k=i;break;}}
+    if(k>=0)_navChain.length=k; // 同じページがあればそこまで切り詰めて置き換える
+    _navChain.push(page);
+  }
+  _navShowCount++;
+  document.getElementById('modal-content').innerHTML=html;document.getElementById('modal-bg').className='modal-bg show';
+}
 function closeModal(){
+  _navChain=[]; // フェーズ3
   var ae=document.activeElement;
   if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'))ae.blur();
   document.getElementById('modal-bg').className='modal-bg';
@@ -536,8 +821,8 @@ function selectMember(el){
   if(isAdmin){updateCnts();showScreen('screen-admin');}
   else{document.getElementById('site-sub').textContent=m.name+' さん、現場を選んでください';renderSiteScreen();showScreen('screen-site');}
 }
-function goToName(){showScreen('screen-name');renderNameScreen();}
-  function goToSiteSelect(){document.getElementById('site-sub').textContent=(curUser||'')+' さん、現場を選んでください';renderSiteScreen();showScreen('screen-site');}
+function goToName(){_bulkSel=null;_bulk=null;showScreen('screen-name');renderNameScreen();} // フェーズ3：選ぶモードを終わらせる
+  function goToSiteSelect(){_bulkSel=null;_bulk=null;document.getElementById('site-sub').textContent=(curUser||'')+' さん、現場を選んでください';renderSiteScreen();showScreen('screen-site');}
 function adminGoToSites(){document.getElementById('site-sub').textContent=curUser+' さん、現場を選んでください';renderSiteScreen();showScreen('screen-site');}
 
 // ============================================================
@@ -577,9 +862,15 @@ function renderSiteTabs(){
   document.getElementById('site-tabs').innerHTML=h;
   document.getElementById('hdr-site').textContent=sites[siteIdx].name;
 }
-function changeSite(el){siteIdx=parseInt(el.dataset.idx);curSiteId=sites[siteIdx].id;filterCat='all';checkFilter='all';renderSiteTabs();renderContent();}
-function switchTab(i){tabIdx=i;filterCat='all';checkFilter='all';[0,1,3].forEach(function(j){var b=document.getElementById('btab'+j);if(b)b.className=j===i?'btab active':'btab';});renderContent();}
-function renderContent(){if(tabIdx===0)renderInventory();else if(tabIdx===1)renderHistory();else renderSiteInfo();}
+// フェーズ3：上の現場タブ・下のタブを切り替えたら選ぶモードを終わらせる（選んだものは消える）
+function changeSite(el){_bulkSel=null;_bulk=null;siteIdx=parseInt(el.dataset.idx);curSiteId=sites[siteIdx].id;filterCat='all';checkFilter='all';renderSiteTabs();renderContent();}
+function switchTab(i){_bulkSel=null;_bulk=null;tabIdx=i;filterCat='all';checkFilter='all';[0,1,3].forEach(function(j){var b=document.getElementById('btab'+j);if(b)b.className=j===i?'btab active':'btab';});renderContent();}
+function renderContent(){
+  // フェーズ3：選ぶモードの間は FAB（管理者の＋）を隠す
+  var fab=document.getElementById('fab');
+  if(fab)fab.style.display=(isAdmin&&!(_bulkSel&&tabIdx===0))?'flex':'none';
+  if(tabIdx===0)renderInventory();else if(tabIdx===1)renderHistory();else renderSiteInfo();
+}
 function onFabTap(){if(isAdmin)openItemEdit(null);} // ＋ボタンは管理者専用（一般ユーザーは工具マスターから選ぶ「工具追加」ボタンのみ使用）
 
 // ============================================================
@@ -587,7 +878,18 @@ function onFabTap(){if(isAdmin)openItemEdit(null);} // ＋ボタンは管理者�
 // ============================================================
 function renderInventory(){
   var list=items.filter(function(x){return x.site===curSiteId;});
-  var h='<button onclick="openAddToolForSite()" style="width:100%;padding:10px 12px;background:#1a56db;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px"><span>＋</span>工具追加</button>';
+  // フェーズ3（③B）：選ぶモード。描き直すたびに、手元に無くなった行・数が0の行を選択から外す
+  var bulkOn=!!(_bulkSel&&_bulkSel.siteId===curSiteId);
+  if(_bulkSel&&(!bulkOn||!list.length)){_bulkSel=null;_bulk=null;bulkOn=false;}
+  if(bulkOn)bulkPruneSel();
+  var fabEl=document.getElementById('fab');
+  if(fabEl)fabEl.style.display=(isAdmin&&!bulkOn)?'flex':'none';
+  if(bulkOn){renderInventoryBulk(list);return;}
+  var hasOtherSite=sites.some(function(s){return s.id!==curSiteId;});
+  var h='<div style="display:flex;gap:8px;margin-bottom:10px">';
+  h+='<button onclick="openAddToolForSite()" style="flex:1;padding:10px 12px;background:#1a56db;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px"><span>＋</span>工具追加</button>';
+  if(hasOtherSite&&list.length&&!bulkOn)h+='<button onclick="startBulkSelect()" style="flex:1;padding:10px 12px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">🚚 まとめて移動</button>';
+  h+='</div>';
   if(!list.length){h+='<div class="empty-state"><div style="font-size:36px;margin-bottom:10px">📦</div><div style="font-size:12px">品目がありません<br><span style="font-size:11px;color:#cbd5e1">＋ボタンから追加</span></div></div>';document.getElementById('content').innerHTML=h;return;}
   // 準備チェック進捗バー
   var checkedCount=list.filter(function(x){return x.checked;}).length;
@@ -621,7 +923,7 @@ function renderInventory(){
     h+='<div class="tool-img">'+img+'</div>';
     // 中央：工具名エリア（flex:1でmin-width:0必須）
     h+='<div style="flex:1;min-width:0;margin-right:8px">';
-    h+='<div style="font-size:16px;font-weight:700;color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(item.name)+'</div>';
+    h+=nameHtml(item.name,16,13); // フェーズ3（監査対応 S6）：品名／仕様の2行
     if(item.note)h+='<div style="font-size:10px;color:#94a3b8;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(item.note)+'</div>';
     h+='</div>';
     // 右パネル：固定幅2列
@@ -646,6 +948,7 @@ function toggleCheck(iid){
   var item=findItem(iid);if(!item)return;
   item.checked=item.checked?0:1;
   markSiteTouched(item.site);
+  markItemField(iid,['checked']); // フェーズ3：p3 GAS ではこの行の checked だけを送る
   renderContent();
   // デバウンス：連続タップ時は最後の操作から800ms後にまとめて保存
   // 保存待ちの間は自動リロードをブロック（未保存の✓が上書きで消えるのを防ぐ）
@@ -656,6 +959,220 @@ function toggleCheck(iid){
 function filterCheck(f){checkFilter=f;renderContent();}
 function openAddToolForSite(){
   openSiteEdit(siteIdx);
+}
+
+// ============================================================
+// フェーズ3（③B）：まとめて移動（選ぶモード → 移動先 → 確認 → 移動）
+// ============================================================
+function bulkSelCount(){return _bulkSel?_bulkSel.order.length:0;}
+// 手元に無くなった行・数が0の行・別の現場の行を選択から外す（自動更新・取り消しの後の再描画で呼ぶ）
+function bulkPruneSel(){
+  if(!_bulkSel)return;
+  var keep=[], ids={};
+  _bulkSel.order.forEach(function(id){
+    var it=findItem(id);
+    if(it&&it.site===_bulkSel.siteId&&(it.qty||0)>0&&!ids[id]){keep.push(id);ids[id]=true;}
+  });
+  _bulkSel.order=keep; _bulkSel.ids=ids;
+}
+function startBulkSelect(){
+  if(!sites.some(function(s){return s.id!==curSiteId;})){toast('移動先の現場がありません');return;}
+  _bulkSel={siteId:curSiteId, ids:{}, order:[]}; _bulk=null;
+  renderContent();
+}
+function toggleBulkSel(id){
+  if(!_bulkSel)return;
+  var it=findItem(id); if(!it||(it.qty||0)<=0)return;
+  if(_bulkSel.ids[id]){
+    delete _bulkSel.ids[id];
+    _bulkSel.order=_bulkSel.order.filter(function(x){return x!==id;});
+  } else {
+    if(_bulkSel.order.length>=TRANSFER_MAX){toast('一度に移動できるのは'+TRANSFER_MAX+'件までです');return;}
+    _bulkSel.ids[id]=true; _bulkSel.order.push(id);
+  }
+  renderContent();
+}
+function cancelBulkSelect(){_bulkSel=null;_bulk=null;renderContent();}
+// 選ぶモードの在庫一覧（✓の箱・準備チェック・FAB の代わりに、選ぶための丸・オレンジの帯・下の固定バー）
+function renderInventoryBulk(list){
+  var n=bulkSelCount();
+  var h='<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;margin-bottom:10px">';
+  h+='<div style="font-size:13px;font-weight:700;color:#c2410c">🚚 移動する工具を選んでください</div>';
+  h+='<div style="font-size:12px;color:#9a3412;margin-top:3px">選択中 <strong>'+n+'</strong>件'+(n>=TRANSFER_MAX?'（上限）':'')+'</div>';
+  h+='</div>';
+  h+='<div class="row-header"><span style="font-size:13px;font-weight:700;color:#1e293b">工具一覧</span><span style="font-size:11px;color:#94a3b8">'+list.length+'件</span></div>';
+  list.forEach(function(item){
+    var sel=!!_bulkSel.ids[item.id], none=(item.qty||0)<=0;
+    var img=isPhoto(item.photo)?'<img src="'+thumbUrl(item.photo,200)+'" loading="lazy" alt="">':esc(item.photo||'🔧');
+    h+='<div class="tool-row bulk-row" data-id="'+esc(item.id)+'"'+(none?'':' onclick="toggleBulkSel(this.dataset.id)"')+' style="'+(sel?'border:2px solid #f97316;background:#fffbf5;':'')+(none?'opacity:.5;cursor:default;':'')+'">';
+    h+='<div style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;flex-shrink:0;margin-right:6px">';
+    if(none)h+='<div style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:16px;font-weight:700">－</div>';
+    else h+='<div class="bulk-dot" style="width:24px;height:24px;border-radius:50%;border:2px solid '+(sel?'#f97316':'#cbd5e1')+';background:'+(sel?'#f97316':'#fff')+';display:flex;align-items:center;justify-content:center">'+(sel?'<div style="width:9px;height:9px;border-radius:50%;background:#fff"></div>':'')+'</div>';
+    h+='</div>';
+    h+='<div class="tool-img">'+img+'</div>';
+    h+='<div style="flex:1;min-width:0;margin-right:8px">'+nameHtml(item.name,16,13)+'</div>'; // フェーズ3（監査対応 S6）
+    h+='<div style="flex-shrink:0;text-align:right">';
+    if(none)h+='<span style="font-size:12px;color:#94a3b8;font-weight:600">現場に0</span>'; // フェーズ3（監査対応 §4-6）：会社の在庫と紛れないように
+    else h+='<span style="font-size:9px;color:#64748b;font-weight:600">現場 </span><span style="font-size:17px;font-weight:700;color:#1e293b">'+item.qty+'<span style="font-size:9px;color:#94a3b8">'+esc(item.unit)+'</span></span>';
+    h+='</div></div>';
+  });
+  h+='<div style="height:64px"></div>'; // 下の固定バーで最後の行が隠れないように
+  var bt=document.querySelector('.bottom-tabs'), bh=(bt&&bt.offsetHeight)?bt.offsetHeight:50;
+  h+='<div id="bulk-bar" data-noswipe="1" style="position:fixed;left:0;right:0;bottom:'+bh+'px;max-width:480px;margin:0 auto;padding:8px 10px;background:#fff;border-top:1px solid #fed7aa;box-shadow:0 -2px 8px rgba(0,0,0,.06);display:flex;gap:8px;z-index:60">';
+  h+='<button class="btn-cancel" onclick="cancelBulkSelect()" style="padding:11px">キャンセル</button>';
+  h+='<button class="btn-primary" id="bulk-next" onclick="openBulkDest()"'+(n?'':' disabled')+' style="background:'+(n?'#f97316':'#fdba74')+'">次へ：移動先を選ぶ（'+n+'件）</button>';
+  h+='</div>';
+  document.getElementById('content').innerHTML=h;
+}
+function bulkSaveNote(){var n=document.getElementById('bulk-note');if(n&&_bulk)_bulk.note=n.value;}
+// 移動先を選ぶ（1/2）。_bulk があればそのまま使う（戻ってきても数が残る）
+function openBulkDest(){
+  if(!_bulkSel)return;
+  bulkPruneSel();
+  if(!_bulkSel.order.length)return;
+  bulkSaveNote();
+  if(!_bulk||_bulk.from!==_bulkSel.siteId)_bulk={from:_bulkSel.siteId, to:'', ids:[], qty:{}, note:''};
+  var q={};
+  _bulkSel.order.forEach(function(id){q[id]=(_bulk.qty[id]!=null)?_bulk.qty[id]:1;}); // ③C：初期値は1
+  _bulk.ids=_bulkSel.order.slice(); _bulk.qty=q;
+  var from=findSite(_bulk.from), cnt=0;
+  var h='<div class="modal-title">🚚 まとめて移動（1/2）</div>';
+  h+='<div class="modal-sub">移動先の現場を選んでください</div>';
+  h+='<div style="font-size:12px;color:#475569;font-weight:600;margin-bottom:10px">移動元：'+esc(from?from.name:'')+' ・ '+_bulk.ids.length+'件</div>';
+  sites.forEach(function(s){
+    if(s.id===_bulk.from)return;
+    cnt++;
+    h+='<div class="site-card" data-sid="'+esc(s.id)+'" onclick="chooseBulkDest(this.dataset.sid)"><div class="site-card-body"><div class="site-name-row"><div class="site-name">📍 '+esc(s.name)+'</div></div></div><div class="arrow-r">›</div></div>';
+  });
+  if(!cnt)h+='<div style="text-align:center;padding:20px;color:#94a3b8;font-size:12px">移動先の現場がありません</div>';
+  h+='<div class="modal-actions" style="margin-top:6px"><button class="btn-cancel" onclick="closeModal()">戻る</button></div>';
+  showModal(h,{id:'bulkdest',reopen:openBulkDest});
+}
+function chooseBulkDest(siteId){
+  if(!_bulk||!findSite(siteId))return;
+  _bulk.to=siteId;
+  renderBulkConfirm();
+}
+function bulkErrText(id){
+  var it=findItem(id); if(!it||!_bulk)return '';
+  var v=_bulk.qty[id];
+  if(!(v>=1))return '⚠ 1以上にしてください';
+  if(v>(it.qty||0))return '⚠ 現場の数（'+(it.qty||0)+it.unit+'）を超えています';
+  return '';
+}
+function bulkTotalText(){
+  var sum=0;
+  _bulk.ids.forEach(function(id){var v=_bulk.qty[id];if(v>0)sum+=v;});
+  return '合計 '+_bulk.ids.length+'品目・'+sum+'点';
+}
+// 確認（2/2）。手元に無い行・数が0の行は一覧から外す。残りが0件なら選ぶモードも終わる
+function renderBulkConfirm(){
+  if(!_bulk)return;
+  bulkSaveNote();
+  var from=findSite(_bulk.from), to=findSite(_bulk.to);
+  if(!to){openBulkDest();return;}
+  _bulk.ids=_bulk.ids.filter(function(id){var it=findItem(id);return it&&it.site===_bulk.from&&(it.qty||0)>0;});
+  if(_bulkSel){
+    _bulkSel.order=_bulkSel.order.filter(function(id){return _bulk.ids.indexOf(id)>=0;});
+    var ids={}; _bulkSel.order.forEach(function(id){ids[id]=true;}); _bulkSel.ids=ids;
+  }
+  if(!_bulk.ids.length){cancelBulkSelect();closeModal();return;}
+  // フェーズ3（監査対応 S4）：手袋でも押せる大きさ（－＋ 48px・✕ 44px・全数 44px）。［すべて全数］を追加
+  var btn='width:48px;height:48px;border-radius:50%;background:#f1f5f9;border:2px solid #e2e8f0;font-size:22px;font-weight:700;color:#475569;cursor:pointer;font-family:inherit;flex-shrink:0;padding:0';
+  var h='<div class="modal-title">🚚 まとめて移動（2/2）数の確認</div>';
+  h+='<div style="font-size:13px;font-weight:700;color:#c2410c;margin-bottom:2px">'+esc(from?from.name:'')+' → '+esc(to.name)+'</div>';
+  h+='<div class="modal-sub">はじめは各1個です。全部移すときは［すべて全数］</div>';
+  h+='<button type="button" id="bulk-all-all" onclick="bulkQtyAllAll()" style="width:100%;min-height:44px;margin-bottom:10px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">すべて全数にする</button>';
+  h+='<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:0 12px;margin-bottom:10px">';
+  _bulk.ids.forEach(function(id,i){
+    var it=findItem(id), v=_bulk.qty[id], err=bulkErrText(id);
+    h+='<div style="padding:10px 0;'+(i<_bulk.ids.length-1?'border-bottom:1px solid #f1f5f9':'')+'">';
+    h+='<div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1;min-width:0">'+nameHtml(it.name,15,13)+'</div>'; // フェーズ3（監査対応 S6）
+    h+='<button type="button" data-id="'+esc(id)+'" onclick="bulkRemove(this.dataset.id)" title="一覧から外す" style="width:44px;height:44px;border-radius:50%;background:#f1f5f9;border:1px solid #e2e8f0;color:#64748b;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0;padding:0">✕</button></div>';
+    h+='<div style="display:flex;align-items:center;gap:6px;margin-top:6px">';
+    h+='<span style="font-size:13px;color:#64748b;font-weight:600;margin-right:auto">現場 '+it.qty+esc(it.unit)+'</span>';
+    h+='<button type="button" data-id="'+esc(id)+'" onclick="bulkQtyAdj(this.dataset.id,-1)" aria-label="1つ減らす" style="'+btn+'">－</button>';
+    h+='<input id="bq-inp-'+i+'" data-id="'+esc(id)+'" type="number" min="1" max="'+it.qty+'" value="'+(v>0||v===0?v:'')+'" inputmode="numeric" oninput="bulkQtyInput(this.dataset.id,this.value)" style="width:64px;font-size:20px;font-weight:700;text-align:center;padding:6px;border:'+(err?'2px solid #dc2626':'1px solid #e2e8f0')+';border-radius:10px;background:#f8fafc;-webkit-appearance:none">';
+    h+='<button type="button" data-id="'+esc(id)+'" onclick="bulkQtyAdj(this.dataset.id,1)" aria-label="1つ増やす" style="'+btn+'">＋</button>';
+    h+='<button type="button" data-id="'+esc(id)+'" onclick="bulkQtyAll(this.dataset.id)" style="min-height:44px;padding:0 10px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0">全数</button>';
+    h+='</div>';
+    h+='<div id="bq-err-'+i+'" style="font-size:13px;color:#dc2626;font-weight:600;margin-top:4px;'+(err?'':'display:none')+'">'+esc(err)+'</div>';
+    h+='</div>';
+  });
+  h+='</div>';
+  h+='<div id="bulk-total" style="font-size:15px;font-weight:700;color:#1e293b;text-align:right;margin-bottom:10px">'+bulkTotalText()+'</div>';
+  h+='<label class="lbl">メモ（任意）</label>';
+  h+='<input id="bulk-note" class="inp" type="text" placeholder="例：応援作業" value="'+esc(_bulk.note||'')+'">';
+  h+='<div class="modal-actions"><button class="btn-cancel" onclick="openBulkDest()">戻る</button><button class="btn-primary" id="bulk-go" onclick="execBulkTransfer()">'+_bulk.ids.length+'件を移動する</button></div>';
+  showModal(h,{id:'bulkconf',reopen:renderBulkConfirm});
+}
+// 1行の表示（枠の色・注意書き）と合計だけを書き換える（入力中のキーボードが閉じないように再描画しない）
+function bulkRowUpdate(id, setInput){
+  if(!_bulk)return;
+  var i=_bulk.ids.indexOf(id); if(i<0)return;
+  var inp=document.getElementById('bq-inp-'+i), errEl=document.getElementById('bq-err-'+i), err=bulkErrText(id);
+  if(inp){
+    if(setInput)inp.value=_bulk.qty[id];
+    inp.style.border=err?'2px solid #dc2626':'1px solid #e2e8f0';
+  }
+  if(errEl){errEl.textContent=err;errEl.style.display=err?'':'none';}
+  var tot=document.getElementById('bulk-total'); if(tot)tot.textContent=bulkTotalText();
+}
+function bulkQtyAdj(id,d){
+  if(!_bulk)return;
+  var it=findItem(id); if(!it)return;
+  var i=_bulk.ids.indexOf(id), inp=document.getElementById('bq-inp-'+i);
+  var v=inp?parseInt(inp.value,10):_bulk.qty[id];
+  if(isNaN(v))v=_bulk.qty[id]||1;
+  _bulk.qty[id]=Math.max(1,Math.min(it.qty||1,v+d));
+  bulkRowUpdate(id,true);
+}
+function bulkQtyInput(id,v){
+  if(!_bulk)return;
+  var n=parseInt(v,10);
+  _bulk.qty[id]=isNaN(n)?0:n;
+  bulkRowUpdate(id,false);
+}
+function bulkQtyAll(id){
+  if(!_bulk)return;
+  var it=findItem(id); if(!it)return;
+  _bulk.qty[id]=it.qty||0;
+  bulkRowUpdate(id,true);
+}
+// フェーズ3（監査対応 S4）：［すべて全数］どの行も現場の数ぜんぶ
+function bulkQtyAllAll(){
+  if(!_bulk)return;
+  _bulk.ids.forEach(function(id){var it=findItem(id);if(it){_bulk.qty[id]=it.qty||0;bulkRowUpdate(id,true);}});
+}
+function bulkRemove(id){
+  if(!_bulk)return;
+  bulkSaveNote();
+  _bulk.ids=_bulk.ids.filter(function(x){return x!==id;});
+  delete _bulk.qty[id];
+  if(_bulkSel&&_bulkSel.ids[id]){delete _bulkSel.ids[id];_bulkSel.order=_bulkSel.order.filter(function(x){return x!==id;});}
+  if(!_bulk.ids.length){cancelBulkSelect();closeModal();return;}
+  renderBulkConfirm();
+}
+function execBulkTransfer(){
+  if(!_bulk)return;
+  // 入力欄の値を読み直す（oninput が来ない入力方法に備える）
+  _bulk.ids.forEach(function(id,i){
+    var inp=document.getElementById('bq-inp-'+i);
+    if(inp){var v=parseInt(inp.value,10);_bulk.qty[id]=isNaN(v)?0:v;}
+  });
+  var gone=_bulk.ids.some(function(id){var it=findItem(id);return !it||it.site!==_bulk.from||(it.qty||0)<=0;});
+  if(gone){renderBulkConfirm();toast('他の人の操作で無くなった工具を一覧から外しました');return;}
+  var bad=false;
+  _bulk.ids.forEach(function(id){if(bulkErrText(id)){bad=true;bulkRowUpdate(id,false);}});
+  if(bad){toast('数量を確認してください');return;}
+  if(_bulk.ids.length>TRANSFER_MAX){toast('一度に移動できるのは'+TRANSFER_MAX+'件までです');return;}
+  if(!findSite(_bulk.to)){toast('移動先の現場を選択してください');return;}
+  bulkSaveNote();
+  var ids=_bulk.ids.slice(), qty={}, to=_bulk.to, note=String(_bulk.note||'').trim();
+  ids.forEach(function(id){qty[id]=_bulk.qty[id];});
+  closeModal();
+  cancelBulkSelect();
+  runTransfer(ids, qty, to, note);
 }
 
 // ============================================================
@@ -703,7 +1220,7 @@ function openDetailById(itemId){
   if(isAdmin)h+='<button class="btn-sm" data-id="'+itemId+'" onclick="openItemEditFromBtn(this)">編集</button>';
   h+='</div>';
   h+='<button class="btn-full" style="background:#f1f5f9;color:#475569;margin-top:4px" onclick="closeModal()">閉じる</button>';
-  showModal(h);
+  showModal(h,{id:'detail:'+itemId,reopen:function(){openDetailById(itemId);}}); // フェーズ3
 }
 function openAdjustFromBtn(el){openAdjust(el.dataset.type, el.dataset.id);}
 function openItemHistoryFromBtn(el){openItemHistory(el.dataset.id);}
@@ -740,7 +1257,7 @@ function renderTransferModal(){
   h+='<label class="lbl">メモ（任意）</label>';
   h+='<input id="tr-note" class="inp" type="text" placeholder="例：応援作業" value="'+esc(_trNote)+'">';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="closeModal()">キャンセル</button><button class="btn-primary" onclick="execTransfer()">移動する</button></div>';
-  showModal(h);
+  showModal(h,{id:'transfer:'+_trItemId,reopen:renderTransferModal}); // フェーズ3
 }
 function trAdj(d){
   var el=document.getElementById('tr-qty');var item=findItem(_trItemId);
@@ -757,50 +1274,270 @@ function execTransfer(){
   var nEl=document.getElementById('tr-note');if(nEl)_trNote=nEl.value.trim();
   if(_trQty<=0){toast('数量を入力してください');return;}
   if(_trQty>item.qty){toast('現場に在庫が足りません（残'+item.qty+item.unit+'）');return;}
-  markSiteTouched(item.site); // 移動元
-  markSiteTouched(toSite);    // 移動先
+  // フェーズ3：画面側の処理は applyTransferLocal、送信は runTransfer（p3 GAS は transfer、旧 GAS は saveAll）
+  closeModal();
+  var qm={}; qm[item.id]=_trQty;
+  runTransfer([item.id], qm, toSite, _trNote);
+}
+
+// ============================================================
+// フェーズ3（③E）：移動の共通処理（単品の移動・まとめて移動）
+// ============================================================
+// 1件分の移動を画面（手元のデータ）に反映する。戻り値は応答の反映・取り消しに使う控え
+function applyTransferLocal(move, toSiteId, note, tsBase, i){
+  var item=findItem(move.srcId); if(!item)return null;
+  var amt=move.amt, fromSiteId=item.site;
+  var srcSite=findSite(fromSiteId), dstSite=findSite(toSiteId);
+  if(!SERVER_P3){
+    markSiteTouched(fromSiteId); // 移動元
+    markSiteTouched(toSiteId);   // 移動先
+  } else {
+    bumpGen(); // フェーズ3：行と tools はサーバーが処理する（現場まるごと保存はしない）
+  }
+  var r={srcId:item.id, amt:amt, srcItem:item, srcIdx:items.indexOf(item), fromSiteId:fromSiteId,
+         srcRemovedLocal:false, srcTool:null, srcToolIdx:-1, dstId:null, dstCreatedLocal:false, dstToolAddedLocal:false, hSrc:null, hDst:null};
   // 移動元から減らす
-  item.qty-=_trQty;
+  item.qty-=amt;
   // 移動元が0になったら現場から削除
-  var srcRemoved=item.qty<=0;
-  if(srcRemoved){
-    markDeletedItem(item.id); // マージ復活防止
+  if(item.qty<=0){
+    r.srcRemovedLocal=true;
+    if(!SERVER_P3)markDeletedItem(item.id); // マージ復活防止（旧 GAS）
     var si=items.indexOf(item);
     if(si>=0)items.splice(si,1);
-    var srcSite=findSite(item.site);
     if(srcSite&&srcSite.tools&&item.ref){
       var sti=srcSite.tools.findIndex(function(x){return x.id===item.ref;});
-      if(sti>=0){srcSite.tools.splice(sti,1);markSiteDirty(srcSite.id);}
+      if(sti>=0){r.srcTool=srcSite.tools.splice(sti,1)[0];r.srcToolIdx=sti;if(!SERVER_P3)markSiteDirty(srcSite.id);}
     }
   }
   // 移動先のitemを探す or 作る
   var refId=item.ref;
-  var target=refId?items.find(function(x){return x.site===toSite&&x.ref===refId;}):null;
-  var targetId;
+  var target=refId?items.find(function(x){return x.site===toSiteId&&x.ref===refId;}):null;
   if(target){
-    target.qty+=_trQty;
+    target.qty+=amt;
     target.checked=1;
-    targetId=target.id;
+    r.dstId=target.id;
   } else {
-    targetId=mkId();
+    r.dstId=mkId();
+    r.dstCreatedLocal=true;
     var tm=refId?findTM(refId):null;
-    items.push({id:targetId,name:item.name,cat:item.cat,site:toSite,unit:item.unit,total:tm?tm.total:item.total,qty:_trQty,mach:item.mach,note:'',photo:item.photo,ref:refId,checked:1});
+    target={id:r.dstId,name:item.name,cat:item.cat,site:toSiteId,unit:item.unit,total:tm?tm.total:item.total,qty:amt,mach:item.mach,note:'',photo:item.photo,ref:refId,checked:1};
+    items.push(target);
     // sites.toolsにも追加
-    var s=findSite(toSite);
-    if(s&&refId){
-      s.tools=s.tools||[];
-      if(!s.tools.find(function(x){return x.id===refId;})){s.tools.push({id:refId,qty:_trQty});markSiteDirty(s.id);}
+    if(dstSite&&refId){
+      dstSite.tools=dstSite.tools||[];
+      if(!dstSite.tools.find(function(x){return x.id===refId;})){dstSite.tools.push({id:refId,qty:amt});r.dstToolAddedLocal=true;if(!SERVER_P3)markSiteDirty(dstSite.id);}
     }
   }
-  // 履歴記録
-  var fromName=findSite(item.site).name, toName=findSite(toSite).name;
-  var targetAfter=target?target.qty:_trQty;
-  hist.unshift({ts:Date.now(),type:'out',iid:item.id,name:item.name,site:item.site,amt:_trQty,user:curUser,note:'→'+toName+(_trNote?'（'+_trNote+'）':''),after:item.qty});
-  hist.unshift({ts:Date.now()+1,type:'out',iid:targetId,name:item.name,site:toSite,amt:_trQty,user:curUser,note:fromName+'より'+(_trNote?'（'+_trNote+'）':''),after:targetAfter});
-  closeModal();
-  toast('🚚 '+item.name+' '+_trQty+item.unit+' を'+toName+'へ移動しました');
+  // 履歴記録（i 件目は ts=基準+2i／+2i+1。同じ人の履歴のキーが重ならないように）
+  var fromName=srcSite?srcSite.name:'', toName=dstSite?dstSite.name:'';
+  r.hSrc={ts:tsBase+2*i,type:'out',iid:item.id,name:item.name,site:fromSiteId,amt:amt,user:curUser,note:'→'+toName+(note?'（'+note+'）':''),after:Math.max(0,item.qty)};
+  r.hDst={ts:tsBase+2*i+1,type:'out',iid:r.dstId,name:item.name,site:toSiteId,amt:amt,user:curUser,note:fromName+'より'+(note?'（'+note+'）':''),after:target.qty};
+  hist.unshift(r.hSrc);
+  hist.unshift(r.hDst);
+  return r;
+}
+// 移動を実行する（画面にすぐ反映 → 送信）。srcIds は同じ現場の行
+function runTransfer(srcIds, qtyMap, toSiteId, note){
+  if(SERVER_P3)wqSealTail(); // フェーズ3（C1）：列の最後の saveAll の中身を、この移動の手元の変更より前で決める
+  var tsBase=Date.now(), moves=[], total=0, fromSiteId=null;
+  (srcIds||[]).forEach(function(id){
+    var amt=parseInt(qtyMap[id],10)||0; if(amt<=0)return;
+    var it=findItem(id); if(!it)return;
+    if(fromSiteId===null)fromSiteId=it.site;
+    if(it.site!==fromSiteId)return; // 念のため（1回の移動は1つの現場から）
+    var r=applyTransferLocal({srcId:id,amt:amt}, toSiteId, note, tsBase, moves.length);
+    if(r){moves.push(r);total+=amt;}
+  });
+  if(!moves.length)return;
+  var toS=findSite(toSiteId), toName=toS?toS.name:'';
   renderContent();
-  saveAll(null);
+  if(moves.length===1){var m0=moves[0].srcItem;toast('🚚 '+m0.name+' '+moves[0].amt+m0.unit+' を'+toName+'へ移動しました');}
+  else toast('🚚 '+moves.length+'件（計'+total+'点）を'+toName+'へ移動しました');
+  if(SERVER_P3)gasTransfer({from:fromSiteId, to:toSiteId, moves:moves});
+  else saveAll(null); // 旧 GAS（v3 以前）：今までと同じ現場まるごと保存
+}
+// p3 GAS の transfer で送る（gasAdjust の v3 と同じ作り：opId・1回だけ同じ opId で再送・失敗は取り消し）
+// フェーズ3（C1）：書き込みの列に入れる（要求の中身と opId は入れるときに作る）
+function gasTransfer(ctx){
+  if(!GAS_LOADED)return;
+  var opId='tr_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);
+  var body={action:'transfer', cv:4, opId:opId, from:ctx.from, to:ctx.to, moves:ctx.moves.map(function(m){
+    return {srcId:m.srcId, amt:m.amt, dstId:m.dstId, hSrc:m.hSrc, hDst:m.hDst};
+  })};
+  body=JSON.parse(JSON.stringify(body)); // 再送も同じ内容にする
+  var ids=[], hists=[];
+  ctx.moves.forEach(function(m){ ids.push(String(m.srcId)); ids.push(String(m.dstId)); hists.push(m.hSrc); hists.push(m.hDst); });
+  var job={kind:'transfer', body:body, tctx:ctx, ids:ids, hists:hists};
+  job.run=function(fin){
+    var finished=false;
+    // フェーズ3（レビュー2回目 M1）：見張りで終えた仕事（job.dead）は何もしない
+    function endOnce(){ if(finished||job.dead)return false; finished=true; return true; }
+    function onOk(res){
+      if(!endOnce())return;
+      try{applyTransferResult(res, ctx);}catch(e){console.warn(e);_lastRev=null;}
+      fin();
+    }
+    function onRejected(res){
+      if(!endOnce())return;
+      try{transferRejected(res, ctx);}finally{fin();}
+    }
+    function onFail(res){
+      if(!endOnce())return;
+      try{
+        // GAS が v3 に戻されていた → 以後は v3 の方式（画面側の処理＋現場まるごと保存）。やり直すと保存される
+        if(res&&typeof res.error==='string'&&res.error.indexOf('unknown action')===0){
+          SERVER_P3=false; SERVER_BT=false;
+          if(_lastServerData){_lastServerData.p3=0;_lastServerData.bt=0;}
+        }
+        rollbackUnsaved();
+        toast('⚠ 保存できませんでした。電波の良い所でやり直してください。');
+      }catch(e){console.warn(e);}
+      fin();
+    }
+    function isUnknown(res){return !!(res&&typeof res.error==='string'&&res.error.indexOf('unknown action')===0);}
+    wqPost(job,body,function(err,res){
+      if(!err&&res&&res.status==='ok'){onOk(res);return;}
+      if(!err&&res&&res.status==='rejected'){onRejected(res);return;}
+      if(!err&&isUnknown(res)){onFail(res);return;}
+      console.warn('transfer失敗（1回目）、2秒後に同じ伝票番号で再送...',err,res);
+      setTimeout(function(){
+        if(finished||job.dead)return;
+        wqPost(job,body,function(err2,res2){
+          if(!err2&&res2&&res2.status==='ok'){onOk(res2);return;}
+          if(!err2&&res2&&res2.status==='rejected'){onRejected(res2);return;}
+          console.warn('transfer失敗（再送）',err2,res2);
+          onFail(err2?null:res2);
+        });
+      },ADJ_RETRY_DELAY_MS);
+    });
+  };
+  wqPush(job);
+}
+// フェーズ3：移動が拒否された（数が足りない等）→ 取り消し（列に残っている仕事も捨てる）＋理由のトースト
+function transferRejected(res, ctx){
+  try{
+    rollbackUnsaved();
+    toast(transferRejectMsg(res, ctx));
+  }catch(e){console.warn(e);}
+}
+function transferRejectMsg(res, ctx){
+  var m=null;
+  (ctx.moves||[]).forEach(function(x){if(res&&String(x.srcId)===String(res.srcId))m=x;});
+  var name=m?m.srcItem.name:'', unit=m?m.srcItem.unit:'';
+  var reason=res&&res.reason;
+  if(reason==='short')return '⚠ 移動できませんでした：'+name+'の現場の数が足りません（残'+(res.qty!=null?res.qty:'')+unit+'）。数を確認してやり直してください';
+  if(reason==='notFound'||reason==='siteMismatch')return '⚠ 移動できませんでした：'+name+'は他の人の操作で現場から無くなっています';
+  if(reason==='noDest')return '⚠ 移動できませんでした：移動先の現場が見つかりません';
+  return '⚠ 移動できませんでした。もう一度やり直してください';
+}
+// フェーズ3：行の数をサーバーの値にしてよいか（同じ行への新しい応答が先に反映されていたら古い応答は使わない）
+function itemRevStale(id, rev){
+  if(rev==null||isNaN(Number(rev))||_itemRevSeen[id]==null)return false;
+  return Number(rev)<=_itemRevSeen[id];
+}
+function itemRevSee(id, rev){ if(rev!=null&&!isNaN(Number(rev)))_itemRevSeen[id]=Number(rev); }
+function plainRow(x){
+  var o=JSON.parse(JSON.stringify(x));
+  if(typeof o.photo==='string'&&o.photo.indexOf('data:')===0)o.photo='';
+  return o;
+}
+function lsdItem(id){
+  if(!_lastServerData||!Array.isArray(_lastServerData.items))return null;
+  for(var i=0;i<_lastServerData.items.length;i++){if(_lastServerData.items[i].id===id)return _lastServerData.items[i];}
+  return null;
+}
+function lsdSite(id){
+  if(!_lastServerData||!Array.isArray(_lastServerData.sites))return null;
+  for(var i=0;i<_lastServerData.sites.length;i++){if(_lastServerData.sites[i].id===id)return _lastServerData.sites[i];}
+  return null;
+}
+function siteToolAdd(s, ref, qty){
+  if(!s||!ref)return false;
+  s.tools=Array.isArray(s.tools)?s.tools:[];
+  if(s.tools.some(function(x){return x&&x.id===ref;}))return false;
+  s.tools.push({id:ref,qty:qty||0});
+  return true;
+}
+function siteToolRemove(s, ref){
+  if(!s||!ref||!Array.isArray(s.tools))return false;
+  var n=s.tools.length;
+  s.tools=s.tools.filter(function(x){return !(x&&x.id===ref);});
+  return s.tools.length!==n;
+}
+// transfer の成功応答を手元と取り消し用の控え（_lastServerData）の両方に反映する
+function applyTransferResult(res, ctx){
+  var rev=(res&&res.rev!=null)?res.rev:null;
+  var rmoves=(res&&Array.isArray(res.moves))?res.moves:[];
+  var srvHist=(res&&Array.isArray(res.hist))?res.hist:null;
+  ctx.moves.forEach(function(m, i){
+    var rm=null;
+    rmoves.forEach(function(x){if(x&&String(x.srcId)===String(m.srcId))rm=x;});
+    if(!rm)rm=rmoves[i]||null;
+    if(!rm){_lastRev=null;return;}
+    var srcItem=m.srcItem, ref=srcItem.ref, fromS=findSite(m.fromSiteId), toS=findSite(ctx.to);
+    // ▼ 移動元
+    var src=findItem(m.srcId), lsrc=lsdItem(m.srcId);
+    if(rm.srcRemoved){
+      if(src){var si=items.indexOf(src);if(si>=0)items.splice(si,1);}
+      if(fromS&&ref)siteToolRemove(fromS, ref);
+      if(_lastServerData&&Array.isArray(_lastServerData.items))_lastServerData.items=_lastServerData.items.filter(function(x){return x.id!==m.srcId;});
+      if(ref)siteToolRemove(lsdSite(m.fromSiteId), ref);
+    } else {
+      var sq=parseInt(rm.srcQty,10)||0;
+      if(!src){
+        // 手元では0で消したが、サーバーでは残っていた（他の人の持出しがあった）→ 控えた行を元の位置に戻す
+        src=srcItem;
+        items.splice(Math.max(0,Math.min(m.srcIdx,items.length)),0,src);
+        if(m.srcTool&&fromS){
+          fromS.tools=fromS.tools||[];
+          if(!fromS.tools.some(function(x){return x&&x.id===m.srcTool.id;}))fromS.tools.splice(Math.max(0,Math.min(m.srcToolIdx,fromS.tools.length)),0,m.srcTool);
+        }
+      }
+      // フェーズ3（C1）：この行を変える仕事がまだ列に残っていれば、手元の数（それを含む）を残す
+      if(!itemRevStale(m.srcId, rev)){if(!wqRowQueued(m.srcId))src.qty=sq;itemRevSee(m.srcId, rev);}
+      if(lsrc)lsrc.qty=sq;
+      else if(_lastServerData&&Array.isArray(_lastServerData.items)){var cp=plainRow(src);cp.qty=sq;_lastServerData.items.push(cp);}
+    }
+    // ▼ 移動先（手元で作った id とサーバーの id が違えば一本化）
+    var dstId=String(rm.dstId), dst=findItem(m.dstId), other=(dstId!==m.dstId)?findItem(dstId):null;
+    if(other&&dst&&other!==dst){var di=items.indexOf(dst);if(di>=0)items.splice(di,1);dst=other;}
+    else if(dst&&dstId!==m.dstId){dst.id=dstId;}
+    else if(!dst&&other){dst=other;}
+    if(dstId!==String(m.dstId)){
+      // フェーズ3（C1・N1）：まだ送っていない仕事・履歴・戻る操作の id も付け替える
+      var odId=String(m.dstId);
+      wqRemapId(odId, dstId);
+      hist.forEach(function(h){if(h&&h.iid===odId&&!_knownHist[histKeyOf(h)]&&h!==m.hDst)h.iid=dstId;});
+      navRemapId(odId, dstId);
+    }
+    if(!dst){
+      // 取り消しなどで手元から消えていた → 移動元の行をもとに作る
+      var tm=ref?findTM(ref):null;
+      dst={id:dstId,name:srcItem.name,cat:srcItem.cat,site:ctx.to,unit:srcItem.unit,total:tm?tm.total:srcItem.total,qty:0,mach:srcItem.mach,note:'',photo:srcItem.photo,ref:ref,checked:1};
+      items.push(dst);
+    }
+    var dq=parseInt(rm.dstQty,10)||0;
+    if(!itemRevStale(dstId, rev)){if(!wqRowQueued(dstId))dst.qty=dq;itemRevSee(dstId, rev);}
+    dst.checked=1;
+    if(rm.dstToolAdded&&ref)siteToolAdd(toS, ref, dq);
+    var ldst=lsdItem(dstId)||(m.dstId!==dstId?lsdItem(m.dstId):null);
+    if(ldst){ldst.id=dstId;ldst.qty=dq;ldst.checked=1;}
+    else if(_lastServerData&&Array.isArray(_lastServerData.items)){var cpd=plainRow(dst);cpd.qty=dq;cpd.checked=1;_lastServerData.items.push(cpd);}
+    if(rm.dstToolAdded&&ref)siteToolAdd(lsdSite(ctx.to), ref, dq);
+    // ▼ 履歴：サーバーで確定した行と置き換える（ts と user で対応を取る）
+    [m.hSrc, m.hDst].forEach(function(lh){
+      var sh=null;
+      if(srvHist)srvHist.forEach(function(x){if(x&&x.ts===lh.ts&&x.user===lh.user&&x.type===lh.type)sh=x;});
+      var lk=histKeyOf(lh), idx=-1;
+      for(var k=0;k<hist.length;k++){if(hist[k]===lh||(hist[k]&&histKeyOf(hist[k])===lk)){idx=k;break;}}
+      var nh=sh?JSON.parse(JSON.stringify(sh)):lh;
+      if(idx>=0)hist[idx]=nh; else hist.unshift(nh);
+      markHistKnown([nh]);
+      if(_lastServerData&&Array.isArray(_lastServerData.hist))_lastServerData.hist.push(JSON.parse(JSON.stringify(nh)));
+    });
+  });
+  if(!res.dup)noteWriteRev(res); // H：再送で dup が返った場合は rev を進めない
+  renderContent();
 }
 
 // ============================================================
@@ -833,7 +1570,7 @@ function openRepairModal(){
   h+='</div>';
   h+='<button class="btn-full" style="background:#f97316;color:#fff" onclick="openRepairEdit(null)">＋ 修理を登録</button>';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="closeModal()">← 戻る</button></div>';
-  showModal(h);
+  showModal(h,{id:'repairs',reopen:openRepairModal}); // フェーズ3
 }
 function openRepairEditFromBtn(el){openRepairEdit(el.dataset.rid);}
 function completeRepairFromBtn(el){
@@ -843,7 +1580,7 @@ function completeRepairFromBtn(el){
   h+='<div style="font-size:16px;font-weight:700;color:#1e293b;margin-bottom:8px">修理完了にしますか？</div>';
   h+='<div style="font-size:13px;color:#64748b;margin-bottom:20px">「'+esc(name)+'」を修理リストから削除します</div></div>';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="openRepairModal()">キャンセル</button><button class="btn-primary" style="background:#16a34a" onclick="doCompleteRepair(\''+rid+'\')">完了する</button></div>';
-  showModal(h);
+  showModal(h,{id:'repdone:'+rid}); // フェーズ3
 }
 function doCompleteRepair(rid){
   markDeletedRepair(rid); // マージ保存で削除を反映
@@ -884,7 +1621,7 @@ function openRepairEdit(rid){
   h+='<button class="btn-cancel" onclick="openRepairModal()">戻る</button>';
   h+='<button class="btn-primary" onclick="saveRepair()">保存</button>';
   h+='</div>';
-  showModal(h);
+  showModal(h,{id:'repedit:'+(_repairEditId||'new'),reopen:function(){openRepairEdit(rid);}}); // フェーズ3（reopen は画面内の「戻る」と同じ openRepairEdit）
   _repKanaRow=''; _repKana=''; _repNum=''; _repSearch='';
   renderRepTmPicker();
   setTimeout(onRepTmChange,50);
@@ -992,7 +1729,7 @@ function deleteRepairConfirm(rid,name){
   h+='<div style="font-size:16px;font-weight:700;color:#1e293b;margin-bottom:8px">削除しますか？</div>';
   h+='<div style="font-size:13px;color:#64748b;margin-bottom:20px">「'+esc(name)+'」の修理記録を削除します</div></div>';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="openRepairEdit(\''+rid+'\')">戻る</button><button class="btn-danger" style="flex:2" onclick="doDeleteRepair(\''+rid+'\')">削除する</button></div>';
-  showModal(h);
+  showModal(h,{id:'repdel:'+rid}); // フェーズ3
 }
 function doDeleteRepair(rid){
   markDeletedRepair(rid); // マージ保存で削除を反映
@@ -1088,7 +1825,7 @@ function csToolRowHtml(tm){
   var img=isPhoto(photo)?'<img src="'+thumbUrl(photo,200)+'" loading="lazy" style="width:48px;height:36px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid #e2e8f0;flex-shrink:0;margin-right:10px">':'<div style="width:48px;height:36px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;margin-right:10px">'+esc(photo||'🔧')+'</div>';
   var h='<div data-tmid="'+tm.id+'" onclick="openToolDetailOverlay(this.dataset.tmid)" style="display:flex;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9;cursor:pointer">'+img;
   h+='<div style="flex:1;min-width:0">';
-  h+='<div style="font-size:13px;font-weight:700;color:#1e293b">'+esc(tm.name)+'</div>';
+  h+=nameHtml(tm.name,14,12); // フェーズ3（監査対応 S6）：品名／仕様の2行（在庫一覧と同じ）
   if(ci.sitesWithTool.length){h+='<div style="font-size:10px;color:#64748b;margin-top:2px">📤 '+ci.sitesWithTool.map(function(s){return esc(s.name)+' '+s.qty+esc(tm.unit);}).join(' ／ ')+'</div>';}
   else{h+='<div style="font-size:10px;color:#94a3b8;margin-top:2px">どの現場にも持出しなし</div>';}
   if(ci.inRep>0)h+='<div style="font-size:10px;color:#c2410c;margin-top:2px;font-weight:600">🔧 修理中 '+ci.inRep+esc(tm.unit)+'</div>';
@@ -1189,7 +1926,7 @@ function renderCompanyStock(){
   disp.forEach(function(tm){h+=csToolRowHtml(tm);});
   h+='</div></div>';
   h+='<button class="btn-full" style="background:#f1f5f9;color:#475569" onclick="closeModal()">閉じる</button>';
-  showModal(h);
+  showModal(h,{id:'cstock',reopen:renderCompanyStock}); // フェーズ3（絞り込みの描き直しも同じ id）
 }
 function updateCSResults(){
   var el=document.getElementById('cs-results');if(!el)return;
@@ -1236,7 +1973,7 @@ function renderAdjustModal(){
   h+='<label class="lbl">メモ（任意）</label>';
   h+='<input id="adj-note" class="inp" type="text" placeholder="例：午前作業" value="'+(window._adjNote||'')+'">';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="closeAdjModal()">キャンセル</button><button class="btn-primary" onclick="execAdjust()">'+label+'する</button></div>';
-  showModal(h);
+  showModal(h,{id:'adjust',reopen:renderAdjustModal,onLeave:function(){window._adjNote='';}}); // フェーズ3
   setTimeout(function(){var el=document.getElementById('adj-qty');if(el){el.focus();el.select();}},100);
 }
 function onAdjInput(v){qVal=Math.max(1,parseInt(v)||1);}
@@ -1259,11 +1996,13 @@ function execAdjust(){
   var ci=getCompanyInfo(item);
   if(pendType==='out'){
     if(amt>ci.inCompany){toast('会社残数が足りません（残'+ci.inCompany+item.unit+'）');return;}
-    item.qty+=amt;
   } else {
     if(amt>item.qty){toast('現場に返却できる工具がありません（現場'+item.qty+item.unit+'）');return;}
-    item.qty-=amt;
   }
+  // フェーズ3（C1）：列の最後の saveAll の中身を、この持出し・返却で手元の数を変える前に決める
+  //（現場編集で足した新しい行をすぐ持出しても、その保存には「足した数」だけが入る）
+  wqSealTail();
+  if(pendType==='out')item.qty+=amt; else item.qty-=amt;
   bumpGen(); // ローカル変更あり（応答待ち中の自動リロードで巻き戻らないように）
   var itemRemoved=(pendType==='in'&&item.qty<=0);
   // フェーズ1-2（E）：v3 GAS では行削除をサーバー側（ロック内）で判定する。
@@ -1296,11 +2035,32 @@ function execAdjust(){
   // 削除が発生した場合はsaveAllのみ（gasAdjustとの競合を防ぐ）。通常は差分送信のみ
   if(undo){
     // フェーズ1-2（E）：0本になる返却はサーバーに「0なら行を消す」を依頼。失敗時は gasAdjust 内で取り消し
-    gasAdjust(hEntry, 0, 'in', amt, null, {removeIfZero:true, onResult:function(res){ finishRemoveIfZero(undo, hEntry, res); }});
+    gasAdjust(hEntry, 0, 'in', amt, null, {removeIfZero:true, item:undo.item, onResult:function(res){ finishRemoveIfZero(undo, hEntry, res); }}); // フェーズ3：item は p3 GAS 用
   } else if(itemRemoved){
     saveAll(null, true);
   } else {
     gasAdjust(hEntry, item.qty, pendType, amt, null);
+  }
+}
+// フェーズ3：p3 GAS で操作が記録されなかった（行が無かった＝histSkipped）場合。
+// 手元の履歴から消し（markHistKnown はしない）、次の自動更新で全部読み込む
+function adjustP3Skipped(histEntry, type, opts, res){
+  var hk=histKeyOf(histEntry);
+  hist=hist.filter(function(h){return h!==histEntry&&!(h&&histKeyOf(h)===hk);});
+  _lastRev=null;
+  if(type==='in'){
+    // M5：2人同時に最後の1個を返却した2人目など。返却は記録されない。行が残っていれば消し、tools からも外す
+    var it=findItem(histEntry.iid)||(opts&&opts.item)||null;
+    for(var i=items.length-1;i>=0;i--){if(items[i].id===histEntry.iid)items.splice(i,1);}
+    if(it&&it.ref)siteToolRemove(findSite(it.site),it.ref);
+    if(_lastServerData&&Array.isArray(_lastServerData.items))_lastServerData.items=_lastServerData.items.filter(function(x){return x.id!==histEntry.iid;});
+    if(opts&&opts.onResult){try{opts.onResult(res);}catch(e){console.warn(e);}}
+    toast('この工具は他の人の返却で現場から無くなっていました');
+    renderContent();
+  } else {
+    // 持出しで行も現場も無かった（現場が削除された等）→ 取り消す
+    rollbackUnsaved();
+    toast('⚠ 保存できませんでした。電波の良い所でやり直してください。');
   }
 }
 // フェーズ1-2（E）：0本返却（removeIfZero）の応答を反映する
@@ -1356,7 +2116,7 @@ function openItemHistory(itemId){
   if(!hs.length){html+='<div style="text-align:center;padding:28px;color:#94a3b8;font-size:12px">履歴がありません</div>';}
   else{hs.forEach(function(h){var io=h.type==='out'||h.type==='set_in',ib=io?'#fff5f5':'#f0fdf4',em=io?'📤':'📥',vb=io?'持出し':'返却',cl=io?'#dc2626':'#16a34a';html+='<div style="display:flex;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f1f5f9"><div style="width:32px;height:32px;border-radius:50%;background:'+ib+';display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-right:10px">'+em+'</div><div style="flex:1"><div style="font-size:13px;font-weight:700;color:#1e293b">'+esc(h.user)+'</div><div style="font-size:11px;color:#64748b;margin-top:1px">'+vb+' ・ '+fmtFull(h.ts)+'</div>';if(h.note)html+='<div style="font-size:10px;background:#f8fafc;padding:2px 8px;border-radius:4px;margin-top:3px;display:inline-block;color:#64748b">'+esc(h.note)+'</div>';html+='</div><div style="text-align:right"><div style="font-size:16px;font-weight:700;color:'+cl+'">'+h.amt+esc(item.unit)+'</div><div style="font-size:10px;color:#94a3b8">残 '+h.after+'</div></div></div>';});}
   html+='<div class="modal-actions" style="margin-top:16px"><button class="btn-primary" style="flex:1" data-id="'+itemId+'" onclick="backToDetail(this)">← 戻る</button></div>';
-  showModal(html);
+  showModal(html,{id:'ihist:'+itemId,reopen:function(){openItemHistory(itemId);}}); // フェーズ3
 }
 function backToDetail(el){openDetailById(el.dataset.id);}
 
@@ -1406,7 +2166,7 @@ function renderItemEditModal(){
   h+='<button class="btn-cancel" onclick="closeModal()">キャンセル</button>';
   h+='<button class="btn-primary" onclick="saveItem()">'+(isNew?'追加':'保存')+'</button>';
   h+='</div>';
-  showModal(h);
+  showModal(h,{id:'iedit:'+(editId||'new'),reopen:renderItemEditModal}); // フェーズ3
 }
 function triggerPhoto(){showPhotoSourceChooser('photo-inp','photo-cam');}
 function handlePhoto(e){
@@ -1438,8 +2198,11 @@ function saveItem(){
       if(sibMap[sid]){
         var idx=items.findIndex(function(x){return x.id===sibMap[sid].id;});
         if(idx>=0)items[idx]=Object.assign({},sibMap[sid],{name:name,cat:cat,unit:unit,total:total,mach:mach,note:note,photo:photoData||sibMap[sid].photo});
+        markItemField(sibMap[sid].id,['name','cat','unit','total','mach','note','photo']); // フェーズ3：既存の行の数は送らない
       } else {
-        items.push({id:mkId(),name:name,cat:cat,site:sid,unit:unit,total:total,qty:qty,mach:mach,note:note,photo:photoData||''});
+        var nid=mkId();
+        items.push({id:nid,name:name,cat:cat,site:sid,unit:unit,total:total,qty:qty,mach:mach,note:note,photo:photoData||''});
+        markItemAdded(nid); // フェーズ3
       }
     });
     Object.keys(sibMap).forEach(function(sid){
@@ -1449,7 +2212,9 @@ function saveItem(){
   } else {
     var added=0;
     chks.forEach(function(chk){
-      items.push({id:mkId(),name:name,cat:cat,site:chk.value,unit:unit,total:total,qty:qty,mach:mach,note:note,photo:photoData||''});
+      var nid2=mkId();
+      items.push({id:nid2,name:name,cat:cat,site:chk.value,unit:unit,total:total,qty:qty,mach:mach,note:note,photo:photoData||''});
+      markItemAdded(nid2); // フェーズ3
       added++;
     });
     toast('📦 '+name+' を '+added+'箇所に追加しました');
@@ -1472,7 +2237,7 @@ function showDeleteConfirm(type,id,name){
   h+='<div style="font-size:17px;font-weight:700;color:#1e293b;margin-bottom:8px">本当に削除しますか？</div>';
   h+='<div style="font-size:13px;color:#64748b;margin-bottom:20px">「'+esc(name)+'」を削除します<br>この操作は取り消せません</div>';
   h+='</div><div class="modal-actions"><button class="btn-cancel" onclick="cancelDel()">キャンセル</button><button class="btn-danger" style="flex:2" onclick="confirmDel2()">削除へ進む</button></div>';
-  showModal(h);
+  showModal(h,{id:'del1:'+type+':'+id,reopen:function(){showDeleteConfirm(type,id,name);},onLeave:function(){delType=null;delId=null;}}); // フェーズ3
 }
 function confirmDel2(){
   var name='';
@@ -1486,7 +2251,7 @@ function confirmDel2(){
   h+='<div style="font-size:13px;color:#64748b;margin-bottom:20px">「'+esc(name)+'」を削除します<br><strong style="color:#dc2626">もう一度押すと削除されます</strong></div>';
   h+='</div><div class="modal-actions"><button class="btn-cancel" onclick="cancelDel()">キャンセル</button>';
   h+='<button style="flex:2;padding:12px;background:#dc2626;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit" onclick="execDel()">削除する</button></div>';
-  showModal(h);
+  showModal(h,{id:'del2:'+delType+':'+delId,reopen:confirmDel2,onLeave:function(){delType=null;delId=null;}}); // フェーズ3
 }
 function cancelDel(){delType=null;delId=null;closeModal();}
 function execDel(){
@@ -1556,9 +2321,9 @@ function openUserMenu(){
   h+='<div style="width:44px;height:44px;border-radius:50%;background:'+c[0]+';color:'+c[1]+';display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;margin-right:12px;flex-shrink:0">'+esc(curUser.charAt(0))+'</div>';
   h+='<div><div style="font-size:16px;font-weight:700;color:#1e293b">'+esc(curUser)+'</div><div style="font-size:11px;color:#64748b;margin-top:2px">'+role+'</div></div></div>';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="closeModal()">閉じる</button><button class="btn-danger" onclick="doLogout()">ログアウト</button></div>';
-  showModal(h);
+  showModal(h,{id:'usermenu'}); // フェーズ3
 }
-function doLogout(){closeModal();showScreen('screen-name');renderNameScreen();}
+function doLogout(){_bulkSel=null;_bulk=null;closeModal();showScreen('screen-name');renderNameScreen();}
 function confirmLogout(){
   var h='<div style="text-align:center;padding:12px 0">';
   h+='<div style="font-size:44px;margin-bottom:12px">👋</div>';
@@ -1566,7 +2331,7 @@ function confirmLogout(){
   h+='<div style="font-size:13px;color:#64748b;margin-bottom:20px">'+esc(curUser)+'としてログイン中です</div>';
   h+='</div>';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="closeModal()">キャンセル</button><button class="btn-danger" style="flex:2" onclick="doLogout()">ログアウト</button></div>';
-  showModal(h);
+  showModal(h,{id:'logout'}); // フェーズ3
 }
 
 // ============================================================
@@ -1587,7 +2352,7 @@ function openSitesModal(){
   h+='</div>';
   h+='<button class="btn-full" style="background:#1a56db;color:#fff" onclick="openNewSiteModal()">＋ 現場を追加</button>';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="closeModal()">← 戻る</button></div>';
-  showModal(h);
+  showModal(h,{id:'sites',reopen:openSitesModal}); // フェーズ3
 }
 function openSiteEditFromModal(el){openSiteEdit(parseInt(el.dataset.idx));}
 function delSiteFromBtn(el){showDeleteConfirm('site',el.dataset.id,el.dataset.name);}
@@ -1595,12 +2360,24 @@ function delSiteFromBtn(el){showDeleteConfirm('site',el.dataset.id,el.dataset.na
 // s.toolsの数量は工具表を保存した時点の値のままで、その後の持出し・返却が
 // 反映されない。ピッカーの初期値・保存の土台に古い値を使うと、保存した瞬間に
 // 持出し・返却で増減した在庫が古い数へ巻き戻ってしまうため、必ずこちらを使う
+// フェーズ3（レビュー I1 の防御）：
+//  1. 工具表の項目は、その現場で ref が同じ行の数を使う。行が無ければ0（存在しない在庫を作らない）
+//  2. その現場の行で ref があるのに工具表に無いもの（移動・作り直しでずれた場合）も加える
+//     （工具追加・現場編集の画面でチェックが付いた状態になり、保存で行が消されない）
 function liveSiteTools(s){
-  return (s&&s.tools?s.tools:[]).map(function(e){
-    if(!e||!e.id)return e;
+  if(!s)return [];
+  var res=[], seen={};
+  (s.tools||[]).forEach(function(e){
+    if(!e||!e.id){res.push(e);return;}
+    if(seen[e.id])return;
+    seen[e.id]=true;
     var it=items.find(function(x){return x.site===s.id&&x.ref===e.id;});
-    return {id:e.id,qty:it?(it.qty||0):(e.qty||0)};
+    res.push({id:e.id,qty:it?(it.qty||0):0});
   });
+  items.forEach(function(x){
+    if(x.site===s.id&&x.ref&&!seen[x.ref]){seen[x.ref]=true;res.push({id:x.ref,qty:x.qty||0});}
+  });
+  return res;
 }
 function openSiteEdit(idx){
   var s=sites[idx];
@@ -1617,7 +2394,7 @@ function openSiteEdit(idx){
   h+=renderSiteToolPicker(stools);
   var backFn=isAdmin?'openSitesModal()':'closeModal()';
   h+='<div class="modal-actions" style="margin-top:14px"><button class="btn-cancel" onclick="'+backFn+'">戻る</button><button class="btn-primary" data-idx="'+idx+'" onclick="saveSiteEdit(this)">保存</button></div>';
-  showModal(h);
+  showModal(h,{id:'sedit:'+s.id,reopen:function(){openSiteEdit(idx);}}); // フェーズ3
 }
 // 指定した工具マスターIDについて「この現場にこれから設定できる最大数」を計算する
 // (マスター総数 - 他現場の在庫合計 - 修理中の合計)。excludeSiteIdを指定すると、その現場の既存配分は
@@ -1809,12 +2586,26 @@ function saveSiteEdit(el){
     var tm=findTM(e.id); if(!tm)return;
     var existing=items.find(function(x){return x.site===siteId&&x.ref===e.id;});
     var beforeQty=existing?(existing.qty||0):0;
-    var itemId;
-    if(existing){existing.total=tm.total;existing.unit=tm.unit;existing.cat=tm.cat||existing.cat;existing.qty=e.qty;itemId=existing.id;}
-    else{itemId=mkId();items.push({id:itemId,name:tm.name,cat:tm.cat||'工具',site:siteId,unit:tm.unit,total:tm.total,qty:e.qty,mach:false,note:'',photo:tm.photo||'',ref:tm.id});}
+    var itemId, hEntry=null;
     var diff=e.qty-beforeQty;
+    if(existing){
+      // フェーズ3：total・unit・cat が変わったときだけ項目として送る
+      var ncat=tm.cat||existing.cat;
+      if(SERVER_P3&&(existing.total!==tm.total||existing.unit!==tm.unit||existing.cat!==ncat))markItemField(existing.id,['total','unit','cat']);
+      existing.total=tm.total;existing.unit=tm.unit;existing.cat=ncat;existing.qty=e.qty;itemId=existing.id;
+    }
+    else{
+      if(e.qty<=0)return; // フェーズ3：数が0の新しい行は作らない（工具表には残る）。レビュー M2：v3 GAS のときも同じ
+      itemId=mkId();items.push({id:itemId,name:tm.name,cat:tm.cat||'工具',site:siteId,unit:tm.unit,total:tm.total,qty:e.qty,mach:false,note:'',photo:tm.photo||'',ref:tm.id});
+    }
     if(diff!==0){
-      hist.push({ts:Date.now(),type:diff>0?'set_in':'set_out',iid:itemId,name:tm.name,site:siteId,amt:Math.abs(diff),user:histUser,note:'',after:e.qty});
+      hEntry={ts:Date.now(),type:diff>0?'set_in':'set_out',iid:itemId,name:tm.name,site:siteId,amt:Math.abs(diff),user:histUser,note:'',after:e.qty};
+      hist.push(hEntry);
+    }
+    // フェーズ3：p3 GAS では既存の行は数の差分（dq）、新しい行は add で送る（現場まるごと保存はしない）
+    if(SERVER_P3){
+      if(existing){if(diff!==0)queueItemDq(existing, e.qty, beforeQty, hEntry);}
+      else markItemAdded(itemId, hEntry);
     }
   });
   closeModal(); toast('現場情報を更新しました'); if(curSiteId)renderContent();
@@ -1829,7 +2620,7 @@ function openNewSiteModal(){
   h+='<label class="lbl">班長 2</label><select id="ns-l1" class="sel">'+opts+'</select>';
   h+='<label class="lbl">班長 3</label><select id="ns-l2" class="sel">'+opts+'</select>';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="openSitesModal()">戻る</button><button class="btn-primary" onclick="saveNewSite()">追加</button></div>';
-  showModal(h);
+  showModal(h,{id:'snew',reopen:openNewSiteModal}); // フェーズ3
 }
 function saveNewSite(){
   var name=document.getElementById('ns-name').value.trim();
@@ -1860,7 +2651,7 @@ function openItemsAdmin(){
   h+='</div>';
   h+='<button class="btn-full" style="background:#1a56db;color:#fff" onclick="openItemEdit(null)">＋ 品目を追加</button>';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="closeModal()">← 戻る</button></div>';
-  showModal(h);
+  showModal(h,{id:'items',reopen:openItemsAdmin}); // フェーズ3
 }
 function openItemEditFromAdmin(el){openItemEditById(el.dataset.id);}
 
@@ -1886,13 +2677,13 @@ function openMembersModal(){
   h+='</div>';
   h+='<button class="btn-full" style="background:#1a56db;color:#fff" onclick="openMemAdd()">＋ メンバーを追加</button>';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="closeModal()">← 戻る</button></div>';
-  showModal(h);
+  showModal(h,{id:'members',reopen:openMembersModal}); // フェーズ3
 }
 function openMemEditFromBtn(el){editMemIdx=parseInt(el.dataset.idx);openMemEdit();}
 function delMemFromBtn(el){showDeleteConfirm('member',el.dataset.id,el.dataset.name);}
-function openMemAdd(){showModal('<div class="modal-title">メンバー追加</div><label class="lbl">名前</label><input id="mem-name" class="inp" type="text" placeholder="例：田村 健"><div class="modal-actions"><button class="btn-cancel" onclick="openMembersModal()">戻る</button><button class="btn-primary" onclick="saveMemAdd()">追加</button></div>');}
+function openMemAdd(){showModal('<div class="modal-title">メンバー追加</div><label class="lbl">名前</label><input id="mem-name" class="inp" type="text" placeholder="例：田村 健"><div class="modal-actions"><button class="btn-cancel" onclick="openMembersModal()">戻る</button><button class="btn-primary" onclick="saveMemAdd()">追加</button></div>',{id:'memadd'});} // フェーズ3
 function saveMemAdd(){var name=document.getElementById('mem-name').value.trim();if(!name){toast('名前を入力してください');return;}var newMemId=mkId();members.push({id:newMemId,name:name,admin:false});markDirtyMember(newMemId);toast('👤 '+name+' を追加しました');openMembersModal();saveAll(null);}
-function openMemEdit(){var m=members[editMemIdx];if(!m)return;showModal('<div class="modal-title">メンバー編集</div><label class="lbl">名前</label><input id="mem-edit-name" class="inp" type="text" value="'+esc(m.name)+'"><div class="modal-actions"><button class="btn-cancel" onclick="openMembersModal()">戻る</button><button class="btn-primary" onclick="saveMemEdit()">保存</button></div>');}
+function openMemEdit(){var m=members[editMemIdx];if(!m)return;showModal('<div class="modal-title">メンバー編集</div><label class="lbl">名前</label><input id="mem-edit-name" class="inp" type="text" value="'+esc(m.name)+'"><div class="modal-actions"><button class="btn-cancel" onclick="openMembersModal()">戻る</button><button class="btn-primary" onclick="saveMemEdit()">保存</button></div>',{id:'memedit:'+editMemIdx,reopen:openMemEdit});} // フェーズ3
 function saveMemEdit(){var name=document.getElementById('mem-edit-name').value.trim();if(!name){toast('名前を入力してください');return;}var old=members[editMemIdx].name;members[editMemIdx].name=name;markDirtyMember(members[editMemIdx].id);if(old!==name)sites.forEach(function(s){var changed=false;if(s.chief===old){s.chief=name;changed=true;}s.leaders=s.leaders.map(function(l){if(l===old){changed=true;return name;}return l;});if(changed)markSiteDirty(s.id);});toast('更新しました');openMembersModal();saveAll(null);}
 
 // ============================================================
@@ -2056,7 +2847,7 @@ function renderTMModal(){
   h+='</div></div>';
   h+='<button class="btn-full" style="background:#1a56db;color:#fff" onclick="openAddTM()">＋ 新しい工具を追加</button>';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="closeModal()">← 戻る</button></div>';
-  showModal(h);
+  showModal(h,{id:'tm',reopen:renderTMModal}); // フェーズ3（openToolMasterModal も同じ id）
 }
 function updateTMResults(){
   var el=document.getElementById('tm-results');if(!el)return;
@@ -2104,7 +2895,7 @@ function openTMEdit(el){
   h+='<label class="lbl">総数</label><input id="tme-total" class="inp" type="number" value="'+t.total+'" min="0">';
   h+='<div class="modal-actions"><button class="btn-danger" data-tmid="'+id+'" onclick="deleteTMFromBtn(this)">削除</button><button class="btn-cancel" onclick="renderTMModal()">戻る</button><button class="btn-primary" data-tmid="'+id+'" onclick="saveTMEdit(this)">保存</button></div>';
   window._tmePhotoData=photo;
-  showModal(h);
+  showModal(h,{id:'tmedit:'+id,reopen:function(){openTMEdit({dataset:{tmid:id}});}}); // フェーズ3（削除確認から戻れるよう reopen を付ける）
 }
 function toggleTMYomi(el){
   el.classList.toggle('active');
@@ -2153,7 +2944,7 @@ function openAddTM(){
   h+='<label class="lbl">単位</label><input id="tm-unit" class="inp" type="text" placeholder="本・個・台" value="本">';
   h+='<label class="lbl">総数</label><input id="tm-total" class="inp" type="number" value="1" min="0">';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="renderTMModal()">← 戻る</button><button class="btn-primary" onclick="saveTM()">追加</button></div>';
-  showModal(h);
+  showModal(h,{id:'tmadd'}); // フェーズ3
 }
 function saveTM(){
   var name=document.getElementById('tm-name').value.trim();
@@ -2193,7 +2984,7 @@ function openAppSettings(){
   h+='<label class="lbl">管理者画面の注意書き<span style="font-size:10px;color:#94a3b8;margin-left:6px">空にすると非表示になります</span></label>';
   h+='<textarea id="cfg-note" class="inp" rows="2" style="resize:vertical;min-height:52px">'+esc(cfg.adminNote||'')+'</textarea>';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="closeModal()">← 戻る</button><button class="btn-primary" onclick="saveCfg()">保存</button></div>';
-  showModal(h);
+  showModal(h,{id:'cfg',reopen:openAppSettings}); // フェーズ3
 }
 var _cfgColors=[{bg:'#1a56db'},{bg:'#0f766e'},{bg:'#dc2626'},{bg:'#ea580c'},{bg:'#7c3aed'},{bg:'#0891b2'},{bg:'#475569'},{bg:'#1e293b'},{bg:'#be185d'},{bg:'#65a30d'},{bg:'#a16207'},{bg:'#06b6d4'}];
 function setCfgColor(el){cfg.color=_cfgColors[parseInt(el.dataset.idx)].bg;openAppSettings();}
@@ -2399,6 +3190,13 @@ function hideLoading(){
 // （AbortController が無い古いブラウザでは従来どおり打ち切らない）
 var GAS_TIMEOUT_MS=40000;
 // fetch して JSON を cb(err,data) に返す。cb は必ず1回だけ呼ぶ（打ち切り後に届いた応答は捨てる）
+var KEEPALIVE_ON=true, KEEPALIVE_MAX_BYTES=60000, KEEPALIVE_SUSPECT_MS=15000; // フェーズ3（レビュー2回目 I1）
+var _kaLastFailAt=0, _kaSusp=0;
+// フェーズ3（監査対応 S1）：keepalive の上限（64KiB）は本文のバイト数。日本語は UTF-8 で1文字3バイトなので文字数では数えない
+function utf8Len(s){
+  s=String(s==null?'':s);
+  try{return unescape(encodeURIComponent(s)).length;}catch(e){return s.length*3;} // 壊れた文字（対になっていないサロゲート）は多めに見積もる
+}
 function gasFetchJson(url, opts, cb, timeoutMs){
   var done=false, timer=null, ac=null;
   function finish(err,d){
@@ -2408,6 +3206,27 @@ function gasFetchJson(url, opts, cb, timeoutMs){
     // cb 内の例外で cb がもう一度呼ばれないよう、例外は外に投げ直してエラーとして記録だけする
     try{cb(err,d);}catch(e){setTimeout(function(){throw e;},0);}
   }
+  // フェーズ3（レビュー2回目 I1）：小さい POST は keepalive（アプリを閉じても送信中の要求は最後まで送られる）。
+  //   ブラウザの上限（約64KB）があるので 60KB 未満のときだけ。opts.noKa（列の再送）のときは付けない。
+  //   保険：keepalive の要求が失敗（打ち切り以外）した直後に、keepalive なしの要求が成功する、が2回続いたら
+  //   その端末の keepalive は使えないとみなして以後は付けない（どこかのブラウザで keepalive が動かなくても普通に保存できる）
+  var isPost=!!(opts&&opts.method==='POST');
+  var ka=isPost&&KEEPALIVE_ON&&!opts.noKa&&typeof opts.body==='string'&&utf8Len(opts.body)<KEEPALIVE_MAX_BYTES; // フェーズ3（監査対応 S1）：バイト数
+  if(opts&&opts.noKa!==undefined)delete opts.noKa;
+  if(ka)opts.keepalive=true;
+  var cb0=cb;
+  cb=function(err,d){
+    if(isPost){
+      if(ka){
+        if(!err)_kaSusp=0;
+        else if(!(err&&err.message==='timeout'))_kaLastFailAt=Date.now();
+      } else if(!err&&_kaLastFailAt&&Date.now()-_kaLastFailAt<KEEPALIVE_SUSPECT_MS){
+        _kaLastFailAt=0; _kaSusp++;
+        if(_kaSusp>=2){KEEPALIVE_ON=false;console.warn('keepalive が使えない端末とみなして止めます');}
+      }
+    }
+    cb0(err,d);
+  };
   if(typeof AbortController==='function'){
     try{ac=new AbortController();opts.signal=ac.signal;}catch(e){ac=null;}
     if(ac){
@@ -2479,11 +3298,13 @@ function uploadPhoto(kind, base64data, cb){
 // gasPostはno-corsで送るためレスポンスが読めない。
 // アップロードはURLを受け取る必要があるため、こちらは通常モードでPOSTする。
 // フェーズ1-2：40秒（timeoutMs 指定時はその時間）で打ち切り、cb は必ず1回だけ呼ぶ
-function gasPostJson(body, cb, timeoutMs){
+// フェーズ3（レビュー2回目 I1）：noKa＝keepalive を付けない（列の仕事の2回目以降の送信）
+function gasPostJson(body, cb, timeoutMs, noKa){
   gasFetchJson(GAS_URL,{
     method:'POST',
     headers:{'Content-Type':'text/plain'},
-    body:JSON.stringify(body)
+    body:JSON.stringify(body),
+    noKa:!!noKa
   },cb,timeoutMs);
 }
 
@@ -2503,6 +3324,8 @@ function cleanPhoto(p){
 function applyLoadedData(data){
   try{_lastServerData=JSON.parse(JSON.stringify(data));}catch(e){}
   if(data.v)SERVER_V=data.v; // GAS側のバージョンを記録（送信方式の自動切替に使う）
+  SERVER_P3=!!(data&&data.p3===1); // フェーズ3：p3 の機能を使うかは p3 だけで判断する（v の数では判断しない）
+  SERVER_BT=SERVER_P3&&data.bt===1; // フェーズ3（I1）：batch を処理できる GAS か
   if(data.cfg&&typeof data.cfg==='object'){Object.assign(cfg, data.cfg);cfg.bg=cleanPhoto(cfg.bg);}
   if(Array.isArray(data.members)){
     members=data.members.filter(function(m){return m&&typeof m.name==='string'&&m.name.length>0;});
@@ -2544,19 +3367,28 @@ function rerenderCurrentScreen(){
   else if(!document.getElementById('screen-admin').classList.contains('hidden')){updateCnts();}
 }
 
+// フェーズ3（監査対応 M3）：最初の読み込みに失敗したら見本データでは動かさず、全画面で
+//   「読み込めませんでした。電波の良い所で［もう一度読み込む］」。5・10・20・40・60秒後（以後60秒ごと）に自動でもう一度。
+//   読み込めるまで名前選択は出さない（＝何も操作できない・何も送らない）。GAS のエラー応答（data.error）も失敗
+var LOAD_RETRY_MS=[5000,10000,20000,40000,60000];
+var _loadFails=0, _loadRetryTimer=null, _loadBusy=false;
 function loadAll(){
+  if(_loadRetryTimer){clearTimeout(_loadRetryTimer);_loadRetryTimer=null;}
+  if(_loadBusy||GAS_LOADED)return;
+  _loadBusy=true;
   showLoading('データを読み込んでいます...');
-  gasGet({action:'getAll',histDays:HIST_DAYS},function(err,data){ // フェーズ1-2（G）：履歴は90日分＋今ある工具の分
+  gasGet({action:'getAll',histDays:HIST_DAYS,cv:4},function(err,data){ // フェーズ1-2（G）：履歴は90日分＋今ある工具の分
+    _loadBusy=false;
     hideLoading();
-    if(err||!data||data.error){
-      console.warn('GAS接続失敗、ローカルデータで続行',err);
+    var bad=!!(err||!data||typeof data!=='object'||data.error||!Array.isArray(data.members));
+    if(!bad){ try{applyLoadedData(data);}catch(eA){console.warn('読み込んだデータの適用に失敗',eA);bad=true;} }
+    if(bad){
+      console.warn('最初の読み込みに失敗',err||(data&&data.error));
       GAS_LOADED=false;
-      applyStyle();
-      renderNameScreen();
-      if(err) toast('⚠ オフラインモード（データは保存されません）');
+      loadFailShow();
       return;
     }
-    applyLoadedData(data);
+    loadFailHide();
     noteFullLoad(data); // フェーズ1-2（H）
     applyStyle();
     renderNameScreen();
@@ -2564,6 +3396,25 @@ function loadAll(){
     toast('✅ データを読み込みました');
   });
 }
+function loadFailShow(){
+  var el=document.getElementById('load-fail'); if(el)el.style.display='flex';
+  var ms=LOAD_RETRY_MS[Math.min(_loadFails,LOAD_RETRY_MS.length-1)];
+  _loadFails++;
+  var au=document.getElementById('load-fail-auto'); if(au)au.textContent='（'+Math.round(ms/1000)+'秒後に自動でもう一度読み込みます）';
+  if(_loadRetryTimer)clearTimeout(_loadRetryTimer);
+  _loadRetryTimer=setTimeout(function(){
+    _loadRetryTimer=null;
+    if(document.hidden)return; // 隠れている間は読まない（見えたときに読む：visibilitychange）
+    loadAll();
+  },ms);
+}
+function loadFailHide(){
+  var el=document.getElementById('load-fail'); if(el)el.style.display='none';
+  if(_loadRetryTimer){clearTimeout(_loadRetryTimer);_loadRetryTimer=null;}
+  _loadFails=0;
+}
+function loadFailShown(){var el=document.getElementById('load-fail');return !!(el&&el.style.display==='flex');}
+function loadAllRetryNow(){ loadAll(); }
 
 // ============================================================
 // データ更新（現在の画面を維持したまま再読み込み）
@@ -2571,7 +3422,7 @@ function loadAll(){
 function refreshData(){
   showLoading('データを更新しています...');
   var gen=_mutGen; // リクエスト時点のローカル変更世代
-  gasGet({action:'getAll',histDays:HIST_DAYS},function(err,data){ // フェーズ1-2（G）
+  gasGet({action:'getAll',histDays:HIST_DAYS,cv:4},function(err,data){ // フェーズ1-2（G）
     hideLoading();
     if(err||!data||data.error){
       toast('⚠ 更新に失敗しました');
@@ -2619,7 +3470,7 @@ function silentReload(){
 
   var gen=_mutGen; // リクエスト時点のローカル変更世代
   function fullLoad(){
-    gasGet({action:'getAll',histDays:HIST_DAYS},function(err,data){ // フェーズ1-2（G）
+    gasGet({action:'getAll',histDays:HIST_DAYS,cv:4},function(err,data){ // フェーズ1-2（G）
       if(err||!data||data.error)return; // 失敗は無視
       // 応答待ちの数秒間に操作・保存が始まっていたら、この（古い）応答は捨てる。
       // リクエスト開始時のチェックだけでは、応答が返るまでの間の操作を守れないため
@@ -2640,7 +3491,9 @@ function silentReload(){
       if(gen!==_mutGen||silentReloadBlocked())return;
       var rv=(r&&r.rev!=null)?Number(r.rev):NaN;
       // rev が同じで、最後の全取得から10分以内なら全取得しない
-      if(!isNaN(rv)&&rv===_lastRev&&Date.now()-_lastFullLoadAt<FULL_RELOAD_MS)return;
+      // フェーズ3：p3 GAS のはずが rev 応答に p3 が無い（GAS が v3 に戻された）→ 全取得して SERVER_P3 を直す
+      var p3Gone=SERVER_P3&&!(r&&r.p3===1);
+      if(!p3Gone&&!isNaN(rv)&&rv===_lastRev&&Date.now()-_lastFullLoadAt<FULL_RELOAD_MS)return;
       // rev が変わった／rev が読めない（GASが古い版に戻った等）／10分経過 → 全取得
       fullLoad();
     });
@@ -2672,12 +3525,28 @@ function reconcileDeletedItems(serverData){
 //   members / sites / TM / cfg を古いデータで上書きしてしまう事故が起きない。
 // 旧 GAS（v:2 が返らない場合）: 従来形式で全データを送る（後方互換）。
 // ============================================================
+// フェーズ3（C1）：saveAll は書き込みの列の1件。
+//   列の最後が「まだ始まっていない（中身が決まっていない）saveAll」なら、それにまとめる（cb もそこで呼ぶ）。
+//   そうでなければ新しい saveAll を列の末尾に足す。列が空なら今すぐ始める。
+//   列で待たされる saveAll は今まで（_saveQueued）と同じく「保存中...」を出さない（silent）。
 function saveAll(cb, silent){
   if(!GAS_LOADED) { if(cb)cb(); return; }
-  if(_saveInProgress){ _saveQueued=true; if(cb)cb(); return; } // 実行中なら完了後に自動で続けて保存
-  _saveInProgress=true;
-  _saveAllRunning=true; // フェーズ1-2
-  if(!silent)showLoading('保存中...');
+  var t=_wq[_wq.length-1];
+  if(t&&t.kind==='save'&&!t.sealed){ if(cb)t.cbs.push(cb); wqSync(); return; }
+  var idle=!wqBusy();
+  wqPush(saveJobNew(cb, idle?silent:true));
+}
+function saveJobNew(cb, silent){
+  var job={kind:'save', sealed:false, ctx:null, cbs:cb?[cb]:[], silent:!!silent};
+  job.run=function(fin){ saveJobRun(job, fin); };
+  return job;
+}
+// フェーズ3（C1）：saveAll の中身（送る変更）を決めて、手元の「未送信の変更」から取り外す。
+//   列の後ろに持出し・移動が並ぶ直前（wqSealTail）か、始まるとき（saveJobRun）に1回だけ呼ぶ。
+//   こうすると、後ろの持出しで変わった手元の数（新しい行の qty・v3 の現場まるごとの数）がこの保存に入らない
+function saveJobSeal(job){
+  if(job.sealed)return;
+  job.sealed=true;
 
   // 送信分のスナップショット。
   // touched/dirty系はここで取り外し、送信中に発生した新しい変更は次回分として貯める。
@@ -2694,6 +3563,14 @@ function saveAll(cb, silent){
   var sentDelSites=_deletedSiteIds.slice();
   var sentDelTM=_deletedTMIds.slice();
   var sentDelMembers=_deletedMemberIds.slice();
+  // フェーズ3：行単位の変更。p3 GAS のときだけ itemPatch で送る
+  //（旧 GAS では呼び出し元の markSiteTouched による現場まるごと保存に含まれるので、ここで捨てる）
+  var sentF=_itemF;             _itemF={};
+  var sentAdd=_itemAdd;         _itemAdd={};
+  var sentAddHist=_itemAddHist; _itemAddHist={};
+  var sentDq=_itemDq;           _itemDq=[];
+  var useP3=(SERVER_P3&&SERVER_V>=2);
+  var sentPatch=false, patchFallback=false, opKeys={};
 
   // 写真(base64)はスプレッドシートに保存しない（URLのみ保存）
   function stripPhoto(x){var p=x.photo||'';return Object.assign({},x,{photo:p.indexOf('data:')===0?'':p});}
@@ -2701,7 +3578,9 @@ function saveAll(cb, silent){
   var sentHist=[];
   var dataObj={};
   if(SERVER_V>=2){
-    sentHist=hist.filter(function(h){return h&&!_knownHist[histKeyOf(h)];});
+    // フェーズ3（C1）：列に並んでいる持出し・返却・移動の履歴は、その仕事が送るので入れない（二重防止）
+    var owned=wqHistOwned();
+    sentHist=hist.filter(function(h){return h&&!_knownHist[histKeyOf(h)]&&!owned[histKeyOf(h)];});
     if(sentHist.length)dataObj.hist=sentHist;
   } else {
     dataObj.hist=hist; // 旧GAS向け：従来通り全件
@@ -2724,7 +3603,49 @@ function saveAll(cb, silent){
       dataObj.sites=sites.filter(function(s){return sentDirtySites.indexOf(s.id)>=0;});
       dataObj.deletedSiteIds=sentDelSites;
     }
-    if(sentTouched.length||sentDelItems.length){
+    if(useP3){
+      // ▼ フェーズ3（I6 対策）：在庫は行と項目だけを送る（itemPatch）。items・touchedSites・deletedItemIds は送らない。
+      //   既存の行の数（qty）は送らない（数の変更は dq の差分だけ）
+      var pDel=sentDelItems.slice(), delSet={}, addSet={}, pAdd=[], pUpd=[], pDq=[];
+      pDel.forEach(function(id){delSet[id]=true;});
+      Object.keys(sentAdd).forEach(function(id){
+        var it=findItem(id); if(!it||delSet[id])return;
+        var row=stripPhoto(it); row.mach=it.mach?1:0; row.checked=it.checked?1:0;
+        var a={row:row}, ah=sentAddHist[id];
+        if(ah){a.h=ah;opKeys[histKeyOf(ah)]=ah;}
+        pAdd.push(a); addSet[id]=true;
+      });
+      Object.keys(sentF).forEach(function(id){
+        if(addSet[id]||delSet[id])return;
+        var it=findItem(id); if(!it)return;
+        var f={}, n=0;
+        Object.keys(sentF[id]).forEach(function(k){
+          if(k==='id'||k==='site'||k==='qty')return;
+          var v=it[k];
+          if(k==='photo'&&typeof v==='string'&&v.indexOf('data:')===0)return; // 空で上書きして写真を消さない
+          if(k==='mach'||k==='checked')v=v?1:0;
+          if(v===undefined||v===null)v='';
+          f[k]=v;n++;
+        });
+        if(n)pUpd.push({id:id,f:f});
+      });
+      sentDq.forEach(function(d){
+        if(delSet[d.id])return;
+        if(addSet[d.id])return; // add の行に今の数が入っている（その h は普通の履歴として送る）
+        var it=findItem(d.id);
+        var e={id:d.id, mode:d.mode, base:d.base, r:it?itemRestoreFields(it):d.r, h:d.h||null};
+        if(d.mode==='set')e.q=d.q; else e.dq=d.dq;
+        if(d.h)opKeys[histKeyOf(d.h)]=d.h;
+        pDq.push(e);
+      });
+      if(pUpd.length||pAdd.length||pDq.length||pDel.length){
+        dataObj.itemPatch={upd:pUpd, add:pAdd, dq:pDq, del:pDel};
+        sentPatch=true;
+      }
+      // add・dq に入れた履歴は itemPatch の中で送る（hist からは除く）
+      sentHist=sentHist.filter(function(h){return !opKeys[histKeyOf(h)];});
+      if(sentHist.length)dataObj.hist=sentHist; else delete dataObj.hist;
+    } else if(sentTouched.length||sentDelItems.length){
       dataObj.items=items.filter(function(x){return sentTouched.indexOf(x.site)>=0;}).map(stripPhoto);
       dataObj.touchedSites=sentTouched;
       dataObj.deletedItemIds=sentDelItems;
@@ -2752,50 +3673,195 @@ function saveAll(cb, silent){
   }
 
   var payload={action:'saveAll',data:dataObj};
+  if(useP3){
+    // フェーズ3：伝票番号（opId）付き。再送も同じ payload（同じ opId）
+    payload={action:'saveAll', cv:4, opId:'sv_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10), data:dataObj};
+    payload=JSON.parse(JSON.stringify(payload));
+  }
+  // この saveAll が変える行（wqRowQueued 用）
+  var rowIds={};
+  Object.keys(sentAdd).forEach(function(id){rowIds[id]=true;});
+  Object.keys(sentF).forEach(function(id){rowIds[id]=true;});
+  sentDq.forEach(function(d){rowIds[String(d.id)]=true;});
+  if(!useP3&&sentTouched.length)items.forEach(function(x){if(sentTouched.indexOf(x.site)>=0)rowIds[String(x.id)]=true;});
+  job.ctx={sentTouched:sentTouched, sentDirtySites:sentDirtySites, sentDirtyTM:sentDirtyTM, sentDirtyMembers:sentDirtyMembers,
+    sentDirtyRepairs:sentDirtyRepairs, sentRenames:sentRenames, sentCfg:sentCfg,
+    sentDelItems:sentDelItems, sentDelRepairs:sentDelRepairs, sentDelSites:sentDelSites, sentDelTM:sentDelTM, sentDelMembers:sentDelMembers,
+    sentF:sentF, sentAdd:sentAdd, sentAddHist:sentAddHist, sentDq:sentDq, useP3:useP3, sentPatch:sentPatch, opKeys:opKeys,
+    sentHist:sentHist, dataObj:dataObj, payload:payload, rowIds:rowIds};
+}
+// フェーズ3（C1）：列の順番が来た saveAll を送る。最終結果（成功／2回失敗）の処理が終わったら fin()
+function saveJobRun(job, fin){
+  saveJobSeal(job);
+  var C=job.ctx, silent=job.silent;
+  var sentTouched=C.sentTouched, sentDelItems=C.sentDelItems, sentDelRepairs=C.sentDelRepairs, sentDelSites=C.sentDelSites,
+      sentDelTM=C.sentDelTM, sentDelMembers=C.sentDelMembers, sentF=C.sentF, sentAdd=C.sentAdd, sentDq=C.sentDq,
+      useP3=C.useP3, sentPatch=C.sentPatch, opKeys=C.opKeys, sentHist=C.sentHist, dataObj=C.dataObj, payload=C.payload;
+  var patchFallback=false, doneCalled=false;
+  if(!silent)showLoading('保存中...');
+  // フェーズ3（レビュー2回目 M1）：完了処理で例外が出ても fin() は必ず呼ぶ（列を止めない）
   function onDone(ok){
-    _saveAllRunning=false;
-    releaseSaveFlag(); // フェーズ1-2：v3 の adjust 応答待ちが残っていれば自動リロードのブロックを続ける（無ければ従来どおり false）
+    if(doneCalled||job.dead)return; doneCalled=true;
+    try{ onDoneBody(ok); }
+    catch(eD){ console.warn('保存の完了処理でエラー',eD); _lastRev=null; }
+    finally{ fin(); }
+  }
+  function onDoneBody(ok){
     if(!silent)hideLoading();
     if(ok){
       markHistKnown(sentHist); // 送れた履歴は次回から送らない
       // 送信できた削除IDを追跡リストから除去（送信中に増えた分は次回に持ち越し）
-      _deletedItemIds=_deletedItemIds.filter(function(id){return sentDelItems.indexOf(id)<0;});
+      // フェーズ3：GAS が v3 に戻されていて itemPatch が処理されなかった場合は外さない（v3 形式で送り直す）
+      if(!patchFallback)_deletedItemIds=_deletedItemIds.filter(function(id){return sentDelItems.indexOf(id)<0;});
       _deletedRepairIds=_deletedRepairIds.filter(function(id){return sentDelRepairs.indexOf(id)<0;});
       _deletedSiteIds=_deletedSiteIds.filter(function(id){return sentDelSites.indexOf(id)<0;});
       _deletedTMIds=_deletedTMIds.filter(function(id){return sentDelTM.indexOf(id)<0;});
       _deletedMemberIds=_deletedMemberIds.filter(function(id){return sentDelMembers.indexOf(id)<0;});
     } else {
       // 失敗した操作は取り消す（スマホ内に残さない）。画面の数もサーバーの状態に戻す
+      // フェーズ3（C1）：列に残っている仕事も全部捨てる（rollbackUnsaved の中で）
       rollbackUnsaved();
       toast('⚠ 保存できませんでした。電波の良い所でやり直してください。');
     }
-    if(cb)cb();
+    job.cbs.forEach(function(f){try{f();}catch(e){console.warn(e);}});
     // フェーズ1-2（S）：未送信の変更が無ければ、今の手元を取り消し用の控えにする。
     // cb（準備チェックの _checkPending 解除）の後で行う（先に呼ぶと準備チェックの保存後は控えが作られないため）
     if(ok)snapshotLocalAsServer();
-    // 保存中に来ていた保存要求を続けて実行（変更を取りこぼさない）
-    // フェーズ1-2：v3 の adjust 応答待ち中なら、その完了時に実行する（gasAdjust 側で処理）
-    if(_saveQueued&&!_saveInProgress){_saveQueued=false;saveAll(null,true);}
+    // フェーズ3（C1）：列の次の仕事へ（待たせていた保存も列の中にある）→ onDone の finally で fin()
   }
-  gasPostJson(payload, function(err, res){
+  // フェーズ3：送るものが何も無い保存は通信しない（M1。p3 GAS のときだけ）
+  if(useP3&&!Object.keys(dataObj).length){onDone(true);return;}
+  // フェーズ3：成功応答の処理（p3 のときは itemPatch の結果の反映と、GAS が戻されていた場合の検出）
+  function onSaved(r){
+    if(doneCalled||job.dead)return;
+    try{ onSavedBody(r); }
+    catch(eS){ console.warn('保存の応答の処理でエラー',eS); _lastRev=null; onDone(true); }
+  }
+  function onSavedBody(r){
+    if(useP3&&sentPatch&&r.pv!==4){
+      // itemPatch を送ったのに pv:4 が無い＝GAS が v3 に戻されていた → 在庫は保存されていない。
+      // 以後は v3 の方式にして、関係する現場をまるごと保存で送り直す（手元の数はすでに反映済み）
+      patchFallback=true;
+      SERVER_P3=false; SERVER_BT=false;
+      if(_lastServerData){_lastServerData.p3=0;_lastServerData.bt=0;}
+      // フェーズ3（レビュー2回目 M2）：列に後ろの仕事がある → 送り直しの現場まるごと保存に後ろの持出しの数が入り
+      //   二重になるので、送り直さずに取り消す（トースト1回。GAS を戻すのは非常時だけ）
+      if(_wq.length>0){ onDone(false); return; }
+      sentTouched.forEach(function(sid){markSiteTouched(sid);});
+      var rids=Object.keys(sentAdd).concat(Object.keys(sentF)).concat(sentDq.map(function(d){return d.id;}));
+      rids.forEach(function(id){var it=findItem(id);if(it)markSiteTouched(it.site);});
+      // add・dq の履歴（opKeys）は未送信のまま残る → 次の v3 保存で hist として送られる
+      // フェーズ3（C1）：送り直しの saveAll は列の先頭（この次）に入れる
+      _wq.unshift(saveJobNew(null, true));
+      noteWriteRev(r);
+      onDone(true);
+      return;
+    }
+    if(!(useP3&&r.dup))noteWriteRev(r); // フェーズ1-2（H）。フェーズ3：再送で dup のときは rev を進めない
+    if(useP3&&sentPatch){
+      try{applyPatchResult(r.items||null, (r.rev!=null)?r.rev:null, opKeys, sentAdd, sentF);}catch(eP){console.warn(eP);_lastRev=null;}
+    }
+    onDone(true);
+  }
+  wqPost(job, payload, function(err, res){
+    if(doneCalled||job.dead)return;
     if(err||!res||res.status!=='ok'){
       console.warn('保存失敗（1回目）、リトライ...',err,res);
       // 1回だけリトライ
-      gasPostJson(payload, function(err2, res2){
+      wqPost(job, payload, function(err2, res2){
         if(err2||!res2||res2.status!=='ok'){
           console.warn('保存失敗（リトライ）',err2,res2);
           onDone(false);
         } else {
-          noteWriteRev(res2); // フェーズ1-2（H）
-          onDone(true);
+          onSaved(res2);
         }
       });
     } else {
-      noteWriteRev(res); // フェーズ1-2（H）
-      onDone(true);
+      onSaved(res);
     }
   });
 
+}
+
+// ============================================================
+// フェーズ3：saveAll（itemPatch）の結果を手元と取り消し用の控えに反映する
+//   pr = {idMap, missing, qty, opHist}
+// ============================================================
+function applyPatchResult(pr, rev, opKeys, sentAdd, sentF){
+  pr=pr||{};
+  var changed=false;
+  // 1. opHist：add・dq に付けた履歴を、サーバーが実際に書いた行に置き換える（null なら書かれなかった＝消す）
+  //   （キーはクライアントが送った h から作られているので、id の付け替えより先に行う）
+  (pr.opHist||[]).forEach(function(o){
+    if(!o||o.k==null)return;
+    var idx=-1;
+    for(var i=0;i<hist.length;i++){if(hist[i]&&histKeyOf(hist[i])===o.k){idx=i;break;}}
+    if(o.h){
+      var nh=JSON.parse(JSON.stringify(o.h));
+      if(idx>=0)hist[idx]=nh; else hist.unshift(nh);
+      markHistKnown([nh]);
+      if(_lastServerData&&Array.isArray(_lastServerData.hist))_lastServerData.hist.push(JSON.parse(JSON.stringify(nh)));
+    } else if(idx>=0){
+      hist.splice(idx,1);
+    }
+    if(opKeys)delete opKeys[o.k];
+    changed=true;
+  });
+  // 応答に無かった op の履歴は書かれたものとみなす（次の全読み込みで直る）
+  if(opKeys)Object.keys(opKeys).forEach(function(k){markHistKnown([opKeys[k]]);});
+  // 2. idMap：同じ現場・同じ工具の行に合算された新しい行の id を付け替える（既にあれば一本化）
+  var idMap=pr.idMap||{}, addIds=Object.keys(sentAdd||{});
+  Object.keys(idMap).forEach(function(oldId){
+    var newId=String(idMap[oldId]);
+    if(!newId||newId===oldId)return;
+    var a=findItem(oldId), b=findItem(newId);
+    if(a){ if(b&&b!==a){items.splice(items.indexOf(a),1);} else {a.id=newId;} }
+    if(_lastServerData&&Array.isArray(_lastServerData.items)){
+      var la=lsdItem(oldId), lb=lsdItem(newId);
+      if(la){ if(lb&&lb!==la)_lastServerData.items=_lastServerData.items.filter(function(x){return x!==la;}); else la.id=newId; }
+    }
+    // まだ送っていない変更・履歴・選択も付け替える
+    if(_itemF[oldId]){var tf=_itemF[newId]||(_itemF[newId]={});Object.keys(_itemF[oldId]).forEach(function(k){tf[k]=true;});delete _itemF[oldId];}
+    _itemDq.forEach(function(d){if(d.id===oldId)d.id=newId;});
+    _deletedItemIds=_deletedItemIds.map(function(x){return x===oldId?newId:x;});
+    hist.forEach(function(h){if(h&&h.iid===oldId&&!_knownHist[histKeyOf(h)])h.iid=newId;});
+    if(_bulkSel&&_bulkSel.ids[oldId]){
+      delete _bulkSel.ids[oldId];
+      if(_bulkSel.ids[newId])_bulkSel.order=_bulkSel.order.filter(function(x){return x!==oldId;});
+      else{_bulkSel.ids[newId]=true;_bulkSel.order=_bulkSel.order.map(function(x){return x===oldId?newId:x;});}
+    }
+    addIds=addIds.map(function(x){return x===oldId?newId:x;});
+    wqRemapId(oldId, newId);  // フェーズ3（C1）：列の中のまだ送っていない仕事
+    navRemapId(oldId, newId); // フェーズ3（N1）：戻る操作で開き直す画面
+    changed=true;
+  });
+  // 3. qty：サーバーで確定した数（まだ送っていない数の変更がある行・もっと新しい応答が反映済みの行は上書きしない）
+  var q=pr.qty||{};
+  Object.keys(q).forEach(function(id){
+    var n=parseInt(q[id],10); if(isNaN(n))return;
+    var it=findItem(id);
+    var pending=_itemDq.some(function(d){return d.id===id;})||wqRowQueued(id); // フェーズ3（C1）：列に残る仕事も
+    if(it&&!pending&&!itemRevStale(id,rev)){ if(it.qty!==n){it.qty=n;changed=true;} itemRevSee(id,rev); }
+    var li=lsdItem(id); if(li)li.qty=n;
+  });
+  // 4. 取り消し用の控え：新しい行を足し、項目の変更を写す（保存済みの変更が取り消しで巻き戻らないように）
+  if(_lastServerData&&Array.isArray(_lastServerData.items)){
+    addIds.forEach(function(id){
+      var it=findItem(id);
+      if(it&&!lsdItem(id)){var cp=plainRow(it);if(q[id]!=null)cp.qty=parseInt(q[id],10)||0;_lastServerData.items.push(cp);}
+    });
+    Object.keys(sentF||{}).forEach(function(id){
+      var it=findItem(id), li=lsdItem(id); if(!it||!li)return;
+      Object.keys(sentF[id]).forEach(function(k){
+        if(k==='id'||k==='site'||k==='qty')return;
+        var v=it[k]; if(k==='photo'&&typeof v==='string'&&v.indexOf('data:')===0)return;
+        li[k]=v;
+      });
+    });
+  }
+  // 5. missing：他の人が消した行への変更があった → 次の自動更新で全部読み込む
+  if(Array.isArray(pr.missing)&&pr.missing.length)_lastRev=null;
+  if(changed){try{if(curSiteId)renderContent();}catch(eR){console.warn(eR);}}
 }
 
 // ============================================================
@@ -2808,34 +3874,84 @@ function saveAll(cb, silent){
 // フェーズ1-2：opts（省略可）= {removeIfZero:true, onResult:function(res){}}（v3 のときだけ使う）
 function gasAdjust(histEntry, itemAfterQty, type, amt, cb, opts){
   if(!GAS_LOADED){if(cb)cb();return;}
-  _saveInProgress=true; // 送信完了まで自動リロードをブロック（巻き戻り防止）
+  // フェーズ3（C1）：どの版の GAS でも、書き込みの列に入れて1件ずつ送る（送信中は _saveInProgress=true）
+  var job={kind:'adjust', hists:[histEntry], ids:[String(histEntry.iid)], body:null};
 
   function fallbackSaveAll(){
     // adjust失敗 → saveAll（全体保存）でリカバリ。
     // この現場をtouchedにして、qtyの変更が確実にマージ保存に含まれるようにする
+    // フェーズ3（C1）：その saveAll は列の先頭（この次）に入れる
+    // フェーズ3（レビュー2回目 M3）：列に後ろの仕事がある → 全体保存に後ろの持出しの手元の数が入り二重になるので、
+    //   送り直さずに取り消す（トースト1回）
+    if(_wq.length>0){
+      console.warn('adjust送信失敗（後ろに仕事あり）→ 取り消し');
+      rollbackUnsaved();
+      toast('⚠ 保存できませんでした。電波の良い所でやり直してください。');
+      if(cb)cb();
+      return;
+    }
     console.warn('adjust送信失敗、saveAllでリカバリ');
-    _saveInProgress=false; // saveAll側で再度立て直す
     markSiteTouched(histEntry.site);
-    saveAll(cb, true);
+    _wq.unshift(saveJobNew(cb, true));
   }
 
   // ▼ フェーズ1-2（D）：v3 GAS。伝票番号（opId）付きで送り、失敗したら同じ opId で1回だけ再送。
   //   GAS は同じ opId を2回目以降は記録しない（応答だけ失われた場合の二重記録防止）。
   //   再送も失敗したら現場まるごと保存（fallbackSaveAll）はせず、操作を取り消す。
   if(SERVER_V>=3){
-    _adjPending++;
     var opId='op_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);
     var body={action:'adjust', hist:histEntry, itemId:histEntry.iid, type:type, amt:amt, opId:opId};
     if(opts&&opts.removeIfZero)body.removeIfZero=true;
-    var finished=false;
+    // フェーズ3：p3 GAS には cv:4 と行の項目（行が消えていた場合に作り直す用。写真は URL だけ）を送る
+    var p3req=SERVER_P3;
+    var origId=histEntry.iid;
+    if(p3req){
+      body.cv=4;
+      var srcIt=(opts&&opts.item)||findItem(histEntry.iid);
+      if(srcIt){var rf=itemRestoreFields(srcIt);rf.id=srcIt.id;body.item=rf;}
+      body=JSON.parse(JSON.stringify(body)); // 再送も同じ内容にする（histEntry は応答で書き換えるため切り離す）
+    }
+    job.body=body;
+    var finished=false, jobFin=null;
     var endFlag=function(){
-      if(finished)return false; finished=true;
-      _adjPending=Math.max(0,_adjPending-1);
-      releaseSaveFlag(); // 他に送信中のものが無ければ false
+      if(finished||job.dead)return false; finished=true; // フェーズ3（M1）：見張りで終えた仕事は何もしない
       return true;
     };
-    var onOk=function(res){
-      if(!endFlag())return;
+    var handleOk=function(res){
+      // フェーズ3（レビュー2回目 M5）：列で待つ間に行の id が付け替わっていることがある（wqRemapId は body.itemId を直す）
+      //   → 応答のときの id（実際に送った itemId）で探す
+      var curId=(body.itemId!=null)?body.itemId:origId;
+      // ▼ フェーズ3：p3 GAS の応答（履歴の確定値・行の作り直し・返却が記録されなかった場合）
+      if(p3req&&res&&res.p3===1){
+        if(res.histSkipped||(res.notFound&&res.hist===null)){ adjustP3Skipped(histEntry, type, opts, res); if(cb)cb(); return; }
+        if(res.hist&&typeof res.hist==='object'){
+          // サーバーが実際に書いた履歴（iid・amt・after を確定）。同じ物を書き換えるので、手元の参照はそのまま使える
+          var hsrv=res.hist; Object.keys(hsrv).forEach(function(k){histEntry[k]=hsrv[k];});
+        }
+        if(res.redirectId&&String(res.redirectId)!==String(curId)){
+          // 同じ現場・同じ工具の別の行に足された → 手元の行は消す（次の自動更新で全部読み込む）
+          for(var ri=items.length-1;ri>=0;ri--){if(items[ri].id===curId)items.splice(ri,1);}
+          if(_lastServerData&&Array.isArray(_lastServerData.items))_lastServerData.items=_lastServerData.items.filter(function(x){return x.id!==curId;});
+          _lastRev=null;
+        }
+        if(res.recreated){
+          // 行が作り直された → 手元の行はそのまま使う。tools に戻した場合は手元にも戻す
+          var rit=findItem(curId);
+          if(!rit&&body.item&&body.item.site&&findSite(body.item.site)){
+            // 手元でも消えていた（同じ端末の0本返却が先に通った等）→ 送った項目から手元にも作り直す
+            rit={id:curId,name:body.item.name,cat:body.item.cat,site:body.item.site,unit:body.item.unit,total:body.item.total,qty:res.qty,mach:!!body.item.mach,note:body.item.note||'',photo:body.item.photo||'',ref:body.item.ref||'',checked:body.item.checked?1:0};
+            items.push(rit);
+            renderContent();
+          }
+          if(!rit)_lastRev=null;
+          if(rit&&_lastServerData&&Array.isArray(_lastServerData.items)&&!lsdItem(curId)){var rcp=plainRow(rit);rcp.qty=res.qty;_lastServerData.items.push(rcp);}
+          if(res.toolAdded&&rit&&rit.ref){siteToolAdd(findSite(rit.site),rit.ref,res.qty);siteToolAdd(lsdSite(rit.site),rit.ref,res.qty);}
+        }
+        if(type==='in'&&res.amtApplied!=null&&Number(res.amtApplied)<amt){
+          var uit=findItem(histEntry.iid)||(opts&&opts.item);
+          toast('他の人の返却があったため、'+res.amtApplied+(uit?uit.unit:'')+'だけ返却として記録しました');
+        }
+      }
       markHistKnown([histEntry]); // GAS側で履歴追記済み（saveAllで再送しない）
       // 応答待ちの間に別の操作の失敗で取り消し（rollbackUnsaved）が走り、手元の履歴から消えていたら戻す
       var hk=histKeyOf(histEntry);
@@ -2849,46 +3965,66 @@ function gasAdjust(histEntry, itemAfterQty, type, amt, cb, opts){
       if(res.qty!=null){
         histEntry.after=res.qty;
         var it=findItem(histEntry.iid);
-        if(it&&it.qty!==res.qty){
+        // フェーズ3：同じ行へのもっと新しい応答が先に反映されていたら、この（古い）数で上書きしない
+        var stale=p3req&&itemRevStale(histEntry.iid,res.rev);
+        if(p3req&&!stale)itemRevSee(histEntry.iid,res.rev);
+        // フェーズ3（C1）：この行を変える仕事がまだ列に残っていれば、手元の数（それを含む）を残す
+        if(it&&it.qty!==res.qty&&!stale&&!wqRowQueued(histEntry.iid)){
           it.qty=res.qty;
           renderContent();
         }
       }
       if(opts&&opts.onResult){try{opts.onResult(res);}catch(e){console.warn(e);}}
       if(cb)cb();
-      if(_saveQueued&&!_saveInProgress){_saveQueued=false;saveAll(null,true);} // 待たせていた保存を実行
+    };
+    var onOk=function(res){
+      if(!endFlag())return;
+      try{handleOk(res);}catch(eOk){console.warn(eOk);_lastRev=null;}
+      finally{jobFin();} // フェーズ3（C1）：列の次の仕事へ
     };
     var onFail=function(){
       if(!endFlag())return;
       // 送れなかった操作は取り消す（スマホ内に残さない）。画面の数もサーバーの状態に戻す
-      rollbackUnsaved();
-      toast('⚠ 保存できませんでした。電波の良い所でやり直してください。');
-      if(cb)cb();
+      // フェーズ3（C1）：列に残っている仕事も全部捨てる（rollbackUnsaved の中で）。トーストは1回だけ
+      try{
+        rollbackUnsaved();
+        toast('⚠ 保存できませんでした。電波の良い所でやり直してください。');
+        if(cb)cb();
+      }catch(eF){console.warn(eF);}
+      finally{jobFin();}
     };
-    gasPostJson(body,function(err,res){
+    job.run=function(fin){
+    jobFin=fin;
+    wqPost(job,body,function(err,res){
       if(!err&&res&&res.status==='ok'){onOk(res);return;}
       console.warn('adjust失敗（1回目）、2秒後に同じ伝票番号で再送...',err,res);
       // フェーズ1-2：電波が不安定な直後にすぐ再送しても失敗しやすいため、2秒待ってから再送する。
       // 待つ間も _adjPending は減らさない（＝_saveInProgress のまま自動更新を止める）。
       // 始めた操作の再送なので、画面が隠れていても（スリープ等）送る。
       setTimeout(function(){
-        gasPostJson(body,function(err2,res2){
+        if(finished||job.dead)return;
+        wqPost(job,body,function(err2,res2){
           if(!err2&&res2&&res2.status==='ok'){onOk(res2);return;}
           console.warn('adjust失敗（再送）',err2,res2);
           onFail();
         });
       },ADJ_RETRY_DELAY_MS);
     });
+    };
+    wqPush(job);
     return;
   }
   if(SERVER_V>=2){
-    gasPostJson({
+    job.run=function(fin){
+    wqPost(job,{
       action:'adjust',
       hist:histEntry,
       itemId:histEntry.iid,
       type:type,
       amt:amt
     },function(err,res){
+      if(job.dead)return; // フェーズ3（M1）：見張りで終えた仕事
+      try{ // フェーズ3（レビュー2回目 M1）：例外でも fin() は必ず呼ぶ
       if(err||!res||res.status!=='ok'){
         console.warn('adjust失敗',err,res);
         fallbackSaveAll();
@@ -2902,31 +4038,302 @@ function gasAdjust(histEntry, itemAfterQty, type, amt, cb, opts){
       // サーバーで確定した残数をローカルに反映（他ユーザーの同時操作分も正しく合算される）
       if(res.qty!=null){
         var it=findItem(histEntry.iid);
-        if(it&&it.qty!==res.qty){
+        if(it&&it.qty!==res.qty&&!wqRowQueued(histEntry.iid)){
           it.qty=res.qty;
           histEntry.after=res.qty;
           renderContent();
         }
       }
-      _saveInProgress=false;
       if(cb)cb();
+      }finally{ fin(); }
     });
+    };
+    wqPush(job);
   } else {
+    job.run=function(fin){
+    job.sends=(job.sends||0)+1;
     gasPost({
       action:'adjust',
       hist:histEntry,
       itemId:histEntry.iid,
       qty:itemAfterQty
     },function(err,res){
+      if(job.dead)return; // フェーズ3（M1）：見張りで終えた仕事
       if(err||!res||res.status!=='ok'){
-        fallbackSaveAll();
+        try{ fallbackSaveAll(); }finally{ fin(); } // フェーズ3（レビュー2回目 M1）
         return;
       }
       // no-corsの送信完了後、GASの書き込みが確実に終わるまで少し猶予を持たせてから
       // フラグを解除する（直後の自動リロードで古いデータを取得して巻き戻るのを防ぐ）
-      setTimeout(function(){ _saveInProgress=false; if(cb)cb(); }, 1500);
+      setTimeout(function(){ try{ if(cb)cb(); }finally{ fin(); } }, 1500);
     });
+    };
+    wqPush(job);
   }
+}
+
+// ============================================================
+// フェーズ3（③A）：戻る操作（Android の戻る・iPhone のホーム画面アプリの端スワイプ・PC のブラウザの戻る）
+//   History API の履歴の深さを画面の「深さ」に合わせる。
+//   ・pushState は利用者がタップした直後だけ（click の capture → setTimeout 0）。popstate の処理中には呼ばない
+//     （Chrome の履歴操作対策：タップしていないときの pushState は「飛ばしてよい」扱いになり、戻るでアプリの外へ出てしまう）
+//   ・画面が浅くなるときは history.go(-n)
+//   ・戻る1回で、一番上に出ているものを1つ閉じる
+// ============================================================
+function navCurScreen(){
+  var ids=['screen-name','screen-site','screen-admin','screen-main'];
+  for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]);if(el&&!el.classList.contains('hidden'))return ids[i];}
+  return 'screen-name';
+}
+function navUiDepth(){
+  var d=0, scr=navCurScreen();
+  if(scr==='screen-site'||scr==='screen-admin')d+=1;
+  else if(scr==='screen-main'){
+    d+=2;
+    if(tabIdx!==0)d+=1;
+    if(_bulkSel)d+=1;
+  }
+  if(modalIsOpen())d+=Math.max(1,_navChain.length);
+  if(document.getElementById('tool-detail-overlay'))d+=1;
+  if(document.getElementById('crop-overlay'))d+=1;
+  if(document.getElementById('photo-src-overlay'))d+=1;
+  return d;
+}
+function navInit(){
+  if(!window.history||typeof history.pushState!=='function'){NAV_ON=false;return;}
+  NAV_ON=true;
+  try{history.scrollRestoration='manual';}catch(e){}
+  var st=history.state;
+  if(!st||!st.kgNav){
+    try{history.replaceState({kgNav:1,d:0},'');}catch(e){NAV_ON=false;return;}
+    st=history.state||{kgNav:1,d:0};
+  }
+  _navD=Number(st.d)||0;
+  if(_navD>1){
+    // 再読み込み：見張りの深さ（1）まで戻してから名前選択を表示する
+    navStartGo(_navD, 1);
+  }
+  window.addEventListener('popstate',navOnPop);
+  // タップの直後だけ履歴を足す（click の処理で画面が変わった後に深さを合わせる）
+  // フェーズ3（レビュー2回目 N1）：タップがあれば、それは別の操作（直前のスワイプとの重なりの判定をやめる）
+  document.addEventListener('click',function(){_navSwipeGesture=null;setTimeout(function(){navSync(true);},0);},true);
+  NAV_SWIPE_ON=('ontouchstart' in window)&&!(isIOS()&&!isStandalone());
+  if(NAV_SWIPE_ON)navBindSwipe();
+}
+// フェーズ3（I1）：history.go(tgt-cur) を始める。popstate（d===tgt）が来るまで待つ
+function navStartGo(cur, tgt){
+  _navGoPending=true; _navExpectD=tgt; _navPendingFrom=cur; _navGoStartAt=Date.now(); _navLateOwn=null;
+  navArmGoTimer();
+  try{history.go(tgt-cur);}catch(e){navGoRelease();}
+}
+function navGoRelease(){
+  _navGoPending=false;
+  if(_navGoTimer){clearTimeout(_navGoTimer);_navGoTimer=null;}
+}
+// フェーズ3（I1）：1秒ごとに history.state.d を見る（時間だけでは解除しない）
+//   ・d が行き先 → 移動は済んでいる（popstate がまだ来ていないだけ）→ _navD を行き先にして解除
+//   ・d が元のまま → まだ動いていない → さらに待つ（最大5秒）。あきらめた後でも10秒以内に
+//     「行き先の d」の popstate が来たら、自分の go として扱う（画面は変えない）
+function navArmGoTimer(){
+  if(_navGoTimer)clearTimeout(_navGoTimer);
+  _navGoTimer=setTimeout(function(){
+    _navGoTimer=null;
+    if(!_navGoPending)return;
+    var st=history.state, sd=(st&&st.kgNav)?(Number(st.d)||0):null;
+    if(sd===_navExpectD){
+      _navD=_navExpectD; navGoRelease();
+      _navLateOwn={d:_navD, from:_navD, until:Date.now()+NAV_LATE_OWN_MS}; // 遅れて来る popstate は何もしない
+      return;
+    }
+    if(sd===_navPendingFrom&&Date.now()-_navGoStartAt<NAV_GO_GIVEUP_MS){navArmGoTimer();return;}
+    // あきらめる（_navD はそのまま）。遅れて来た自分の go は見分ける
+    _navLateOwn={d:_navExpectD, from:_navPendingFrom, until:Date.now()+NAV_LATE_OWN_MS};
+    navGoRelease();
+  },NAV_GO_CHECK_MS);
+}
+function navSync(allowPush){
+  if(!NAV_ON||_navGoPending)return;
+  var tgt=1+navUiDepth(), cur=_navD;
+  if(tgt>cur){
+    if(!allowPush||_navInPop)return; // 足りない分は次のタップで補う
+    for(var k=cur+1;k<=tgt;k++){try{history.pushState({kgNav:1,d:k},'');}catch(e){return;}_navD=k;}
+  } else if(tgt<cur){
+    navStartGo(cur, tgt);
+  }
+}
+function navOnPop(e){
+  var st=e&&e.state;
+  var d=(st&&st.kgNav)?(Number(st.d)||0):0;
+  _navLastPopAt=Date.now();
+  _navInPop=true;
+  try{
+    if(_navGoPending&&d===_navExpectD){
+      // 自分で動かした分（history.go）。画面はそのまま
+      navGoRelease();
+      _navD=d; navSync(false);
+      return;
+    }
+    // フェーズ3（I1）：待ちを解除した後に遅れて届いた自分の go（d が行き先、_navD が元のまま）
+    var lo=_navLateOwn; _navLateOwn=null;
+    if(!_navGoPending&&lo&&Date.now()<=lo.until&&d===lo.d&&_navD===lo.from){
+      _navD=d; navSync(false);
+      return;
+    }
+    // フェーズ3（I2）：自前のスワイプで戻した直後に来た2回目の popstate（Android の OS の戻ると重なった）
+    //   → 同じ操作とみなして画面は変えず、履歴の深さを戻す（history.go で前へ）
+    var sg=_navSwipeGesture;
+    if(sg&&!_navGoPending&&Date.now()-sg.at<=NAV_SWIPE_SAME_MS&&d<_navD){
+      sg.n++;
+      if(sg.n>=2){
+        var keep=_navD;
+        _navD=d;
+        navStartGo(d, keep);
+        return;
+      }
+    }
+    var steps=_navD-d;
+    _navD=d; _navGoPending=false;
+    navGoRelease();
+    if(steps<=0){navSync(false);return;} // 進むボタン：深さを画面に合わせて戻す（画面は変えない）
+    steps=Math.min(steps,10);
+    for(var i=0;i<steps;i++){ if(!navBackStep())break; }
+    navSync(false); // 浅くするのだけ行う
+    // フェーズ3（レビュー M1）：次の戻るでアプリが閉じる状態（最初の画面・見張りの履歴も無い）なら必ず知らせる
+    if(navUiDepth()===0&&_navD===0)toast(navRootText()); // フェーズ3（監査対応 S10）
+  } finally { _navInPop=false; }
+}
+// 一番上に出ているものを1つ閉じる。閉じたら true
+function navBackStep(){
+  var ov=document.getElementById('photo-src-overlay');
+  if(ov){ov.remove();return true;}
+  if(document.getElementById('tool-detail-overlay')){closeToolDetailOverlay();return true;}
+  if(document.getElementById('crop-overlay')){closeCropModal();return true;} // 写真の調整を取りやめる
+  if(modalIsOpen()){navModalBack();return true;}
+  var scr=navCurScreen();
+  if(scr==='screen-main'&&_bulkSel){cancelBulkSelect();return true;}
+  if(scr==='screen-main'&&tabIdx!==0){switchTab(0);return true;}
+  if(scr==='screen-main'){goToSiteSelect();return true;}
+  if(scr==='screen-site'||scr==='screen-admin'){goToName();return true;}
+  return false;
+}
+// モーダルの中の1つ前のページに戻す（無ければ閉じる）
+function navModalBack(){
+  var top=_navChain[_navChain.length-1];
+  if(top&&top.onLeave){try{top.onLeave();}catch(e){console.warn(e);}}
+  if(_navChain.length>=2){
+    var prev=_navChain[_navChain.length-2];
+    _navChain.length=_navChain.length-1;
+    var before=_navShowCount, ok=false;
+    if(prev&&typeof prev.reopen==='function'){try{prev.reopen();ok=true;}catch(e){console.warn(e);}}
+    var nt=_navChain[_navChain.length-1];
+    // 表示し直せなかった（その工具が消えていた等）→ 閉じる
+    if(!ok||_navShowCount===before||!modalIsOpen()||!nt||nt.id!==prev.id)closeModal();
+  } else {
+    closeModal();
+  }
+}
+// フェーズ3（レビュー N1）：行の id がサーバーで付け替わったら、戻る操作で開き直す画面の id も付け替える
+function navRemapId(oldId, newId){
+  if(!oldId||!newId||oldId===newId)return;
+  _navChain.forEach(function(p){
+    if(!p)return;
+    if(p.id==='detail:'+oldId){p.id='detail:'+newId;p.reopen=function(){openDetailById(newId);};}
+    else if(p.id==='ihist:'+oldId){p.id='ihist:'+newId;p.reopen=function(){openItemHistory(newId);};}
+  });
+  if(pendId===oldId)pendId=newId;
+  if(typeof _trItemId!=='undefined'&&_trItemId===oldId)_trItemId=newId;
+}
+// フェーズ3（監査対応 S10）：iPhone のホーム画面アプリは戻るで閉じないので「最初の画面です」だけ
+function navRootText(){ return (isIOS()&&isStandalone())?'最初の画面です':'最初の画面です（もう一度戻ると閉じます）'; }
+function isIOS(){
+  var ua=navigator.userAgent||'';
+  return /iP(hone|od|ad)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+}
+function isStandalone(){
+  return navigator.standalone===true||(typeof window.matchMedia==='function'&&!!window.matchMedia('(display-mode: standalone)').matches);
+}
+// ---- 左端からのスワイプ（NAV_SWIPE_ON のときだけ） ----
+var _swp=null;
+function navSwipeInd(){
+  var el=document.getElementById('swipe-back-ind');
+  if(!el){
+    el=document.createElement('div');
+    el.id='swipe-back-ind';
+    el.textContent='‹';
+    el.style.cssText='position:fixed;left:-44px;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);color:#1a56db;font-size:24px;line-height:38px;text-align:center;font-weight:700;z-index:400;pointer-events:none;opacity:0;transform:translateX(0)';
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function navSwipeIndMove(dx){
+  var el=navSwipeInd();
+  el.style.transition='none';
+  el.style.transform='translateX('+Math.max(0,Math.min(dx,90))+'px)';
+  el.style.opacity=String(Math.max(0,Math.min(1,dx/NAV_SWIPE_DX)));
+  var on=dx>=NAV_SWIPE_DX;
+  el.style.background=on?'#1a56db':'#fff';
+  el.style.color=on?'#fff':'#1a56db';
+}
+function navSwipeIndReset(){
+  var el=document.getElementById('swipe-back-ind'); if(!el)return;
+  el.style.transition='transform .15s, opacity .15s';
+  el.style.transform='translateX(0)';
+  el.style.opacity='0';
+  el.style.background='#fff'; el.style.color='#1a56db';
+}
+function navSwipeExcluded(t){
+  var el=t;
+  if(el&&el.nodeType!==1)el=el.parentNode;
+  if(!el||typeof el.closest!=='function')return false;
+  return !!el.closest('input,textarea,select,[contenteditable],.site-tabs,#crop-overlay,[data-noswipe]');
+}
+function navTouchPt(e){
+  var l=(e.touches&&e.touches.length)?e.touches:e.changedTouches;
+  return (l&&l.length)?l[0]:null;
+}
+function navBindSwipe(){
+  document.addEventListener('touchstart',function(e){
+    _swp=null;
+    if(!e.touches||e.touches.length!==1)return;
+    var t=e.touches[0];
+    if(t.clientX>NAV_EDGE_PX)return;
+    if(navSwipeExcluded(e.target))return;
+    _swp={x0:t.clientX,y0:t.clientY,t0:Date.now(),dx:0,dy:0};
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(!_swp)return;
+    if(e.touches&&e.touches.length>1){_swp=null;navSwipeIndReset();return;}
+    var t=navTouchPt(e); if(!t)return;
+    var dx=t.clientX-_swp.x0, dy=Math.abs(t.clientY-_swp.y0);
+    _swp.dx=dx; _swp.dy=dy;
+    if((dy>30&&dy>dx)||dx<-10){_swp=null;navSwipeIndReset();return;} // 縦のスクロール・左へ戻した
+    navSwipeIndMove(dx);
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    var s=_swp; _swp=null;
+    navSwipeIndReset();
+    if(!s)return;
+    var t=navTouchPt(e);
+    var dx=t?(t.clientX-s.x0):s.dx, dy=t?Math.abs(t.clientY-s.y0):s.dy;
+    if(dx>=NAV_SWIPE_DX&&dy<=dx*0.5&&Date.now()-s.t0<=NAV_SWIPE_MAX_MS)navSwipeFire();
+  },{passive:true});
+  document.addEventListener('touchcancel',function(){_swp=null;navSwipeIndReset();},{passive:true});
+}
+// フェーズ3（I2）：Android でも自前のスワイプと OS の戻る（ボタン・ジェスチャー）の両方を使える。
+//   OS の戻るが先に来ていたら自前のスワイプは何もしない。自前のスワイプで戻した後
+//   NAV_SWIPE_SAME_MS 以内に来た2回目の popstate は、同じ操作として navOnPop で打ち消す（2回戻らない）
+function navSwipeFire(){
+  if(Date.now()-_navLastPopAt<NAV_DEDUPE_MS)return;
+  setTimeout(function(){
+    // OS の戻るが同時に起きた場合は、そちらだけを使う
+    if(Date.now()-_navLastPopAt<NAV_DEDUPE_MS)return;
+    if(navUiDepth()===0){toast('最初の画面です');return;}
+    if(NAV_ON&&_navD>=1&&!_navGoPending){
+      _navSwipeGesture={at:Date.now(), n:0};
+      history.back(); // popstate を通して同じ処理で戻る
+    }
+    else{navBackStep();navSync(false);}
+  },NAV_SWIPE_FIRE_DELAY_MS);
 }
 
 // ============================================================
@@ -2935,10 +4342,29 @@ function gasAdjust(histEntry, itemAfterQty, type, amt, cb, opts){
 // スマホがスリープ/バックグラウンドから復帰したら即座に最新データを取得する。
 // （バックグラウンド中は60秒タイマーが止まるため、復帰直後に古いデータのまま
 //   操作して他ユーザーの変更を巻き戻すのを防ぐ）
+// フェーズ3（監査対応 S2）：iPhone は画面に戻った直後の通信が失敗しやすい（iOS 18 の不具合の報告）ので、
+//   最初の読み込みを少し（800ms）遅らせる。書き込みの列はそのまま
+var VIS_DELAY_IOS_MS=800;
 document.addEventListener('visibilitychange',function(){
-  if(document.visibilityState==='visible')silentReload();
+  if(document.visibilityState==='visible'){
+    _wqHideSig='';
+    if(_failAttn)failBannerAttn(); // フェーズ3（監査対応 M2）：隠れている間に出た帯を知らせる
+    var dl=isIOS()?VIS_DELAY_IOS_MS:0;
+    var go=function(){
+      if(document.hidden)return;
+      if(!GAS_LOADED){ if(loadFailShown())loadAll(); return; } // フェーズ3（監査対応 M3）：読み込めていなければ読み直す
+      silentReload();
+    };
+    if(dl)setTimeout(go,dl); else go();
+  }
+  else wqFlushOnHide(); // フェーズ3（レビュー2回目 I1）：列の残りを1回で送る
 });
+// フェーズ3（監査対応 M2）：戻るボタンのキャッシュから戻ったときも、隠れている間の帯を知らせる
+window.addEventListener('pageshow',function(){ if(_failAttn&&!document.hidden)failBannerAttn(); });
+// フェーズ3（レビュー2回目 I1）：アプリを閉じる・再読み込み・別のページへ移るとき
+window.addEventListener('pagehide',function(){ wqFlushOnHide(); });
 applyStyle();
+try{navInit();}catch(eNav){NAV_ON=false;console.warn(eNav);} // フェーズ3：戻る操作（失敗してもアプリは動かす）
 loadAll();
 </script>
 </body>
