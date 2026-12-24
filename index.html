@@ -12,7 +12,10 @@
 <meta name="apple-mobile-web-app-title" content="工具管理">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>現場工具管理</title>
+<meta name="color-scheme" content="light">
 <style>
+:root{color-scheme:light !important}
+input,select,textarea{color:#1e293b}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:#f0f4f8;min-height:100vh}
 button{font-family:inherit;cursor:pointer;border:none;background:none}
@@ -80,6 +83,75 @@ input,select{font-family:inherit}
 .modal{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:18px 16px 34px;max-height:90vh;overflow-y:auto}
 .modal-handle{width:36px;height:4px;background:#e2e8f0;border-radius:4px;margin:0 auto 14px}
 .modal-title{font-size:16px;font-weight:700;color:#1e293b;margin-bottom:4px}
+/* 工具表の編集（提出用の Excel と同じ形の表） */
+#pl-lines{margin:8px -10px 0}
+.xl-paper{max-width:760px;margin:0 auto 14px;background:#fff;border:1px solid #cbd5e1;box-shadow:0 1px 4px rgba(15,23,42,.12);padding:10px 6px 6px}
+.xl-title{font-family:"Hiragino Mincho ProN","Yu Mincho","MS PMincho",serif;font-size:15px;color:#111;padding:6px 8px;margin-bottom:6px;cursor:pointer}
+.xl-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;line-height:1.3;color:#111}
+.xl-t th{border:1px solid #475569;background:#f1f5f9;font-weight:500;padding:6px 2px;font-size:12px}
+.xl-t td{border:1px solid #64748b;height:34px;padding:2px 4px;vertical-align:middle;overflow-wrap:anywhere;cursor:pointer}
+.xl-t th:first-child,.xl-t td.xl-no{background:#f1f5f9;border-color:#cbd5e1;color:#64748b;text-align:center;font-size:10px;padding:0}
+.xl-t td.xl-qty{text-align:center;padding:2px 1px}
+.xl-new td.xl-hin{background:#f0fdf4}
+.xl-free td.xl-c{color:#7e22ce}
+.xl-t td.xl-cut{color:#dc2626}
+.xl-t td.xl-on,.xl-title.xl-on{outline:3px solid #217346;outline-offset:-2px;background:#ecfdf5}
+.xl-paper .pl-pg{text-align:right;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:12px;color:#111;padding:6px 6px 0}
+.xl-bar{border:2px solid #217346;border-radius:10px;padding:7px 8px;background:#fff;margin:4px 0;max-width:760px}
+.xl-hint{font-size:12px;color:#475569;padding:4px 0}
+.xl-h{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#217346;margin-bottom:5px}
+.xl-in,.xl-in2{font-size:16px;font-family:inherit;border:1px solid #cbd5e1;border-radius:7px;padding:9px 8px;box-sizing:border-box;min-width:0;background:#fff;color:#111}
+.xl-in{width:100%;flex:1}
+.xl-in2{width:72px;text-align:center}
+.xl-r{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:#475569;flex-wrap:nowrap}
+.xl-h+.xl-r{margin-top:0}
+.xl-b{border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:8px;padding:10px 9px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.xl-b.xl-x{padding:4px 8px;font-weight:500;color:#64748b}
+.xl-b.xl-pri{background:#217346;border-color:#217346;color:#fff;margin-left:auto}
+.xl-b.xl-sel{background:#217346;border-color:#217346;color:#fff}
+.xl-b.xl-red{color:#dc2626;border-color:#fecaca;background:#fff}
+#xl-cand{height:176px;overflow-y:auto;margin-top:6px;border-top:1px solid #e2e8f0}
+.xl-cd{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:0;border-bottom:1px solid #f1f5f9;background:#fff;padding:8px 4px;font-family:inherit;color:#111;cursor:pointer}
+.xl-cd>span{min-width:0;font-size:13px;overflow-wrap:anywhere}
+.xl-cd small{flex-shrink:0;font-size:11px;color:#15803d;font-weight:600;max-width:45%}
+.xl-cd:disabled{opacity:.45}
+.xl-cd.xl-cur{background:#ecfdf5}
+.xl-cd.xl-asis{position:sticky;bottom:0;background:#f8fafc;border-top:1px solid #cbd5e1}
+.xl-bar .pl-lq{font-size:12px;font-weight:600;margin-bottom:6px}
+.xl-cd.xl-asis small{color:#64748b;font-weight:500}
+.xl-sub{font-size:11px;color:#64748b;padding:8px 4px 4px}
+#xl-lack{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#475569;margin-top:6px}
+#xl-lack:empty{display:none}
+#xl-lack b{color:#c2410c;align-self:center}
+#xl-lack span{align-self:center}
+.xl-b.xl-brb{padding:7px 10px;color:#c2410c;border-color:#fdba74;background:#fff7ed}
+.xl-brm{display:block;font-size:10px;color:#c2410c}
+.xl-in2.pl-br{width:58px}
+.pl-showbox{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;cursor:pointer;max-width:760px;box-sizing:border-box}
+.pl-showbox.on{background:#ecfdf5;border-color:#86efac}
+.pl-showbox input{width:22px;height:22px;flex-shrink:0}
+.pl-showbox b{display:block;font-size:14px;color:#1e293b}
+.pl-showbox small{font-size:12px;color:#475569}
+/* 工具を選ぶ画面：会社残数より多い数 */
+.se-tool-qty.over{border-color:#dc2626!important;background:#fef2f2!important;color:#dc2626!important}
+/* 現場の工期 */
+.site-term{font-size:12px;color:#475569;margin-top:4px}
+#site-term{background:#fffbeb;color:#78350f;font-size:12px;font-weight:600;padding:6px 14px;border-bottom:1px solid #fde68a;flex-shrink:0}
+.term-btn{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;min-height:46px;margin-bottom:10px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;font-family:inherit;font-size:14px;color:#1e293b;text-align:left;cursor:pointer}
+.term-cal{border:1px solid #bfdbfe;border-radius:12px;padding:10px;margin:-4px 0 12px;background:#fff;max-width:420px}
+.term-g{font-size:13px;font-weight:700;color:#1a56db;text-align:center;margin-bottom:6px}
+.term-h{display:flex;align-items:center;justify-content:space-between;font-size:16px;color:#1e293b}
+.term-h button{width:52px;height:42px;border:0;border-radius:9px;background:#eff6ff;color:#1a56db;font-size:15px;cursor:pointer}
+.term-d{display:grid;grid-template-columns:repeat(7,1fr);row-gap:3px;margin-top:6px;text-align:center}
+.term-d i{font-style:normal;font-size:11px;color:#64748b;padding:4px 0}
+.term-d button{height:40px;border:0;background:none;border-radius:9px;font-size:15px;font-family:inherit;color:#1e293b;cursor:pointer;padding:0}
+.term-d .w0{color:#dc2626}.term-d .w6{color:#2563eb}
+.term-d button.in{background:#dbeafe;border-radius:0}
+.term-d button.td{box-shadow:inset 0 0 0 1px #94a3b8}
+.term-d button.on{background:#1a56db;color:#fff;font-weight:700}
+.term-f{display:flex;gap:8px;margin-top:8px}
+.term-f button{flex:1;height:42px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;font-family:inherit;font-size:14px;color:#475569;cursor:pointer}
+.term-f button.ok{flex:2;background:#1a56db;border-color:#1a56db;color:#fff;font-weight:700}
 .modal-sub{font-size:11px;color:#64748b;margin-bottom:14px}
 .lbl{font-size:11px;font-weight:600;color:#64748b;display:block;margin-bottom:4px}
 .inp{width:100%;padding:10px 11px;border:1px solid #e2e8f0;border-radius:10px;font-size:16px;background:#f8fafc;color:#1e293b;margin-bottom:12px;outline:none;-webkit-appearance:none}
@@ -200,6 +272,12 @@ input,select{font-family:inherit}
       <div style="flex:1"><div style="font-size:15px;font-weight:700;color:#1e293b">アプリ設定</div><div style="font-size:11px;color:#64748b;margin-top:2px">タイトル・色・背景画像</div></div>
       <div style="color:#cbd5e1;font-size:20px">›</div>
     </button>
+    <!-- フェーズ4：工具表（提出用）。GAS が工具表を扱える（pl:1）ときだけ出す（updateCnts） -->
+    <button class="admin-btn" id="admin-plan-btn" onclick="openPlanList()" style="display:none">
+      <div class="admin-icon" style="background:#e0f2fe;color:#0369a1">📄</div>
+      <div style="flex:1"><div style="font-size:15px;font-weight:700;color:#1e293b">工具表（提出用）</div><div style="font-size:11px;color:#64748b;margin-top:2px">作成・数の予定・PDF（電力へ提出）</div></div>
+      <div style="color:#cbd5e1;font-size:20px">›</div>
+    </button>
   </div>
 </div>
 
@@ -221,6 +299,7 @@ input,select{font-family:inherit}
   </div>
   <div class="main-body">
     <div class="site-tabs" id="site-tabs"></div>
+    <div id="site-term" style="display:none"></div>
     <div class="content" id="content"></div>
     <div class="bottom-tabs">
       <button class="btab active" id="btab0" onclick="switchTab(0)"><span class="btab-icon">📦</span>在庫</button>
@@ -353,6 +432,7 @@ function wqSealTail(){
   if(t&&t.kind==='save'&&!t.sealed)saveJobSeal(t);
 }
 function wqPush(job){
+  if(job.kind!=='plan'&&_plPend.length)plFlush(); // フェーズ4：まとめ中の ✔ を先に列へ（サーバーでの順番を手元と同じにする）
   wqSealTail();
   _wq.push(job);
   wqSync();
@@ -405,12 +485,14 @@ function wqHistOwned(){
   var o={};
   function add(j){ if(j&&j.hists)j.hists.forEach(function(h){ if(h)o[histKeyOf(h)]=true; }); }
   add(_wqCur); _wq.forEach(add);
+  _plPend.forEach(function(r){ if(r.h)o[histKeyOf(r.h)]=true; }); // フェーズ4：まとめ中の ✔ の履歴は planCheck が送る
   return o;
 }
 // まだ始めていない仕事がこの行を変えるか（その行の数をサーバーの途中の値で上書きしない）
 function wqRowQueued(id){
   if(id==null)return false;
   id=String(id);
+  if(plPendHasItem(id))return true; // フェーズ4：まとめ中の ✔ がこの行を変える
   for(var i=0;i<_wq.length;i++){
     var j=_wq[i];
     if(j.ids&&j.ids.indexOf(id)>=0)return true;
@@ -437,6 +519,10 @@ function wqRemapId(oldId, newId){
     } else if(j.kind==='transfer'&&b){
       (b.moves||[]).forEach(function(m){ m.srcId=rm(m.srcId); m.dstId=rm(m.dstId); if(m.hSrc)m.hSrc.iid=rm(m.hSrc.iid); if(m.hDst)m.hDst.iid=rm(m.hDst.iid); });
       if(j.tctx)(j.tctx.moves||[]).forEach(function(m){ m.srcId=rm(m.srcId); m.dstId=rm(m.dstId); });
+    } else if(j.kind==='plan'&&b&&b.action==='planCheck'){
+      // フェーズ4：✔ の op の在庫の行 id と履歴の iid
+      (b.ops||[]).forEach(function(o){ if(o.item)o.item.id=rm(o.item.id); if(o.hist)o.hist.iid=rm(o.hist.iid); });
+      (j.recs||[]).forEach(function(r){ if(r.itemId!=null)r.itemId=rm(r.itemId); });
     } else if(j.kind==='save'&&j.sealed&&j.ctx){
       var ip=j.ctx.payload&&j.ctx.payload.data&&j.ctx.payload.data.itemPatch;
       if(ip){
@@ -467,6 +553,7 @@ var _wqHideSig='';            // フェーズ3（I1）：この「隠れてい�
 function wqJobBody(j){
   if(!j)return null;
   if(j.kind==='adjust'||j.kind==='transfer'){ var b=j.body; return (b&&b.cv===4&&b.opId)?b:null; }
+  if(j.kind==='plan'){ var pb=j.body; return (pb&&pb.cv===5&&pb.opId)?pb:null; } // フェーズ4：planSave・planCheck（cv:5）
   if(j.kind==='save'){
     if(!j.sealed||!j.ctx)return null;
     if(j.ctx.useP3&&!Object.keys(j.ctx.dataObj||{}).length)return 'skip';
@@ -489,9 +576,10 @@ function wqPost(j, body, cb, timeoutMs){
 }
 function wqFlushOnHide(){
   try{
+    if(GAS_LOADED&&_plPend.length)plFlush(); // フェーズ4：まとめ中の ✔ を打ち切って列に入れる（下の batch で送る）
     if(!SERVER_BT||!SERVER_P3||!GAS_LOADED||!_wq.length)return;
     var list=(_wqCur?[_wqCur]:[]).concat(_wq);
-    var ops=[], ids=[], nq=0, budget=BATCH_MAX_BYTES-200;
+    var ops=[], ids=[], nq=0, budget=BATCH_MAX_BYTES-200, units=0;
     var cb0=wqJobBody(_wqCur);
     if(cb0&&cb0!=='skip')budget-=utf8Len(JSON.stringify(cb0)); // 送信中の要求（keepalive）の分。フェーズ3（監査対応 S1）：バイト数
     for(var i=0;i<list.length&&ops.length<BATCH_MAX_OPS;i++){
@@ -502,6 +590,9 @@ function wqFlushOnHide(){
       if(!b)break; // batch に入れられない仕事（旧形式）から後ろは順番を守るため入れない
       var len=utf8Len(JSON.stringify(b))+1; // フェーズ3（監査対応 S1）：バイト数で数える
       if(len>budget)break;
+      var un=(b.action==='planCheck'&&Array.isArray(b.ops))?Math.max(1,b.ops.length):1; // フェーズ4（レビュー4 I1）
+      if(ops.length&&units+un>PL_BATCH_UNITS_MAX)break;
+      units+=un;
       budget-=len; ops.push(b); ids.push(b.opId);
       if(j!==_wqCur)nq++;
     }
@@ -592,13 +683,18 @@ function rollbackUnsaved(){
   _deletedItemIds=[];_deletedRepairIds=[];_deletedSiteIds=[];_deletedTMIds=[];_deletedMemberIds=[];
   // フェーズ3（C1）：列に残っている仕事（まだ送っていない持出し・移動・保存）を品目に関係なく全部捨てる。
   //   画面は下の控えに戻るので、捨てた操作は画面からも消える（送信中の1件は応答で反映する）
+  var plEdBack=plQueuedEdits(); // フェーズ4（レビュー4 M2）：捨てる工具表の保存の編集を控える（下で未保存に戻す）
   wqDiscard();
   // フェーズ3：まだ送っていない行単位の変更も捨てる（選ぶモードは残し、無くなった行は再描画のときに外す）
   _itemF={};_itemAdd={};_itemAddHist={};_itemDq=[];_itemRevSeen={};
   if(_checkSaveTimer){clearTimeout(_checkSaveTimer);_checkSaveTimer=null;}
   _checkPending=false;
+  // フェーズ4：まとめ中の ✔ も捨てる（手元は下の控えに戻る）。この後に届いた応答は手元を戻さない（_rbGen）
+  _rbGen++; _plPend=[]; _regChkPend=false;
+  if(_plChkTimer){clearTimeout(_plChkTimer);_plChkTimer=null;}
   hist=hist.filter(function(h){return h&&_knownHist[histKeyOf(h)];}); // 送れなかった履歴を捨てる
   if(_lastServerData){applyLoadedData(JSON.parse(JSON.stringify(_lastServerData)));}
+  plEdRestoreAll(plEdBack); // フェーズ4（レビュー4 M2）：管理者の工具表の編集は消さずに「保存していない変更」として残す
   // フェーズ1-2：控えに戻した手元は、どの rev とも一致するか分からない → 次の自動更新は必ず全取得
   //（noteWriteRev は _lastRev が null の間は何もしないので、送信中だった書き込みの応答でも「最新」扱いにならない）
   _lastRev=null;
@@ -618,6 +714,7 @@ function rollbackUnsaved(){
 function snapshotLocalAsServer(){
   if(SERVER_V<3)return;
   if(_checkPending)return;
+  if(_plPend.length)return; // フェーズ4：まとめ中の ✔ あり
   // フェーズ3（C1）：列に他の仕事が残っている（送信中が saveAll 以外・待ちあり）間は控えにしない
   if(_wq.length>0||(_wqCur&&_wqCur.kind!=='save'))return;
   if(_touchedSites.length||_dirtySiteIds.length||_dirtyTMIds.length||_dirtyMemberIds.length||_dirtyRepairIds.length||_renameTMs.length||_cfgDirty)return;
@@ -629,6 +726,7 @@ function snapshotLocalAsServer(){
     var snap=JSON.parse(JSON.stringify({
       // フェーズ3：p3 も控える（取り消しで SERVER_P3 が変わらないように）
       v:SERVER_V, p3:(SERVER_P3?1:0), bt:(SERVER_BT?1:0), rev:_lastRev, cfg:cfg, members:members, sites:sites, TM:TM, items:items,
+      pl:(SERVER_PL?1:0), plans:plans, // フェーズ4
       hist:hist.filter(function(h){return h&&_knownHist[histKeyOf(h)];}), repairs:repairs
     }));
     snap.TM.forEach(noB64); snap.items.forEach(noB64); snap.repairs.forEach(noB64);
@@ -799,6 +897,7 @@ function updateCnts(){
   document.getElementById('cnt-mem').textContent = members.length+'名 ・ 追加・編集・削除';
   document.getElementById('cnt-site').textContent = sites.length+'箇所 ・ 追加・編集・削除';
   document.getElementById('cnt-tool').textContent = TM.length+'種類 ・ 写真・工具名・総数管理';
+  var pb=document.getElementById('admin-plan-btn'); if(pb)pb.style.display=SERVER_PL?'':'none'; // フェーズ4
   // 管理者画面の注意書き（アプリ設定で編集可能。空にすると非表示）
   var an=document.getElementById('admin-note');
   if(an){
@@ -840,6 +939,85 @@ function adminGoToSites(){document.getElementById('site-sub').textContent=curUse
 // ============================================================
 // 現場選択
 // ============================================================
+// 工期（2026-12-24 中山さんの要望）：現場の start・end（'yyyymmdd'）。「2026年12月24日～2027年1月20日（28日間）」
+function ymdNorm(v){
+  var s=(v==null)?'':String(v), m=/^(\d{4})\D?(\d{2})\D?(\d{2})$/.exec(s);
+  return m?m[1]+m[2]+m[3]:'';
+}
+function ymdIso(v){var s=ymdNorm(v);return s?s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6):'';}
+function ymdJa(v){var s=ymdNorm(v);return s?(+s.slice(0,4))+'年'+(+s.slice(4,6))+'月'+(+s.slice(6))+'日':'';}
+function ymdDays(a,b){ // 始まりと終わりの日も数える
+  a=ymdNorm(a); b=ymdNorm(b); if(!a||!b)return 0;
+  function u(s){return Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6));}
+  return Math.round((u(b)-u(a))/86400000)+1;
+}
+function termText(a,b){
+  a=ymdNorm(a); b=ymdNorm(b); if(!a&&!b)return '';
+  var n=ymdDays(a,b);
+  return ymdJa(a)+'～'+ymdJa(b)+(n>0?'（'+n+'日間）':'');
+}
+function siteTermText(s){return (SERVER_PL&&s)?termText(s.start,s.end):'';}
+function renderSiteTerm(){
+  var el=document.getElementById('site-term'); if(!el)return;
+  var t=siteTermText(sites[siteIdx]);
+  el.textContent=t?'工期　'+t:''; el.style.display=t?'':'none';
+}
+function termInputsHtml(p,s){
+  if(!SERVER_PL)return '';
+  s=s||{};
+  var a=ymdNorm(s.start), b=ymdNorm(s.end);
+  _term={p:p,ym:(a||ymdToday()).slice(0,6),step:0};
+  return '<label class="lbl">工事期間</label><input type="hidden" id="'+p+'-start" value="'+a+'"><input type="hidden" id="'+p+'-end" value="'+b+'">'
+    +'<button type="button" id="'+p+'-term" class="term-btn" onclick="termToggle()">'+termBtnHtml(a,b)+'</button><div id="'+p+'-cal" class="term-cal" style="display:none"></div>';
+}
+// 工期のカレンダー：始まりの日 → 終わりの日 の順にタップする（手打ちはしない）
+var _term=null; // {p, ym:'yyyymm'（出している月）, step:0＝次は始まり／1＝次は終わり}
+function ymdToday(){var d=new Date();return ''+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2);}
+function termBtnHtml(a,b){var t=termText(a,b);return '<span>📅</span><span class="term-v">'+(t||'タップして選ぶ')+'</span>';}
+function termToggle(){
+  var c=document.getElementById(_term.p+'-cal'); if(!c)return;
+  var open=c.style.display==='none'; c.style.display=open?'':'none';
+  if(open){var a=document.getElementById(_term.p+'-start').value;_term.step=0;_term.ym=(a||ymdToday()).slice(0,6);termCal();}
+}
+function termMove(n){
+  var y=+_term.ym.slice(0,4), m=+_term.ym.slice(4)-1+n;
+  y+=Math.floor(m/12); m=((m%12)+12)%12;
+  _term.ym=''+y+('0'+(m+1)).slice(-2); termCal();
+}
+function termTap(d){
+  var a=document.getElementById(_term.p+'-start'), b=document.getElementById(_term.p+'-end');
+  if(_term.step===0||!a.value||d<a.value){a.value=d;b.value='';_term.step=1;}
+  else{b.value=d;_term.step=0;}
+  termCal(); termShow();
+}
+function termClear(){
+  document.getElementById(_term.p+'-start').value='';document.getElementById(_term.p+'-end').value='';
+  _term.step=0; termCal(); termShow();
+}
+function termShow(){
+  var r=termRead(_term.p), el=document.getElementById(_term.p+'-term'); if(r&&el)el.innerHTML=termBtnHtml(r.start,r.end);
+}
+function termCal(){
+  var c=document.getElementById(_term.p+'-cal'); if(!c)return;
+  var a=document.getElementById(_term.p+'-start').value, b=document.getElementById(_term.p+'-end').value, td=ymdToday();
+  var y=+_term.ym.slice(0,4), m=+_term.ym.slice(4), first=new Date(y,m-1,1).getDay(), last=new Date(y,m,0).getDate(), i, d, k;
+  var h='<div class="term-g">'+(_term.step?'終わりの日をタップ':((a&&b)?'選び直すときは、始まりの日からタップ':'始まりの日をタップ'))+'</div>';
+  h+='<div class="term-h"><button type="button" onclick="termMove(-1)" aria-label="前の月">◀</button><b>'+y+'年'+m+'月</b><button type="button" onclick="termMove(1)" aria-label="次の月">▶</button></div><div class="term-d">';
+  '日月火水木金土'.split('').forEach(function(w,n){h+='<i class="w'+n+'">'+w+'</i>';});
+  for(i=0;i<first;i++)h+='<span></span>';
+  for(d=1;d<=last;d++){
+    k=_term.ym+('0'+d).slice(-2);
+    h+='<button type="button" data-d="'+k+'" class="w'+((first+d-1)%7)+(k===a||k===b?' on':(a&&b&&k>a&&k<b?' in':''))+(k===td?' td':'')+'" onclick="termTap(this.dataset.d)">'+d+'</button>';
+  }
+  h+='</div><div class="term-f"><button type="button" onclick="termClear()">消す</button><button type="button" class="ok" onclick="termToggle()">決定</button></div>';
+  c.innerHTML=h;
+}
+function termRead(p){ // 欄が無ければ null。終わりが先なら {err:true}
+  var a=document.getElementById(p+'-start'), b=document.getElementById(p+'-end'); if(!a||!b)return null;
+  var r={start:ymdNorm(a.value),end:ymdNorm(b.value)};
+  if(r.start&&r.end&&r.end<r.start)r.err=true;
+  return r;
+}
 function renderSiteScreen(){
   var h='';
   sites.forEach(function(s,i){
@@ -849,7 +1027,8 @@ function renderSiteScreen(){
     h+='<div class="site-card" data-idx="'+i+'" onclick="enterSite(this)" style="padding:18px 16px">';
     h+='<div class="site-card-body"><div class="site-name-row"><div class="site-name" style="font-size:15px">'+esc(s.name)+'</div>';
     if(role)h+='<span class="role-badge">'+role+'</span>';
-    h+='</div></div><div class="arrow-r">›</div></div>';
+    var term=siteTermText(s);
+    h+='</div>'+(term?'<div class="site-term">工期　'+term+'</div>':'')+'</div><div class="arrow-r">›</div></div>';
   });
   document.getElementById('site-list').innerHTML=h;
 }
@@ -873,11 +1052,13 @@ function renderSiteTabs(){
   sites.forEach(function(s,i){h+='<div class="site-tab'+(i===siteIdx?' active':'')+'" data-idx="'+i+'" onclick="changeSite(this)">'+esc(s.name)+'</div>';});
   document.getElementById('site-tabs').innerHTML=h;
   document.getElementById('hdr-site').textContent=sites[siteIdx].name;
+  renderSiteTerm(); // 工期
 }
 // フェーズ3：上の現場タブ・下のタブを切り替えたら選ぶモードを終わらせる（選んだものは消える）
 function changeSite(el){_bulkSel=null;_bulk=null;siteIdx=parseInt(el.dataset.idx);curSiteId=sites[siteIdx].id;filterCat='all';checkFilter='all';renderSiteTabs();renderContent();}
 function switchTab(i){_bulkSel=null;_bulk=null;tabIdx=i;filterCat='all';checkFilter='all';[0,1,3].forEach(function(j){var b=document.getElementById('btab'+j);if(b)b.className=j===i?'btab active':'btab';});renderContent();}
 function renderContent(){
+  renderSiteTerm(); // 工期
   // フェーズ3：選ぶモードの間は FAB（管理者の＋）を隠す
   var fab=document.getElementById('fab');
   if(fab)fab.style.display=(isAdmin&&!(_bulkSel&&tabIdx===0))?'flex':'none';
@@ -897,10 +1078,13 @@ function renderInventory(){
   var fabEl=document.getElementById('fab');
   if(fabEl)fabEl.style.display=(isAdmin&&!bulkOn)?'flex':'none';
   if(bulkOn){renderInventoryBulk(list);return;}
+  // フェーズ4：表示中の工具表がある現場だけ、工具表の行を並べる（無い現場は下の今までのまま＝同じ文字列）
+  var plRows=SERVER_PL?plWorkerRows(curSiteId):[];
+  if(plRows.length){renderInventoryPlan(list,plRows);return;}
   var hasOtherSite=sites.some(function(s){return s.id!==curSiteId;});
   var h='<div style="display:flex;gap:8px;margin-bottom:10px">';
   h+='<button onclick="openAddToolForSite()" style="flex:1;padding:10px 12px;background:#1a56db;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px"><span>＋</span>工具追加</button>';
-  if(hasOtherSite&&list.length&&!bulkOn)h+='<button onclick="startBulkSelect()" style="flex:1;padding:10px 12px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">🚚 まとめて移動</button>';
+  if((hasOtherSite||SERVER_PL)&&list.length&&!bulkOn)h+='<button onclick="startBulkSelect()" style="flex:1;padding:10px 12px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">'+bulkBtnText()+'</button>';
   h+='</div>';
   if(!list.length){h+='<div class="empty-state"><div style="font-size:36px;margin-bottom:10px">📦</div><div style="font-size:12px">品目がありません<br><span style="font-size:11px;color:#cbd5e1">＋ボタンから追加</span></div></div>';document.getElementById('content').innerHTML=h;return;}
   // 準備チェック進捗バー
@@ -964,9 +1148,9 @@ function toggleCheck(iid){
   renderContent();
   // デバウンス：連続タップ時は最後の操作から800ms後にまとめて保存
   // 保存待ちの間は自動リロードをブロック（未保存の✓が上書きで消えるのを防ぐ）
-  _checkPending=true;
+  _checkPending=true; _regChkPend=true; // フェーズ4：工具表の ✔ のまとめと分けて覚える
   if(_checkSaveTimer)clearTimeout(_checkSaveTimer);
-  _checkSaveTimer=setTimeout(function(){saveAll(function(){_checkPending=false;},true);},800);
+  _checkSaveTimer=setTimeout(function(){saveAll(function(){_regChkPend=false;_checkPending=!!_plChkTimer;},true);},800);
 }
 function filterCheck(f){checkFilter=f;renderContent();}
 function openAddToolForSite(){
@@ -976,6 +1160,8 @@ function openAddToolForSite(){
 // ============================================================
 // フェーズ3（③B）：まとめて移動（選ぶモード → 移動先 → 確認 → 移動）
 // ============================================================
+var BULK_CO='@company'; // 行き先＝会社（返却）
+function bulkBtnText(){return SERVER_PL?'🚚 まとめて移動・返却':'🚚 まとめて移動';}
 function bulkSelCount(){return _bulkSel?_bulkSel.order.length:0;}
 // 手元に無くなった行・数が0の行・別の現場の行を選択から外す（自動更新・取り消しの後の再描画で呼ぶ）
 function bulkPruneSel(){
@@ -988,7 +1174,7 @@ function bulkPruneSel(){
   _bulkSel.order=keep; _bulkSel.ids=ids;
 }
 function startBulkSelect(){
-  if(!sites.some(function(s){return s.id!==curSiteId;})){toast('移動先の現場がありません');return;}
+  if(!SERVER_PL&&!sites.some(function(s){return s.id!==curSiteId;})){toast('移動先の現場がありません');return;}
   _bulkSel={siteId:curSiteId, ids:{}, order:[]}; _bulk=null;
   renderContent();
 }
@@ -1009,7 +1195,7 @@ function cancelBulkSelect(){_bulkSel=null;_bulk=null;renderContent();}
 function renderInventoryBulk(list){
   var n=bulkSelCount();
   var h='<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;margin-bottom:10px">';
-  h+='<div style="font-size:13px;font-weight:700;color:#c2410c">🚚 移動する工具を選んでください</div>';
+  h+='<div style="font-size:13px;font-weight:700;color:#c2410c">🚚 '+(SERVER_PL?'移動・返却':'移動')+'する工具を選んでください</div>';
   h+='<div style="font-size:12px;color:#9a3412;margin-top:3px">選択中 <strong>'+n+'</strong>件'+(n>=TRANSFER_MAX?'（上限）':'')+'</div>';
   h+='</div>';
   h+='<div class="row-header"><span style="font-size:13px;font-weight:700;color:#1e293b">工具一覧</span><span style="font-size:11px;color:#94a3b8">'+list.length+'件</span></div>';
@@ -1032,7 +1218,7 @@ function renderInventoryBulk(list){
   var bt=document.querySelector('.bottom-tabs'), bh=(bt&&bt.offsetHeight)?bt.offsetHeight:50;
   h+='<div id="bulk-bar" data-noswipe="1" style="position:fixed;left:0;right:0;bottom:'+bh+'px;max-width:480px;margin:0 auto;padding:8px 10px;background:#fff;border-top:1px solid #fed7aa;box-shadow:0 -2px 8px rgba(0,0,0,.06);display:flex;gap:8px;z-index:60">';
   h+='<button class="btn-cancel" onclick="cancelBulkSelect()" style="padding:11px">キャンセル</button>';
-  h+='<button class="btn-primary" id="bulk-next" onclick="openBulkDest()"'+(n?'':' disabled')+' style="background:'+(n?'#f97316':'#fdba74')+'">次へ：移動先を選ぶ（'+n+'件）</button>';
+  h+='<button class="btn-primary" id="bulk-next" onclick="openBulkDest()"'+(n?'':' disabled')+' style="background:'+(n?'#f97316':'#fdba74')+'">次へ：'+(SERVER_PL?'行き先':'移動先')+'を選ぶ（'+n+'件）</button>';
   h+='</div>';
   document.getElementById('content').innerHTML=h;
 }
@@ -1049,8 +1235,12 @@ function openBulkDest(){
   _bulk.ids=_bulkSel.order.slice(); _bulk.qty=q;
   var from=findSite(_bulk.from), cnt=0;
   var h='<div class="modal-title">🚚 まとめて移動（1/2）</div>';
-  h+='<div class="modal-sub">移動先の現場を選んでください</div>';
+  h+='<div class="modal-sub">'+(SERVER_PL?'行き先を選んでください':'移動先の現場を選んでください')+'</div>';
   h+='<div style="font-size:12px;color:#475569;font-weight:600;margin-bottom:10px">移動元：'+esc(from?from.name:'')+' ・ '+_bulk.ids.length+'件</div>';
+  if(SERVER_PL){
+    cnt++;
+    h+='<div class="site-card" id="bulk-co" onclick="chooseBulkDest(BULK_CO)" style="border:2px solid #16a34a;background:#f0fdf4"><div class="site-card-body"><div class="site-name-row"><div class="site-name" style="color:#166534">🏢 会社へ返却</div></div></div><div class="arrow-r">›</div></div>';
+  }
   sites.forEach(function(s){
     if(s.id===_bulk.from)return;
     cnt++;
@@ -1061,7 +1251,7 @@ function openBulkDest(){
   showModal(h,{id:'bulkdest',reopen:openBulkDest});
 }
 function chooseBulkDest(siteId){
-  if(!_bulk||!findSite(siteId))return;
+  if(!_bulk||!(siteId===BULK_CO||findSite(siteId)))return;
   _bulk.to=siteId;
   renderBulkConfirm();
 }
@@ -1081,7 +1271,7 @@ function bulkTotalText(){
 function renderBulkConfirm(){
   if(!_bulk)return;
   bulkSaveNote();
-  var from=findSite(_bulk.from), to=findSite(_bulk.to);
+  var from=findSite(_bulk.from), co=_bulk.to===BULK_CO, to=co?{name:'会社（返却）'}:findSite(_bulk.to);
   if(!to){openBulkDest();return;}
   _bulk.ids=_bulk.ids.filter(function(id){var it=findItem(id);return it&&it.site===_bulk.from&&(it.qty||0)>0;});
   if(_bulkSel){
@@ -1091,9 +1281,9 @@ function renderBulkConfirm(){
   if(!_bulk.ids.length){cancelBulkSelect();closeModal();return;}
   // フェーズ3（監査対応 S4）：手袋でも押せる大きさ（－＋ 48px・✕ 44px・全数 44px）。［すべて全数］を追加
   var btn='width:48px;height:48px;border-radius:50%;background:#f1f5f9;border:2px solid #e2e8f0;font-size:22px;font-weight:700;color:#475569;cursor:pointer;font-family:inherit;flex-shrink:0;padding:0';
-  var h='<div class="modal-title">🚚 まとめて移動（2/2）数の確認</div>';
+  var h='<div class="modal-title">'+(co?'🏢 まとめて返却':'🚚 まとめて移動')+'（2/2）数の確認</div>';
   h+='<div style="font-size:13px;font-weight:700;color:#c2410c;margin-bottom:2px">'+esc(from?from.name:'')+' → '+esc(to.name)+'</div>';
-  h+='<div class="modal-sub">はじめは各1個です。全部移すときは［すべて全数］</div>';
+  h+='<div class="modal-sub">はじめは各1個です。全部'+(co?'返す':'移す')+'ときは［すべて全数］</div>';
   h+='<button type="button" id="bulk-all-all" onclick="bulkQtyAllAll()" style="width:100%;min-height:44px;margin-bottom:10px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">すべて全数にする</button>';
   h+='<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:0 12px;margin-bottom:10px">';
   _bulk.ids.forEach(function(id,i){
@@ -1115,7 +1305,7 @@ function renderBulkConfirm(){
   h+='<div id="bulk-total" style="font-size:15px;font-weight:700;color:#1e293b;text-align:right;margin-bottom:10px">'+bulkTotalText()+'</div>';
   h+='<label class="lbl">メモ（任意）</label>';
   h+='<input id="bulk-note" class="inp" type="text" placeholder="例：応援作業" value="'+esc(_bulk.note||'')+'">';
-  h+='<div class="modal-actions"><button class="btn-cancel" onclick="openBulkDest()">戻る</button><button class="btn-primary" id="bulk-go" onclick="execBulkTransfer()">'+_bulk.ids.length+'件を移動する</button></div>';
+  h+='<div class="modal-actions"><button class="btn-cancel" onclick="openBulkDest()">戻る</button><button class="btn-primary" id="bulk-go" onclick="execBulkTransfer()">'+_bulk.ids.length+'件を'+(co?'返却':'移動')+'する</button></div>';
   showModal(h,{id:'bulkconf',reopen:renderBulkConfirm});
 }
 // 1行の表示（枠の色・注意書き）と合計だけを書き換える（入力中のキーボードが閉じないように再描画しない）
@@ -1178,7 +1368,7 @@ function execBulkTransfer(){
   _bulk.ids.forEach(function(id){if(bulkErrText(id)){bad=true;bulkRowUpdate(id,false);}});
   if(bad){toast('数量を確認してください');return;}
   if(_bulk.ids.length>TRANSFER_MAX){toast('一度に移動できるのは'+TRANSFER_MAX+'件までです');return;}
-  if(!findSite(_bulk.to)){toast('移動先の現場を選択してください');return;}
+  if(_bulk.to!==BULK_CO&&!findSite(_bulk.to)){toast('移動先の現場を選択してください');return;}
   bulkSaveNote();
   var ids=_bulk.ids.slice(), qty={}, to=_bulk.to, note=String(_bulk.note||'').trim();
   ids.forEach(function(id){qty[id]=_bulk.qty[id];});
@@ -1321,6 +1511,11 @@ function applyTransferLocal(move, toSiteId, note, tsBase, i){
       if(sti>=0){r.srcTool=srcSite.tools.splice(sti,1)[0];r.srcToolIdx=sti;if(!SERVER_P3)markSiteDirty(srcSite.id);}
     }
   }
+  if(toSiteId===BULK_CO){ // 会社へ返却：移動先の行は無い。履歴は「返却」1行
+    r.hSrc={ts:tsBase+2*i,type:'in',iid:item.id,name:item.name,site:fromSiteId,amt:amt,user:curUser,note:note||'',after:Math.max(0,item.qty)};
+    hist.unshift(r.hSrc);
+    return r;
+  }
   // 移動先のitemを探す or 作る
   var refId=item.ref;
   var target=refId?items.find(function(x){return x.site===toSiteId&&x.ref===refId;}):null;
@@ -1363,6 +1558,11 @@ function runTransfer(srcIds, qtyMap, toSiteId, note){
   if(!moves.length)return;
   var toS=findSite(toSiteId), toName=toS?toS.name:'';
   renderContent();
+  if(toSiteId===BULK_CO){
+    toast('📥 '+(moves.length===1?moves[0].srcItem.name+' '+moves[0].amt+moves[0].srcItem.unit:moves.length+'件（計'+total+'点）')+' を会社へ返却しました');
+    gasTransfer({from:fromSiteId, to:toSiteId, moves:moves});
+    return;
+  }
   if(moves.length===1){var m0=moves[0].srcItem;toast('🚚 '+m0.name+' '+moves[0].amt+m0.unit+' を'+toName+'へ移動しました');}
   else toast('🚚 '+moves.length+'件（計'+total+'点）を'+toName+'へ移動しました');
   if(SERVER_P3)gasTransfer({from:fromSiteId, to:toSiteId, moves:moves});
@@ -1378,7 +1578,8 @@ function gasTransfer(ctx){
   })};
   body=JSON.parse(JSON.stringify(body)); // 再送も同じ内容にする
   var ids=[], hists=[];
-  ctx.moves.forEach(function(m){ ids.push(String(m.srcId)); ids.push(String(m.dstId)); hists.push(m.hSrc); hists.push(m.hDst); });
+  ctx.moves.forEach(function(m){ ids.push(String(m.srcId)); hists.push(m.hSrc); if(m.hDst){ids.push(String(m.dstId)); hists.push(m.hDst);} });
+  if(ctx.to===BULK_CO){body.cv=5;body.toCompany=true;}
   var job={kind:'transfer', body:body, tctx:ctx, ids:ids, hists:hists};
   job.run=function(fin){
     var finished=false;
@@ -1437,6 +1638,11 @@ function transferRejectMsg(res, ctx){
   (ctx.moves||[]).forEach(function(x){if(res&&String(x.srcId)===String(res.srcId))m=x;});
   var name=m?m.srcItem.name:'', unit=m?m.srcItem.unit:'';
   var reason=res&&res.reason;
+  if(ctx.to===BULK_CO){
+    if(reason==='short')return '⚠ 返却できませんでした：'+name+'の現場の数が足りません（残'+(res.qty!=null?res.qty:'')+unit+'）。数を確認してやり直してください';
+    if(reason==='notFound'||reason==='siteMismatch')return '⚠ 返却できませんでした：'+name+'は他の人の操作で現場から無くなっています';
+    return '⚠ 返却できませんでした。もう一度やり直してください';
+  }
   if(reason==='short')return '⚠ 移動できませんでした：'+name+'の現場の数が足りません（残'+(res.qty!=null?res.qty:'')+unit+'）。数を確認してやり直してください';
   if(reason==='notFound'||reason==='siteMismatch')return '⚠ 移動できませんでした：'+name+'は他の人の操作で現場から無くなっています';
   if(reason==='noDest')return '⚠ 移動できませんでした：移動先の現場が見つかりません';
@@ -1511,6 +1717,7 @@ function applyTransferResult(res, ctx){
       else if(_lastServerData&&Array.isArray(_lastServerData.items)){var cp=plainRow(src);cp.qty=sq;_lastServerData.items.push(cp);}
     }
     // ▼ 移動先（手元で作った id とサーバーの id が違えば一本化）
+    if(m.hDst){
     var dstId=String(rm.dstId), dst=findItem(m.dstId), other=(dstId!==m.dstId)?findItem(dstId):null;
     if(other&&dst&&other!==dst){var di=items.indexOf(dst);if(di>=0)items.splice(di,1);dst=other;}
     else if(dst&&dstId!==m.dstId){dst.id=dstId;}
@@ -1536,8 +1743,10 @@ function applyTransferResult(res, ctx){
     if(ldst){ldst.id=dstId;ldst.qty=dq;ldst.checked=1;}
     else if(_lastServerData&&Array.isArray(_lastServerData.items)){var cpd=plainRow(dst);cpd.qty=dq;cpd.checked=1;_lastServerData.items.push(cpd);}
     if(rm.dstToolAdded&&ref)siteToolAdd(lsdSite(ctx.to), ref, dq);
+    }
     // ▼ 履歴：サーバーで確定した行と置き換える（ts と user で対応を取る）
     [m.hSrc, m.hDst].forEach(function(lh){
+      if(!lh)return;
       var sh=null;
       if(srvHist)srvHist.forEach(function(x){if(x&&x.ts===lh.ts&&x.user===lh.user&&x.type===lh.type)sh=x;});
       var lk=histKeyOf(lh), idx=-1;
@@ -1976,18 +2185,19 @@ function clearCSNum(){_csNum='';renderCompanyStock();}
 // ============================================================
 function openAdjust(type,itemId){
   var item=findItem(itemId); if(!item)return;
+  _plAdj=null; // フェーズ4
   pendType=type; pendId=itemId; qVal=1;
   window._adjNote='';
   renderAdjustModal();
 }
 function renderAdjustModal(){
-  var item=findItem(pendId); if(!item)return;
+  var item=adjItem(); if(!item)return; // フェーズ4：工具表の行から開いたときは現場の行（無ければ仮の行）
   var ci=getCompanyInfo(item);
   var label=pendType==='out'?'会社→現場 持出し':'現場→会社 返却';
   var maxQ=pendType==='out'?ci.inCompany:item.qty;
   var h='<div class="modal-title">'+label+'：'+esc(item.name)+'</div>';
   var subInfo=pendType==='out'?'会社残数 '+ci.inCompany+esc(item.unit)+' → 現場 '+item.qty+esc(item.unit):'現場 '+item.qty+esc(item.unit)+' → 会社残数 '+ci.inCompany+esc(item.unit);
-  h+='<div class="modal-sub">'+subInfo+(maxQ>0?' ・ 最大'+maxQ+esc(item.unit):'')+'</div>';
+  h+='<div class="modal-sub">'+subInfo+(maxQ>0?' ・ 最大'+maxQ+esc(item.unit):'')+'</div>'+(pendType==='out'?plAdjInfoHtml(item):'');
   h+='<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:20px 0">';
   h+='<button onclick="adjBy(-1)" style="width:56px;height:56px;border-radius:50%;background:#f1f5f9;border:2px solid #e2e8f0;font-size:26px;font-weight:700;color:#475569;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;flex-shrink:0">▼</button>';
   h+='<div style="flex:1;max-width:160px">';
@@ -2000,7 +2210,7 @@ function renderAdjustModal(){
   h+='<label class="lbl">メモ（任意）</label>';
   h+='<input id="adj-note" class="inp" type="text" placeholder="例：午前作業" value="'+(window._adjNote||'')+'">';
   h+='<div class="modal-actions"><button class="btn-cancel" onclick="closeAdjModal()">キャンセル</button><button class="btn-primary" onclick="execAdjust()">'+label+'する</button></div>';
-  showModal(h,{id:'adjust',reopen:renderAdjustModal,onLeave:function(){window._adjNote='';}}); // フェーズ3
+  showModal(h,{id:'adjust',reopen:renderAdjustModal,onLeave:function(){window._adjNote='';_plAdj=null;}}); // フェーズ3
   setTimeout(function(){var el=document.getElementById('adj-qty');if(el){el.focus();el.select();}},100);
 }
 function onAdjInput(v){qVal=Math.max(1,parseInt(v)||1);}
@@ -2008,13 +2218,14 @@ function adjBy(d){
   var el=document.getElementById('adj-qty');
   if(el)qVal=Math.max(1,parseInt(el.value)||1);
   qVal=Math.max(1,qVal+d);
-  var item=findItem(pendId);
+  var item=adjItem(); if(!item)return; // フェーズ4
   var ci=getCompanyInfo(item);
   var max=pendType==='out'?ci.inCompany:item.qty;
   if(el){el.value=qVal;el.style.border=qVal>max?'2px solid #dc2626':'1px solid #e2e8f0';}
 }
-function closeAdjModal(){window._adjNote='';closeModal();}
+function closeAdjModal(){window._adjNote='';_plAdj=null;closeModal();}
 function execAdjust(){
+  if(_plAdj){plExecAdjust();return;} // フェーズ4：工具表の行の持出し＝ ✔（planCheck）
   var item=findItem(pendId); if(!item)return;
   var qEl=document.getElementById('adj-qty');if(qEl)qVal=parseInt(qEl.value)||0;
   var ne=document.getElementById('adj-note'), note=ne?ne.value.trim():'';
@@ -2126,7 +2337,7 @@ function finishRemoveIfZero(undo, hEntry, res){
   if(s&&s.tools&&item.ref){
     var ti=s.tools.findIndex(function(x){return x.id===item.ref;});
     if(ti>=0){s.tools.splice(ti,1);}
-    if((ti>=0||undo.tool)&&!res.toolRemoved){markSiteDirty(s.id);needSave=true;} // 現場の工具表の行だけ保存（フェーズ1-2：GASが同じロック内で外した場合＝toolRemoved は不要）
+    if((ti>=0||undo.tool)&&!res.toolRemoved&&!(SERVER_P3&&(res.removed===true||res.notFound))){markSiteDirty(s.id);needSave=true;} // 現場の工具表の行だけ保存（フェーズ1-2：GASが同じロック内で外した場合＝toolRemoved は不要）
   }
   if(needSave||spliced)renderContent();
   if(needSave)saveAll(null,true);
@@ -2379,7 +2590,7 @@ function openSitesModal(){
     var ic=items.filter(function(x){return x.site===s.id;}).length;
     h+='<div style="display:flex;align-items:center;padding:11px 0;border-bottom:1px solid #f1f5f9">';
     h+='<div style="width:36px;height:36px;border-radius:10px;background:#fef3c7;color:#92400e;display:flex;align-items:center;justify-content:center;font-size:16px;margin-right:11px;flex-shrink:0">📍</div>';
-    h+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;color:#1e293b">'+esc(s.name)+'</div><div style="font-size:11px;color:#64748b;margin-top:1px">'+(s.chief?esc(s.chief):'未設定')+' ・ 品目 '+ic+'件</div></div>';
+    h+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;color:#1e293b">'+esc(s.name)+'</div><div style="font-size:11px;color:#64748b;margin-top:1px">'+(s.chief?esc(s.chief):'未設定')+' ・ 品目 '+ic+'件</div>'+(siteTermText(s)?'<div class="site-term" style="font-size:11px;margin-top:1px">'+siteTermText(s)+'</div>':'')+'</div>';
     h+='<button data-idx="'+i+'" onclick="openSiteEditFromModal(this)" style="padding:6px 12px;background:#f1f5f9;color:#475569;border:none;border-radius:8px;font-size:11px;cursor:pointer;font-family:inherit;margin-right:5px">編集</button>';
     h+='<button data-id="'+s.id+'" data-name="'+esc(s.name)+'" onclick="delSiteFromBtn(this)" style="padding:6px 10px;background:#fff;color:#dc2626;border:1px solid #dc2626;border-radius:8px;font-size:11px;cursor:pointer;font-family:inherit">削除</button>';
     h+='</div>';
@@ -2423,6 +2634,7 @@ function openSiteEdit(idx){
   var h='<div class="modal-title">'+(isAdmin?'現場編集：':'工具追加：')+esc(s.name)+'</div>';
   if(isAdmin){
     function mkSel(id,val){var h='<select id="'+id+'" class="sel"><option value="">（未設定）</option>';members.forEach(function(m){if(!m.admin)h+='<option'+(m.name===val?' selected':'')+'>'+esc(m.name)+'</option>';});return h+'</select>';}
+    h+=termInputsHtml('se',s); // 工事期間
     h+='<label class="lbl">現場責任者</label>'+mkSel('se-chief',s.chief);
     h+='<label class="lbl">班長 1</label>'+mkSel('se-l0',s.leaders[0]);
     h+='<label class="lbl">班長 2</label>'+mkSel('se-l1',s.leaders[1]);
@@ -2550,7 +2762,7 @@ function seRowHtml(t,ctx,eff,curSiteIdForCalc,stSet){
   h+='<div style="display:flex;align-items:center;gap:2px;flex-shrink:0">';
   var qtyOn=chk&&!lockRow; // 数量を操作できる状態か
   h+='<button type="button" onclick="seToolQtyAdj(this,-1)"'+(qtyOn?'':' disabled')+' style="width:26px;height:30px;border:1px solid #e2e8f0;background:'+(qtyOn?'#f1f5f9':'#f8fafc')+';border-radius:6px;font-size:12px;font-weight:700;color:#475569;cursor:pointer;font-family:inherit;padding:0">▼</button>';
-  h+='<input type="number" class="se-tool-qty" data-tid="'+t.id+'" value="'+qty+'" min="0" placeholder="数量" inputmode="numeric"'+(qtyOn?'':' disabled')+' style="width:54px;padding:4px 4px;border:1px solid #e2e8f0;border-radius:6px;font-size:16px;font-weight:700;text-align:center;background:'+(qtyOn?'#fff':'#f1f5f9')+';color:#1e293b;-webkit-appearance:none">';
+  h+='<input type="number" class="se-tool-qty" data-tid="'+t.id+'" data-max="'+maxQty+'" oninput="seQtyMark(this)" value="'+qty+'" min="0" max="'+maxQty+'" placeholder="数量" inputmode="numeric"'+(qtyOn?'':' disabled')+' style="width:54px;padding:4px 4px;border:1px solid #e2e8f0;border-radius:6px;font-size:16px;font-weight:700;text-align:center;background:'+(qtyOn?'#fff':'#f1f5f9')+';color:#1e293b;-webkit-appearance:none">';
   h+='<button type="button" onclick="seToolQtyAdj(this,1)"'+(qtyOn?'':' disabled')+' style="width:26px;height:30px;border:1px solid #e2e8f0;background:'+(qtyOn?'#f1f5f9':'#f8fafc')+';border-radius:6px;font-size:12px;font-weight:700;color:#475569;cursor:pointer;font-family:inherit;padding:0">▲</button>';
   h+='</div>';
   h+='</div>';
@@ -2560,8 +2772,13 @@ function seToolQtyAdj(btn,d){
   var row=btn.parentElement;
   var qEl=row.querySelector('.se-tool-qty');
   if(!qEl||qEl.disabled)return;
-  var v=parseInt(qEl.value)||0;
-  qEl.value=Math.max(0,v+d);
+  var v=parseInt(qEl.value)||0, mx=parseInt(qEl.getAttribute('data-max'));
+  if(d>0&&!isNaN(mx)&&v+d>mx){toast('会社残数は'+mx+'です。これ以上は選べません');qEl.value=Math.max(0,Math.min(v,mx));seQtyMark(qEl);return;}
+  qEl.value=Math.max(0,v+d); seQtyMark(qEl);
+}
+function seQtyMark(q){
+  var mx=parseInt(q.getAttribute('data-max')), v=parseInt(q.value)||0, over=!q.disabled&&!isNaN(mx)&&v>mx;
+  if(q.classList){if(over)q.classList.add('over');else q.classList.remove('over');}
 }
 function seToolChkChange(el){
   var row=el.parentElement;
@@ -2570,6 +2787,7 @@ function seToolChkChange(el){
   qEl.disabled=!el.checked;
   qEl.style.background=el.checked?'#fff':'#f1f5f9';
   if(el.checked&&(!qEl.value||qEl.value==='0'))qEl.value='1';
+  seQtyMark(qEl); // 会社残数が0なら赤
   // ▲▼ボタンの有効化
   row.querySelectorAll('button').forEach(function(b){
     b.disabled=!el.checked;
@@ -2622,6 +2840,8 @@ function saveSiteEdit(el){
   // フェーズ2：保存済み（最新）＋利用者が変えたもの（画面に出ていない工具の分も _seEdits に残っている）
   if(window._seIdx!==idx){window._seIdx=idx;}
   var finalTools=seCaptureState().map(function(e){return {id:e.id,qty:e.qty};});
+  var term=isAdmin?termRead('se'):null;
+  if(term&&term.err){toast('⚠ 工事期間の終わりの日が、始まりの日より前です');return;}
 
   // ▼ 会社全体の在庫上限チェック（他現場在庫＋修理中も含めて、マスター総数を超えないか確認）
   //   エラー時はここで中断＝データ・フラグとも一切変更なし（修正してそのまま保存し直せる）
@@ -2643,6 +2863,7 @@ function saveSiteEdit(el){
     var ce=document.getElementById('se-chief');if(ce)s.chief=ce.value;
     var l0=document.getElementById('se-l0'),l1=document.getElementById('se-l1'),l2=document.getElementById('se-l2');
     if(l0)s.leaders=[l0.value,l1?l1.value:'',l2?l2.value:''];
+    if(term){s.start=term.start;s.end=term.end;}
   }
   sites[idx].tools=finalTools;
   // apply to items: add missing, remove unchecked, update existing qty
@@ -2689,6 +2910,7 @@ function openNewSiteModal(){
   var opts='<option value="">（未設定）</option>'; members.forEach(function(m){if(!m.admin)opts+='<option>'+esc(m.name)+'</option>';});
   var h='<div class="modal-title">新しい現場を追加</div>';
   h+='<label class="lbl">現場名</label><input id="ns-name" class="inp" type="text" placeholder="例：○○線">';
+  h+=termInputsHtml('ns',null); // 工事期間
   h+='<label class="lbl">現場責任者</label><select id="ns-chief" class="sel">'+opts+'</select>';
   h+='<label class="lbl">班長 1</label><select id="ns-l0" class="sel">'+opts+'</select>';
   h+='<label class="lbl">班長 2</label><select id="ns-l1" class="sel">'+opts+'</select>';
@@ -2699,8 +2921,11 @@ function openNewSiteModal(){
 function saveNewSite(){
   var name=document.getElementById('ns-name').value.trim();
   if(!name){toast('現場名を入力してください');return;}
+  var term=termRead('ns');
+  if(term&&term.err){toast('⚠ 工事期間の終わりの日が、始まりの日より前です');return;}
   var newSiteId=mkId();
   sites.push({id:newSiteId,name:name,chief:document.getElementById('ns-chief').value,leaders:[document.getElementById('ns-l0').value,document.getElementById('ns-l1').value,document.getElementById('ns-l2').value],tools:[]});
+  if(term){sites[sites.length-1].start=term.start;sites[sites.length-1].end=term.end;}
   markSiteDirty(newSiteId);
   closeModal(); toast('現場「'+name+'」を追加しました'); renderSiteScreen();
   if(curSiteId)renderSiteTabs();
@@ -4065,6 +4290,7 @@ function applyLoadedData(data){
   if(data.v)SERVER_V=data.v; // GAS側のバージョンを記録（送信方式の自動切替に使う）
   SERVER_P3=!!(data&&data.p3===1); // フェーズ3：p3 の機能を使うかは p3 だけで判断する（v の数では判断しない）
   SERVER_BT=SERVER_P3&&data.bt===1; // フェーズ3（I1）：batch を処理できる GAS か
+  SERVER_PL=!!(data&&data.pl===1); // フェーズ4：工具表の機能は pl だけで判断する（v の数では判断しない）
   if(data.cfg&&typeof data.cfg==='object'){Object.assign(cfg, data.cfg);cfg.bg=cleanPhoto(cfg.bg);}
   if(Array.isArray(data.members)){
     members=data.members.filter(function(m){return m&&typeof m.name==='string'&&m.name.length>0;});
@@ -4095,6 +4321,7 @@ function applyLoadedData(data){
     _histLoadedOnce=true;
   }
   if(data.repairs&&Array.isArray(data.repairs)) repairs=data.repairs.map(function(r){r.photo=cleanPhoto(r.photo);return r;});
+  plApplyLoaded(data); // フェーズ4：工具表（pl が無ければ空）
   tmKeyCacheGc(); // フェーズ2：もう無い工具の検索キーを消す（読み・名前の変更は src の照合で自動で作り直される）
   GAS_LOADED=true;
 }
@@ -4105,6 +4332,7 @@ function rerenderCurrentScreen(){
   if(curSiteId){renderSiteTabs();renderContent();}
   else if(!document.getElementById('screen-site').classList.contains('hidden')){renderSiteScreen();}
   else if(!document.getElementById('screen-admin').classList.contains('hidden')){updateCnts();}
+  plRefreshOpenModal(); // フェーズ4：開いている工具表の画面（自分の変更は残す）
 }
 
 // フェーズ3（監査対応 M3）：最初の読み込みに失敗したら見本データでは動かさず、全画面で
@@ -4117,7 +4345,7 @@ function loadAll(){
   if(_loadBusy||GAS_LOADED)return;
   _loadBusy=true;
   showLoading('データを読み込んでいます...');
-  gasGet({action:'getAll',histDays:HIST_DAYS,cv:4},function(err,data){ // フェーズ1-2（G）：履歴は90日分＋今ある工具の分
+  gasGet({action:'getAll',histDays:HIST_DAYS,cv:5},function(err,data){ // フェーズ1-2（G）：履歴は90日分＋今ある工具の分
     _loadBusy=false;
     hideLoading();
     var bad=!!(err||!data||typeof data!=='object'||data.error||!Array.isArray(data.members));
@@ -4162,7 +4390,7 @@ function loadAllRetryNow(){ loadAll(); }
 function refreshData(){
   showLoading('データを更新しています...');
   var gen=_mutGen; // リクエスト時点のローカル変更世代
-  gasGet({action:'getAll',histDays:HIST_DAYS,cv:4},function(err,data){ // フェーズ1-2（G）
+  gasGet({action:'getAll',histDays:HIST_DAYS,cv:5},function(err,data){ // フェーズ1-2（G）
     hideLoading();
     if(err||!data||data.error){
       toast('⚠ 更新に失敗しました');
@@ -4200,7 +4428,7 @@ function silentReloadBlocked(){
   if(_checkPending)return true; // 準備チェック保存待ち中はスキップ（未保存の✓を守る）
   if(_photoUploadPending)return true;
   // モーダルが開いている間はスキップ（操作中のデータが消えるのを防ぐ）
-  if(document.getElementById('modal-bg').classList.contains('show'))return true;
+  if(document.getElementById('modal-bg').classList.contains('show')&&!plEdReloadOk())return true; // フェーズ4：工具表の編集画面は除く
   // クロップオーバーレイが開いている間もスキップ
   if(document.getElementById('crop-overlay'))return true;
   return false;
@@ -4210,12 +4438,12 @@ function silentReload(){
 
   var gen=_mutGen; // リクエスト時点のローカル変更世代
   function fullLoad(){
-    gasGet({action:'getAll',histDays:HIST_DAYS,cv:4},function(err,data){ // フェーズ1-2（G）
+    gasGet({action:'getAll',histDays:HIST_DAYS,cv:5},function(err,data){ // フェーズ1-2（G）
       if(err||!data||data.error)return; // 失敗は無視
       // 応答待ちの数秒間に操作・保存が始まっていたら、この（古い）応答は捨てる。
       // リクエスト開始時のチェックだけでは、応答が返るまでの間の操作を守れないため
       if(gen!==_mutGen||_saveInProgress||_checkPending||_photoUploadPending)return;
-      if(document.getElementById('modal-bg').classList.contains('show'))return;
+      if(document.getElementById('modal-bg').classList.contains('show')&&!plEdReloadOk())return; // フェーズ4：工具表の編集画面は除く
       if(document.getElementById('crop-overlay'))return;
       applyLoadedData(data);
       noteFullLoad(data); // フェーズ1-2（H）
@@ -4233,6 +4461,7 @@ function silentReload(){
       // rev が同じで、最後の全取得から10分以内なら全取得しない
       // フェーズ3：p3 GAS のはずが rev 応答に p3 が無い（GAS が v3 に戻された）→ 全取得して SERVER_P3 を直す
       var p3Gone=SERVER_P3&&!(r&&r.p3===1);
+      if(SERVER_PL&&!(r&&Number(r.v)>=6))p3Gone=true; // フェーズ4：GAS が v5 に戻された → 全取得して工具表を隠す
       if(!p3Gone&&!isNaN(rv)&&rv===_lastRev&&Date.now()-_lastFullLoadAt<FULL_RELOAD_MS)return;
       // rev が変わった／rev が読めない（GASが古い版に戻った等）／10分経過 → 全取得
       fullLoad();
@@ -5081,6 +5310,1568 @@ function navSwipeFire(){
     else{navBackStep();navSync(false);}
   },NAV_SWIPE_FIRE_DELAY_MS);
 }
+
+// ============================================================
+// フェーズ4：工具表（提出用）・✔で持出し・数量の直し・PDF（SPEC4）
+//   ・工具表の機能は getAll の応答に pl===1 があるときだけ使う（SERVER_PL。v の数では判断しない）
+//   ・作成・編集・PDF は管理者メニューの「📄 工具表（提出用）」の中だけ。作業員の画面には
+//     ボタン・画面を増やさない（準備チェックの一覧に工具表の行が並ぶだけ）
+//   ・書き込みは全部フェーズ3の書き込みの列（_wq）の仕事 kind:'plan'（planSave／planCheck。cv:5）
+// ============================================================
+var SERVER_PL=false;          // フェーズ4：直近の getAll 応答に pl===1（工具表を扱える GAS v6）
+var plans=[];                 // フェーズ4：工具表 [{id,site,title,chap,show,created,cby,upd,uby,pdf,pdfAt,lines:[...]|null}]
+// ▼ フェーズ4：要確認（SPEC4 §13）のおすすめの答え。変えるときはここだけ
+var PL_DEFAULT_SHOW=0;        // 要確認1：新しい工具表は最初から「作業員の一覧に出す」ON
+var PL_TAP_TAKEOUT=true;      // 要確認2：✔ ですぐ予定の数を持出し（false＝いつも持出し画面を開く）
+var PL_FREE_PDF_ONLY=true;    // 要確認3：手入力の行（工具マスターに無い物）は PDF だけ（作業員の一覧に出さない）
+var PL_PDF_BY_GAS=true;       // 要確認4：PDF は GAS（スプレッドシート→PDF）で作る（印刷用 CSS の案は作らない）
+var PL_PDF_ZENKAKU=true;      // 要確認5①：PDF（と ⚠ の計算）では半角カナを全角にする。②の行の高さは GAS 側
+// ▼ フェーズ4：寸法・上限（GAS の planLayout_ と同じ値）
+var PL_ROWS_PER_PAGE=28;      // 1ページの行数（§8.3）
+var PL_MAX_LINES=300;         // 1枚の工具表の行の上限（§3.3。超える追加は GAS も tooMany で拒否）
+var PL_COL_PT={hin:117,spec:175,qty:44,note:131}; // 欄の幅（pt。§8.5）
+var PL_FONT_STEPS=[11,10,9,8];// 1行で入らなければ小さくする順（§8.5）
+var PL_CHECK_BATCH_MS=800, PL_CHECK_MAX=8; // ✔ を続けてタップした分のまとめ（§5.4）。レビュー4 I1：20→8（GAS の PLAN_CHECK_MAX と同じ）
+var PL_BATCH_UNITS_MAX=16; // レビュー4 I1：画面を隠すときの batch の仕事の量（GAS の BATCH_UNITS_MAX と同じ。planCheck は ✔ の数、ほかは1）
+var PL_PDF_TIMEOUT_MS=120000; // PDF を作る要求の打ち切り（10〜20秒かかる）
+// ▼ フェーズ4：状態
+var _plPend=[];               // まだ列に入れていない ✔（まとめ中）[{rec}]
+var _plChkTimer=null;         // ✔ のまとめのタイマー
+var _regChkPend=false;        // 今までの準備チェック（印だけ）の保存待ち（_checkPending を2つで分け合う）
+var _rbGen=0;                 // 取り消し（rollbackUnsaved）の回数（応答が取り消しの後に来たら手元を戻さない）
+var _plAdj=null;              // 持出し画面を工具表の行から開いたとき {pid, lid}
+var _plEdits={};              // 管理者の編集中の変更 {工具表id:{hd:{}, f:{行id:{項目:値}}, add:[行], del:{行id:true}, open:{行id:true}}}
+var _plCur=null;              // 開いている工具表の編集画面
+var _plPdf={};                // {工具表id:{busy:true}|{url,pages,name}}
+var _plLoading={};            // {工具表id:true} 行を読み込み中
+var _plNew=null;              // 新しく作る画面の入力
+var _plAddSel={};             // 「＋工具を追加」で選んだ工具 {tmId:true}
+
+// ---------- フェーズ4：データの形 ----------
+function plNum(v){var n=Number(v);return isNaN(n)?0:n;}
+function plStr(v){return v==null?'':String(v);}
+function plQtyNorm(v){
+  if(v===''||v==null)return '';
+  var n=parseInt(v,10);
+  return (isNaN(n)||n<0)?'':n;
+}
+function plLineNorm(l){
+  l=l||{};
+  var nm=plStr(l.nm);
+  if(!nm&&l.tm){var t0=findTM(plStr(l.tm));if(t0)nm=plStr(t0.name);} // レビュー4 N1：GAS は工具マスターにある工具の nm を送らない
+  return {id:plStr(l.id), ord:plNum(l.ord), tm:plStr(l.tm), nm:nm, hin:plStr(l.hin), spec:plStr(l.spec),
+    qty:plQtyNorm(l.qty), qd:qtyDispNorm(l.qd), br:Math.max(0,parseInt(l.br,10)||0), note:plStr(l.note), lq:Math.max(0,parseInt(l.lq,10)||0), ck:l.ck?1:0, lby:plStr(l.lby), lts:plNum(l.lts)};
+}
+function plSortLines(a){
+  return a.sort(function(x,y){return (x.ord-y.ord)||(x.id<y.id?-1:x.id>y.id?1:0);});
+}
+function plNorm(p){
+  p=p||{};
+  var o={id:plStr(p.id), site:plStr(p.site), title:plStr(p.title), chap:plStr(p.chap), show:p.show?1:0,
+    created:plNum(p.created), cby:plStr(p.cby), upd:plNum(p.upd), uby:plStr(p.uby), pdf:plStr(p.pdf), pdfAt:plNum(p.pdfAt),
+    lines:Array.isArray(p.lines)?plSortLines(p.lines.map(plLineNorm)):null};
+  // GAS が見出しだけの工具表に行の数を付けている場合（一覧の表示用。無くてもよい）
+  if(p.cnt&&typeof p.cnt==='object'){o.n=plNum(p.cnt.n);o.nk=plNum(p.cnt.t);o.nl=plNum(p.cnt.l);}
+  return o;
+}
+// getAll の plans を手元に入れる（見出しだけの工具表は、行を読み込み済みで最後の変更が同じなら行を残す）
+function plApplyLoaded(data){
+  var old={};
+  plans.forEach(function(p){old[p.id]=p;});
+  if(!SERVER_PL||!Array.isArray(data.plans)){plans=[];return;}
+  plans=data.plans.filter(function(p){return p&&p.id;}).map(function(p){
+    var n=plNorm(p), o=old[n.id];
+    if(!n.lines&&o&&o.lines&&o.upd===n.upd)n.lines=JSON.parse(JSON.stringify(o.lines));
+    return n;
+  });
+}
+function findPlan(id){for(var i=0;i<plans.length;i++){if(plans[i].id===id)return plans[i];}return null;}
+function plFindLine(pid,lid){
+  var p=findPlan(pid); if(!p||!p.lines)return null;
+  for(var i=0;i<p.lines.length;i++){if(p.lines[i].id===lid)return {p:p,l:p.lines[i]};}
+  return null;
+}
+function lsdPlan(id){
+  if(!_lastServerData||!Array.isArray(_lastServerData.plans))return null;
+  for(var i=0;i<_lastServerData.plans.length;i++){if(_lastServerData.plans[i].id===id)return _lastServerData.plans[i];}
+  return null;
+}
+function lsdPlanLine(pid,lid){
+  var p=lsdPlan(pid); if(!p||!Array.isArray(p.lines))return null;
+  for(var i=0;i<p.lines.length;i++){if(p.lines[i].id===lid)return p.lines[i];}
+  return null;
+}
+function plSiteItem(siteId,tmId){
+  for(var i=0;i<items.length;i++){if(items[i].site===siteId&&items[i].ref===tmId)return items[i];}
+  return null;
+}
+function plCompanyLeft(tmId){return Math.max(0,getSiteToolMaxQty(tmId,null));} // §5.4：会社残数（今の持出しと同じ計算）
+// ▼ フェーズ4（2026-12-23 中山さんの追加の決定）：工具表＝予定、現場在庫＝実際。
+//   工具表を作る前に作業員が工具を登録・現場へ持って行っていることがあるので、行の ✔ は「現場の数」から決める。
+//   ・現場の数 ≧ 予定数 → ✔（準備済。何もしなくてよい）
+//   ・0 ＜ 現場の数 ＜ 予定数 → 「あと N本」。✔ で足りない分（N）だけ持出し（planCheck）
+//   ・現場の数 0 → 「予定 N本」。✔ で予定数を持出し
+//   ・予定数が空（必要数・一式）→ 現場に1つでもあれば ✔。無ければ ✔ で持出し画面（数を入れる）
+//   ✔ 外しで返すのは、工具表の ✔ で持出した数（lq＝サーバーの値）だけ（前からあった在庫は返さない）
+function plPlanned(l){return (!l.qd&&typeof l.qty==='number'&&l.qty>=1)?l.qty:null;}
+function plLineState(siteId,l){
+  var it=l.tm?plSiteItem(siteId,l.tm):null, have=it?(it.qty||0):0, planned=plPlanned(l);
+  // 借用（2026-12-24 中山さんの決定）：予定のうち br は会社の外から借りる。会社から持出すのは「予定 − 借用」
+  var br=planned!=null?Math.min(planned,l.br||0):0, need=planned!=null?planned-br:null;
+  var done=!!l.ck; // ✔＝作業員が出した印だけ（会社残数とは関係ない。2026-12-24 中山さんの決定）
+  var short=need!=null?Math.max(0,need-have):0;
+  return {it:it, have:have, planned:planned, br:br, need:need, done:done, short:short, lq:l.lq||0};
+}
+function plPlansOfSite(siteId){
+  return plans.filter(function(p){return p.site===siteId;}).sort(function(a,b){return (a.created-b.created)||(a.id<b.id?-1:1);});
+}
+// 作業員の一覧に出す工具表の行（§5.1）：表示中の工具表の、工具マスターに今もある工具の行
+function plWorkerRows(siteId){
+  var res=[];
+  if(!SERVER_PL)return res;
+  plPlansOfSite(siteId).forEach(function(p){
+    if(!p.show||!p.lines)return;
+    p.lines.forEach(function(l){
+      if(!l.tm)return; // 手入力の行は PDF だけ（要確認3）
+      var t=findTM(l.tm); if(!t)return;
+      res.push({p:p,l:l,t:t});
+    });
+  });
+  return res;
+}
+
+// ---------- フェーズ4：PDF の文字（GAS の planLayout_ と同じ計算。§8.4・§8.5） ----------
+var PL_HK='｡｢｣､･ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝﾞﾟ';
+var PL_ZK='。「」、・ヲァィゥェォャュョッーアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン゛゜';
+// 半角カナ→全角カナ（濁点・半濁点はくっつける。例 ﾚﾊﾞｰﾌﾞﾛｯｸ→レバーブロック）
+//   レビュー4 N3：GAS の planHwKana_ と同じ決まりにした（直前の字にくっつける。ﾜﾞ→ヷ、ｦﾞ→ヺ、全角のカ＋ﾞ→ガ も）
+function plZenKana(s){
+  s=plStr(s);
+  if(!/[\uFF61-\uFF9F]/.test(s))return s;
+  var out='', i, c, k, prev;
+  for(i=0;i<s.length;i++){
+    c=s.charAt(i); k=PL_HK.indexOf(c);
+    if(k<0){out+=c;continue;}
+    if(c==='\uFF9E'||c==='\uFF9F'){
+      prev=out.charAt(out.length-1);
+      if(c==='\uFF9E'){
+        if('カキクケコサシスセソタチツテトハヒフヘホ'.indexOf(prev)>=0){out=out.slice(0,-1)+String.fromCharCode(prev.charCodeAt(0)+1);continue;}
+        if(prev==='ウ'){out=out.slice(0,-1)+'ヴ';continue;}
+        if(prev==='ワ'){out=out.slice(0,-1)+'\u30F7';continue;} // ヷ
+        if(prev==='ヲ'){out=out.slice(0,-1)+'\u30FA';continue;} // ヺ
+      } else if('ハヒフヘホ'.indexOf(prev)>=0){out=out.slice(0,-1)+String.fromCharCode(prev.charCodeAt(0)+2);continue;}
+    }
+    out+=PL_ZK.charAt(k);
+  }
+  return out;
+}
+function plPdfText(s){s=plStr(s);if(PL_PDF_ZENKAKU)s=plZenKana(s);return s.replace(/^[\s\u3000]+|[\s\u3000]+$/g,'');}
+// 幅の目安：全角1字＝1、半角（英数字・記号・半角カナ）＝0.5
+function plUnits(s){
+  s=plStr(s); var u=0, i, c;
+  for(i=0;i<s.length;i++){c=s.charCodeAt(i);if(c>=0xDC00&&c<=0xDFFF)continue;u+=(c<0x80||(c>=0xFF61&&c<=0xFF9F))?0.5:1;} // サロゲートの後半は数えない（GAS と同じ）
+  return u;
+}
+// 1つの欄の文字の大きさ {pt, wrap, cut}
+function plFit(text, colPt){
+  var u=plUnits(text), w=colPt-4, i;
+  for(i=0;i<PL_FONT_STEPS.length;i++){if(u*PL_FONT_STEPS[i]<=w)return {pt:PL_FONT_STEPS[i],wrap:false,cut:false};}
+  if(u*8<=w*2)return {pt:8,wrap:true,cut:false};
+  if(u*7<=w*2)return {pt:7,wrap:true,cut:false};
+  return {pt:7,wrap:true,cut:true};
+}
+// 行の各欄の文字（§8.4）
+function plCellTexts(l){
+  var t=l.tm?findTM(l.tm):null, src=t?t.name:(l.nm||''), p=parseToolName(src);
+  var hin=l.hin||(l.tm?p.hin:''), spec=l.spec||(l.tm?p.spec:'');
+  var qty=l.qd?l.qd:(l.qty===''||l.qty==null?'':String(l.qty));
+  return {hin:plPdfText(hin), spec:plPdfText(spec), qty:plPdfText(qty), note:plPdfText(l.note)};
+}
+// 行の ⚠：''／'small'（PDFで小さい字）／'cut'（PDFで入りきりません）
+function plLineWarn(l){
+  var c=plCellTexts(l), w='', k;
+  for(k in PL_COL_PT){
+    if(!PL_COL_PT.hasOwnProperty(k))continue;
+    var f=plFit(c[k],PL_COL_PT[k]);
+    if(f.cut)return 'cut';
+    if(f.pt<11||f.wrap)w='small';
+  }
+  return w;
+}
+function plZenNum(s){return plStr(s).replace(/[0-9]/g,function(d){return String.fromCharCode(d.charCodeAt(0)+0xFEE0);});}
+function plHanNum(s){return plStr(s).replace(/[０-９]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-0xFEE0);});}
+// ページ番号「７－１」（chap が空なら「１」）
+function plPageLabel(chap, n){
+  var c=plStr(chap).replace(/^[\s\u3000]+|[\s\u3000]+$/g,'');
+  return c?plZenNum(c)+'－'+plZenNum(n):plZenNum(n);
+}
+// タイトルの先頭の数字（「７．主要…」→ 7）
+function plChapFromTitle(title){
+  var m=plStr(title).match(/^[\s\u3000]*([0-9０-９]+)/);
+  return m?plHanNum(m[1]):'';
+}
+
+// ---------- フェーズ4：作業員の一覧（準備チェック）に工具表の行を並べる（§5.1・§5.2） ----------
+// 工具表の行が1つも無い現場では呼ばない（今の renderInventory のまま＝同じ文字列）
+function renderInventoryPlan(list, prow){
+  var used={};
+  prow.forEach(function(r){used[r.t.id]=true;});
+  var rest=list.filter(function(x){return !(x.ref&&used[x.ref]);});
+  var ents=prow.map(function(r){return {pl:r,ck:plLineState(r.p.site,r.l).done};}).concat(rest.map(function(x){return {it:x,ck:!!x.checked};}));
+  var hasOtherSite=sites.some(function(s){return s.id!==curSiteId;});
+  var h='<div style="display:flex;gap:8px;margin-bottom:10px">';
+  h+='<button onclick="openAddToolForSite()" style="flex:1;padding:10px 12px;background:#1a56db;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px"><span>＋</span>工具追加</button>';
+  if((hasOtherSite||SERVER_PL)&&list.length)h+='<button onclick="startBulkSelect()" style="flex:1;padding:10px 12px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">'+bulkBtnText()+'</button>';
+  h+='</div>';
+  var checkedCount=ents.filter(function(e){return e.ck;}).length;
+  var totalCount=ents.length;
+  var pct=totalCount?Math.round(checkedCount/totalCount*100):0;
+  var allDone=checkedCount===totalCount;
+  h+='<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:10px">';
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">';
+  h+='<span style="font-size:12px;font-weight:700;color:#1e293b">✅ 準備チェック</span>';
+  h+='<span style="font-size:12px;font-weight:700;color:'+(allDone?'#16a34a':'#1a56db')+'">'+checkedCount+' / '+totalCount+'件'+(allDone?' 完了！':'')+'</span>';
+  h+='</div>';
+  h+='<div style="background:#e2e8f0;border-radius:6px;height:8px;overflow:hidden">';
+  h+='<div style="background:'+(allDone?'#16a34a':'#1a56db')+';height:100%;width:'+pct+'%;border-radius:6px;transition:width 0.3s"></div>';
+  h+='</div>';
+  if(totalCount>0)h+='<div style="display:flex;gap:6px;margin-top:6px"><button onclick="filterCheck(\'all\')" class="chk-filter-btn'+(checkFilter==='all'?' active':'')+'" style="font-size:11px;padding:3px 10px;border-radius:6px;border:1px solid #e2e8f0;background:'+(checkFilter==='all'?'#1a56db':'#fff')+';color:'+(checkFilter==='all'?'#fff':'#64748b')+';cursor:pointer;font-family:inherit">全て</button><button onclick="filterCheck(\'unchecked\')" class="chk-filter-btn'+(checkFilter==='unchecked'?' active':'')+'" style="font-size:11px;padding:3px 10px;border-radius:6px;border:1px solid #e2e8f0;background:'+(checkFilter==='unchecked'?'#dc2626':'#fff')+';color:'+(checkFilter==='unchecked'?'#fff':'#64748b')+';cursor:pointer;font-family:inherit">未準備 '+(totalCount-checkedCount)+'</button><button onclick="filterCheck(\'checked\')" class="chk-filter-btn'+(checkFilter==='checked'?' active':'')+'" style="font-size:11px;padding:3px 10px;border-radius:6px;border:1px solid #e2e8f0;background:'+(checkFilter==='checked'?'#16a34a':'#fff')+';color:'+(checkFilter==='checked'?'#fff':'#64748b')+';cursor:pointer;font-family:inherit">準備済 '+checkedCount+'</button></div>';
+  h+='</div>';
+  var filtered=checkFilter==='unchecked'?ents.filter(function(e){return !e.ck;}):checkFilter==='checked'?ents.filter(function(e){return e.ck;}):ents;
+  h+='<div class="row-header"><span style="font-size:13px;font-weight:700;color:#1e293b">工具一覧</span><span style="font-size:11px;color:#94a3b8">'+filtered.length+'件</span></div>';
+  filtered.forEach(function(e){h+=e.pl?plRowHtml(e.pl):invRowHtml(e.it);});
+  document.getElementById('content').innerHTML=h;
+}
+// 今の在庫の行（renderInventory の1行と同じ HTML）
+function invRowHtml(item){
+  var img=isPhoto(item.photo)?'<img src="'+thumbUrl(item.photo,200)+'" loading="lazy" alt="">':esc(item.photo||'🔧');
+  var ci=getCompanyInfo(item);
+  var compLow=item.mach?(ci.inCompany===0):(ci.inCompany<=5);
+  return invRowCore('data-id="'+item.id+'" onclick="openDetail(this)"', 'toggleCheck(\''+item.id+'\')', !!item.checked, img, item.name, item.note, ci.inCompany, compLow, item.unit, '現場', item.qty+'<span style="font-size:9px;color:#94a3b8">'+esc(item.unit)+'</span>');
+}
+function invRowCore(attrs, chkCall, ck, img, name, note, comp, compLow, unit, lbl2, val2){
+  var h='<div class="tool-row" '+attrs+'>';
+  h+='<div onclick="event.stopPropagation();'+chkCall+'" style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;flex-shrink:0;margin-right:6px;cursor:pointer">';
+  h+='<div style="width:24px;height:24px;border-radius:6px;border:2px solid '+(ck?'#16a34a':'#cbd5e1')+';background:'+(ck?'#16a34a':'#fff')+';display:flex;align-items:center;justify-content:center">';
+  if(ck)h+='<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-5.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  h+='</div></div>';
+  h+='<div class="tool-img">'+img+'</div>';
+  h+='<div style="flex:1;min-width:0;margin-right:8px">';
+  h+=nameHtml(name,16,13);
+  if(note)h+='<div style="font-size:10px;color:#94a3b8;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(note)+'</div>';
+  h+='</div>';
+  h+='<div style="display:flex;flex-direction:column;gap:3px;flex-shrink:0;width:88px">';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;padding:3px 7px;background:'+(compLow?'#fef2f2':'#f0fdf4')+';border:1px solid '+(compLow?'#fecaca':'#bbf7d0')+';border-radius:7px">';
+  h+='<span style="font-size:9px;color:'+(compLow?'#b91c1c':'#15803d')+';font-weight:600;white-space:nowrap">会社残数</span>';
+  h+='<span style="font-size:17px;font-weight:700;color:'+(compLow?'#dc2626':'#15803d')+';line-height:1;margin-left:4px">'+comp+'<span style="font-size:9px">'+esc(unit)+'</span></span>';
+  h+='</div>';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;padding:3px 7px;background:#f1f5f9;border-radius:7px">';
+  h+='<span style="font-size:9px;color:#64748b;font-weight:600;white-space:nowrap">'+lbl2+'</span>';
+  h+='<span style="font-size:17px;font-weight:700;color:#1e293b;line-height:1;margin-left:4px">'+val2+'</span>';
+  h+='</div>';
+  h+='</div>';
+  h+='</div>';
+  return h;
+}
+// 工具表の行（見た目は今の行と同じ。右の2段目の箱が「予定」、✔済みは「現場」）
+function plRowHtml(r){
+  var l=r.l, t=r.t, st=plLineState(r.p.site,l), it=st.it;
+  var photo=(it&&it.photo)||t.photo||'';
+  var img=isPhoto(photo)?'<img src="'+thumbUrl(photo,200)+'" loading="lazy" alt="">':esc(photo||'🔧');
+  var comp=plCompanyLeft(t.id);
+  var compLow=(it&&it.mach)?(comp===0):(comp<=5);
+  var ck=st.done, lbl2, val2;
+  if(st.have>0||st.br>0){lbl2='現場';val2=st.have+'<span style="font-size:9px;color:#94a3b8">'+esc(t.unit)+'</span>';}
+  else{
+    lbl2='予定';
+    if(l.qty!=='')val2=l.qty+'<span style="font-size:9px;color:#94a3b8">'+esc(t.unit)+'</span>';
+    else if(l.qd)val2='<span style="font-size:11px">'+esc(l.qd)+'</span>';
+    else val2='<span style="font-size:11px;color:#94a3b8">－</span>';
+  }
+  var attrs='data-pl="'+esc(r.p.id)+'" data-ln="'+esc(l.id)+'" onclick="plRowTap(this)"';
+  var note=l.note||(it?it.note:'');
+  if(st.planned!=null&&!st.br&&st.have>0&&st.have!==st.planned)note='予定'+st.planned+esc0(t.unit)+(note?' '+note:'');
+  if(st.br>0)note='借用'+st.br+esc0(t.unit)+'（予定'+st.planned+esc0(t.unit)+'）'+(note?' '+note:'');
+  return invRowCore(attrs, 'plToggleBtn(this)', ck, img, t.name, note, comp, compLow, t.unit, lbl2, val2);
+}
+function esc0(s){return s==null?'':String(s);}
+function plIdsOf(el){
+  while(el&&!(el.getAttribute&&el.getAttribute('data-ln')))el=el.parentNode;
+  return el?{pid:el.getAttribute('data-pl'),lid:el.getAttribute('data-ln')}:null;
+}
+function plToggleBtn(el){var r=plIdsOf(el);if(r)plToggle(r.pid,r.lid);}
+// ✔ の箱をタップ（§5.2）
+function plToggle(pid,lid){ // 印だけ。もう一度押すと外れる（在庫・会社残数は動かない）
+  if(!SERVER_PL||!GAS_LOADED)return;
+  var r=plFindLine(pid,lid); if(!r||!findTM(r.l.tm))return;
+  var l=r.l, on=!l.ck, ts=Date.now();
+  wqSealTail();
+  // まとめている間に押し直した行は、最後の状態だけ送る
+  for(var i=0;i<_plPend.length;i++){
+    var q=_plPend[i];
+    if(q.kind==='ck'&&q.pid===pid&&q.lid===lid){
+      l.ck=on?1:0; l.lby=on?(curUser||''):''; l.lts=on?ts:0;
+      if(q.prev.ck===l.ck){l.lby=q.prev.lby;l.lts=q.prev.lts;_plPend.splice(i,1);}
+      else{q.on=on;q.op.on=on;q.op.ts=ts;}
+      bumpGen(); renderContent(); plSchedule(); return;
+    }
+  }
+  var rec={kind:'ck', pid:pid, lid:lid, on:on, gen:_rbGen, site:r.p.site, tm:l.tm, itemId:null, prev:{lq:l.lq,ck:l.ck,lby:l.lby,lts:l.lts}};
+  rec.op={plan:pid, line:lid, on:on, ts:ts};
+  l.ck=on?1:0; l.lby=on?(curUser||''):''; l.lts=on?ts:0;
+  _plPend.push(rec);
+  bumpGen(); renderContent();
+  plSchedule();
+}
+// 全部借用の行をタップ
+function plAllBrInfo(r,t,st){
+  var h='<div class="modal-title">'+esc(t.name)+'</div><div class="pl-noundo" style="font-size:14px;color:#475569;line-height:1.7;margin:10px 0">全部借用の予定です（'+st.br+esc(t.unit)+'）。会社から持出すものはありません。</div>';
+  h+='<div class="modal-actions"><button class="btn-cancel" onclick="closeModal()">閉じる</button></div>';
+  showModal(h,{id:'plInfo:'+r.p.id+':'+r.l.id,reopen:function(){plAllBrInfo(r,t,st);}});
+}
+// 行をタップ：現場にその工具の行がある＝今の詳細画面（持出し・返却・他現場へ・履歴。✔済みも「あと N」も同じ）、
+//   現場にまだ無い＝持出し画面（数は予定の数）。不足分だけの持出しは ✔ の箱（レビュー4 M4）
+function plRowTap(el){
+  var ids=plIdsOf(el); if(!ids)return;
+  var r=plFindLine(ids.pid,ids.lid); if(!r)return;
+  var t=findTM(r.l.tm); if(!t)return;
+  var st=plLineState(r.p.site,r.l);
+  if(st.it){openDetailById(st.it.id);return;}
+  if(st.need===0){plAllBrInfo(r,t,st);return;} // 全部借用
+  plOpenAdjust(ids.pid,ids.lid);
+}
+// 今の持出し画面を工具表の行で開く。数の初期値（§5.2 ③-1）
+// 持出し画面に出す予定の案内（2026-12-24 中山さんの要望）：「借用45本（予定54本）」。借用が無ければ「予定54本」
+function plAdjInfoHtml(item){
+  var r=null, st, u;
+  if(_plAdj)r=plFindLine(_plAdj.pid,_plAdj.lid);
+  else if(item&&item.ref)plWorkerRows(item.site).forEach(function(x){if(!r&&x.l.tm===item.ref)r=x;});
+  if(!r)return '';
+  st=plLineState(r.p.site,r.l); if(st.planned==null)return '';
+  var t=findTM(r.l.tm); u=esc(t?t.unit:'');
+  return '<div class="pl-adjinfo" style="margin-top:6px;font-size:14px;font-weight:700;color:'+(st.br?'#c2410c':'#475569')+'">'+(st.br?'借用'+st.br+u+'（予定'+st.planned+u+'）':'予定'+st.planned+u)+'</div>';
+}
+function plOpenAdjust(pid,lid){
+  var r=plFindLine(pid,lid); if(!r)return;
+  var l=r.l, t=findTM(l.tm); if(!t)return;
+  var st=plLineState(r.p.site,l), it=st.it, left=plCompanyLeft(t.id);
+  var v=(st.planned!=null)?Math.max(1,st.short):1; // 予定数（現場に一部あれば足りない分）。数が無ければ1
+  if(v>left)v=Math.max(1,left);
+  _plAdj={pid:pid,lid:lid};
+  pendType='out'; pendId=it?it.id:null; qVal=v;
+  window._adjNote='';
+  renderAdjustModal();
+}
+// 持出し画面が使う「行」（工具表の行のときは現場の在庫の行、無ければ工具マスターから作った仮の行）
+function adjItem(){
+  if(!_plAdj)return findItem(pendId);
+  var r=plFindLine(_plAdj.pid,_plAdj.lid); if(!r)return null;
+  var t=findTM(r.l.tm); if(!t)return null;
+  var it=plSiteItem(r.p.site,t.id);
+  if(it)return it;
+  return {id:null,name:t.name,cat:t.cat||'工具',site:r.p.site,unit:t.unit,total:t.total,qty:0,mach:false,note:'',photo:t.photo||'',ref:t.id};
+}
+// 持出し画面の「持出しする」（工具表の行）＝ ✔
+function plExecAdjust(){
+  var a=_plAdj, r=a?plFindLine(a.pid,a.lid):null, t=r?findTM(r.l.tm):null;
+  if(!r||!t){_plAdj=null;closeModal();toast('工具表が変わりました。もう一度確かめてください');return;}
+  var qEl=document.getElementById('adj-qty'); if(qEl)qVal=parseInt(qEl.value)||0;
+  var ne=document.getElementById('adj-note'), note=ne?ne.value.trim():'';
+  var amt=qVal;
+  if(amt<=0){toast('数量を入力してください');return;}
+  var left=plCompanyLeft(t.id);
+  if(amt>left){toast('会社残数が足りません（残'+left+t.unit+'）');return;}
+  _plAdj=null; window._adjNote=''; closeModal();
+  plTakeLocal(r.p,r.l,t,amt,note);
+  plFlush(); // 数を直した持出しはまとめずにすぐ列へ
+}
+function plNowText(){var now=new Date();return {ds:now.getFullYear()+'/'+(now.getMonth()+1)+'/'+now.getDate(), ts:('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2)};}
+// 工具表の行から持出し画面を開いて「持出しする」：入れた数をそのまま持出し（✔ の印は変えない）
+function plTakeLocal(p,l,t,amt,note){
+  wqSealTail(); // フェーズ3（C1）と同じ：列の最後の保存の中身を、手元の数を変える前に決める
+  var site=p.site, it=plSiteItem(site,t.id), ts=Date.now();
+  var rec={kind:'take', pid:p.id, lid:l.id, on:true, amt:amt, gen:_rbGen, site:site, tm:t.id, prev:{lq:l.lq,ck:l.ck,lby:l.lby,lts:l.lts}, created:false, toolAdded:false};
+  if(it){rec.itemId=it.id;it.qty=(it.qty||0)+amt;}
+  else{
+    it={id:mkId(),name:t.name,cat:t.cat||'工具',site:site,unit:t.unit,total:t.total,qty:amt,mach:false,note:'',photo:t.photo||'',ref:t.id,checked:0};
+    items.push(it); rec.itemId=it.id; rec.created=true;
+    rec.toolAdded=siteToolAdd(findSite(site),t.id,amt);
+  }
+  var h={ts:ts,type:'out',iid:it.id,name:it.name,site:site,amt:amt,user:curUser,note:note?'工具表 '+note:'工具表',after:it.qty};
+  hist.unshift(h); rec.h=h;
+  var ph=(typeof it.photo==='string'&&it.photo.indexOf('data:')===0)?'':(it.photo||'');
+  rec.op={plan:p.id, line:l.id, on:true, amt:amt, exact:true, item:{id:it.id,site:site,ref:t.id,name:it.name,cat:it.cat||'',unit:it.unit||'',total:it.total||0,mach:it.mach?1:0,photo:ph}};
+  _plPend.push(rec);
+  bumpGen();
+  renderContent();
+}
+// ✔ のまとめ（800ms。20件たまったらすぐ）
+function plSchedule(){
+  _checkPending=true;
+  if(_plChkTimer)clearTimeout(_plChkTimer);
+  if(_plPend.length>=PL_CHECK_MAX){plFlush();return;}
+  _plChkTimer=setTimeout(plFlush,PL_CHECK_BATCH_MS);
+}
+// まとめた ✔ を列に入れる（1つの planCheck の仕事）
+function plFlush(){
+  if(_plChkTimer){clearTimeout(_plChkTimer);_plChkTimer=null;}
+  var recs=_plPend; _plPend=[];
+  if(recs.length)plPushCheckJob(recs);
+  _checkPending=_regChkPend;
+}
+function plPendHasItem(id){
+  for(var i=0;i<_plPend.length;i++){if(String(_plPend[i].itemId)===String(id))return true;}
+  return false;
+}
+// planCheck の仕事を列に入れる
+function plOpId(pfx){return pfx+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);}
+function plPushCheckJob(recs){
+  if(!GAS_LOADED){ // レビュー4 N6：送れない（読み込みに失敗した状態）→ 黙って捨てずに、取り消し＋赤い帯（ほかの失敗と同じ）
+    try{rollbackUnsaved();}catch(e){console.warn(e);}
+    toast(FAIL_TEXT);
+    return;
+  }
+  var ops=recs.map(function(rec){
+    var o=JSON.parse(JSON.stringify(rec.op));
+    if(rec.h)o.hist=JSON.parse(JSON.stringify(rec.h));
+    return o;
+  });
+  var body={action:'planCheck', cv:5, opId:plOpId('pc'), user:curUser, ops:ops};
+  var job={kind:'plan', hists:recs.map(function(r){return r.h;}).filter(function(h){return !!h;}),
+    ids:recs.map(function(r){return r.itemId==null?null:String(r.itemId);}).filter(function(x){return x!=null;}), body:body, recs:recs};
+  plRunJob(job, function(res){ plCheckResult(job,res); });
+  wqPush(job);
+}
+// 列の仕事の送り方（adjust と同じ：失敗したら2秒後に同じ伝票番号で1回だけ再送、だめなら取り消し＋赤い帯）
+function plRunJob(job, onOkFn, onRejFn){
+  var finished=false, jobFin=null;
+  function endFlag(){ if(finished||job.dead)return false; finished=true; return true; }
+  function onOk(res){
+    if(!endFlag())return;
+    try{ if(res.status==='rejected'&&onRejFn)onRejFn(res); else onOkFn(res); }
+    catch(e){console.warn('工具表の応答の処理でエラー',e);_lastRev=null;}
+    finally{jobFin();plPdfAreaRefresh();}
+  }
+  function onFail(){
+    if(!endFlag())return;
+    job.failed=true; // レビュー4 M2：取り消しで、この仕事の編集（工具表の保存）を未保存に戻す
+    try{ rollbackUnsaved(); toast(FAIL_TEXT); }catch(e){console.warn(e);}
+    finally{jobFin();}
+  }
+  function good(err,res){ return !err&&res&&(res.status==='ok'||(onRejFn&&res.status==='rejected')); }
+  job.run=function(fin){
+    jobFin=fin;
+    wqPost(job,job.body,function(err,res){
+      if(good(err,res)){onOk(res);return;}
+      console.warn('工具表の送信に失敗（1回目）、2秒後に同じ伝票番号で再送...',err,res);
+      setTimeout(function(){
+        if(finished||job.dead)return;
+        wqPost(job,job.body,function(err2,res2){
+          if(good(err2,res2)){onOk(res2);return;}
+          console.warn('工具表の送信に失敗（再送）',err2,res2);
+          onFail();
+        });
+      },ADJ_RETRY_DELAY_MS);
+    });
+  };
+}
+// 応答の行の状態を手元と控えに反映
+function plSetLine(pid,lid,sl){
+  if(!sl)return;
+  var r=plFindLine(pid,lid), v={lq:Math.max(0,parseInt(sl.lq,10)||0), ck:sl.ck?1:0, lby:plStr(sl.lby), lts:plNum(sl.lts)};
+  if(r){r.l.lq=v.lq;r.l.ck=v.ck;r.l.lby=v.lby;r.l.lts=v.lts;}
+  var ll=lsdPlanLine(pid,lid); if(ll){ll.lq=v.lq;ll.ck=v.ck;ll.lby=v.lby;ll.lts=v.lts;}
+}
+// 手元の ✔ の操作を戻す（op の rejected・already のとき。取り消しの後なら手元は控えに戻っているので何もしない）
+function plUndo(rec){
+  if(rec.gen!==_rbGen){plDropHist(rec.h);return;}
+  var r=plFindLine(rec.pid,rec.lid);
+  if(rec.kind==='ck'){
+    if(r&&!_plPend.some(function(q){return q.kind==='ck'&&q.pid===rec.pid&&q.lid===rec.lid;})){r.l.ck=rec.prev.ck;r.l.lby=rec.prev.lby;r.l.lts=rec.prev.lts;}
+    bumpGen(); return;
+  }
+  var it=rec.itemId!=null?findItem(rec.itemId):null;
+  if(it){
+    if(rec.created){items.splice(items.indexOf(it),1);if(rec.toolAdded)siteToolRemove(findSite(it.site),it.ref);}
+    else it.qty=Math.max(0,(it.qty||0)-rec.amt);
+  }
+  plDropHist(rec.h);
+  bumpGen();
+}
+function plDropHist(h){
+  if(!h)return;
+  var k=histKeyOf(h);
+  hist=hist.filter(function(x){return x!==h&&!(x&&!_knownHist[histKeyOf(x)]&&histKeyOf(x)===k);});
+}
+// 応答の在庫の行（{id, qty, removed?, recreated?, redirectId?}）を手元と控えに合わせる
+function plSyncItem(rec, ri, rev){
+  if(!ri||typeof ri!=='object')return;
+  var site=rec.site, tmId=rec.tm, t=findTM(tmId);
+  var sid=String(ri.redirectId||ri.id||rec.itemId||'');
+  var q=parseInt(ri.qty,10);
+  var loc=(rec.itemId!=null?findItem(rec.itemId):null)||(sid?findItem(sid):null)||plSiteItem(site,tmId);
+  if(ri.removed||!(q>0)){
+    if(loc){var li0=items.indexOf(loc);if(li0>=0)items.splice(li0,1);}
+    for(var i=items.length-1;i>=0;i--){if(items[i].id===sid)items.splice(i,1);}
+    siteToolRemove(findSite(site),tmId);
+    if(_lastServerData&&Array.isArray(_lastServerData.items))_lastServerData.items=_lastServerData.items.filter(function(x){return !(x.id===sid||(x.site===site&&x.ref===tmId));});
+    siteToolRemove(lsdSite(site),tmId);
+    return;
+  }
+  if(loc&&sid&&loc.id!==sid){
+    var oldId=loc.id, other=findItem(sid);
+    if(other&&other!==loc){items.splice(items.indexOf(loc),1);loc=other;}
+    else loc.id=sid;
+    hist.forEach(function(h){if(h&&h.iid===oldId&&!_knownHist[histKeyOf(h)])h.iid=sid;});
+    _plPend.forEach(function(p){if(String(p.itemId)===String(oldId)){p.itemId=sid;if(p.op&&p.op.item)p.op.item.id=sid;}});
+    wqRemapId(oldId,sid); navRemapId(oldId,sid);
+    if(_lastServerData&&Array.isArray(_lastServerData.items))_lastServerData.items=_lastServerData.items.filter(function(x){return x.id!==oldId;});
+    rec.itemId=sid;
+  }
+  if(!loc&&t){
+    loc={id:sid,name:t.name,cat:t.cat||'工具',site:site,unit:t.unit,total:t.total,qty:q,mach:false,note:'',photo:t.photo||'',ref:tmId,checked:0};
+    items.push(loc);
+  } else if(loc){
+    var stale=itemRevStale(loc.id,rev);
+    if(!stale&&!wqRowQueued(loc.id)&&!plPendHasItem(loc.id))loc.qty=q;
+    if(!stale)itemRevSee(loc.id,rev);
+  }
+  siteToolAdd(findSite(site),tmId,q);
+  if(_lastServerData&&Array.isArray(_lastServerData.items)&&loc){
+    var li=lsdItem(loc.id);
+    if(li){li.qty=q;li.checked=loc.checked?1:0;}
+    else{var cp=plainRow(loc);cp.qty=q;_lastServerData.items.push(cp);}
+    siteToolAdd(lsdSite(site),tmId,q);
+  }
+}
+// 同じ行の ✔ が、この応答より後の列に入っているか
+function plCkQueued(rec){
+  return _wq.some(function(j){return j.kind==='plan'&&(j.recs||[]).some(function(q){return q!==rec&&q.kind==='ck'&&q.pid===rec.pid&&q.lid===rec.lid;});});
+}
+// planCheck の応答（op ごと。§5.4）
+function plCheckResult(job,res){
+  var results=Array.isArray(res.results)?res.results:[], rej=0, msgs=[], done=[], unsure=false, nt=plNowText();
+  job.recs.forEach(function(rec,i){
+    var r=results[i];
+    try{
+      if(!r||typeof r!=='object'){unsure=true;if(rec.h)markHistKnown([rec.h]);return;}
+      if(r.rejected){plUndo(rec);rej++;return;}
+      if(rec.kind==='ck'){ // 印：サーバーの状態に合わせる（後から押し直していれば、そちらが勝つ）
+        if(!_plPend.some(function(q){return q.kind==='ck'&&q.pid===rec.pid&&q.lid===rec.lid;})&&!plCkQueued(rec))plSetLine(rec.pid,rec.lid,r.line);
+        if(r.lineErr)unsure=true;
+        return;
+      }
+      if(r.noop){plUndo(rec);unsure=true;return;}
+      plSetLine(rec.pid,rec.lid,r.line);
+      if(r.item)plSyncItem(rec,r.item,res.rev);
+      if(r.hist&&typeof r.hist==='object'&&rec.h){
+        Object.keys(r.hist).forEach(function(k){rec.h[k]=r.hist[k];});
+      }
+      if(r.hist&&typeof r.hist==='object'){
+        var h=rec.h||JSON.parse(JSON.stringify(r.hist));
+        markHistKnown([h]);
+        var hk=histKeyOf(h);
+        if(!hist.some(function(x){return x&&histKeyOf(x)===hk;}))hist.unshift(h);
+        if(_lastServerData&&Array.isArray(_lastServerData.hist))_lastServerData.hist.push(JSON.parse(JSON.stringify(h)));
+      } else if(rec.on&&rec.h){
+        markHistKnown([rec.h]); // 履歴の書き込みだけ失敗（GAS は成功扱い）。saveAll で送り直さない
+      } else if(rec.h){
+        plDropHist(rec.h); // 返す数が0だった（他の人が先に返却・移動）
+      }
+      if(r.lineErr)unsure=true;
+      // トースト：サーバーが実際に動かした数（P4-07c。手元の見込みの数ではない）
+      var tt=findTM(rec.tm), tn=tt?tt.name:(rec.h?rec.h.name:''), tu=tt?tt.unit:'';
+      var mvd=parseInt(r.move,10)||0;if(mvd>0)done.push(curUser+'が'+tn+' '+mvd+tu+'を持出し');
+    }catch(e){console.warn('✔ の応答の反映でエラー',e);unsure=true;}
+  });
+  if(!res.dup&&!rej&&!unsure)noteWriteRev(res); else _lastRev=null;
+  if(done.length)toast('📤 '+nt.ds+' '+nt.ts+' '+done.join('／'));
+  if(rej){
+    toast('工具表が変わりました。もう一度確かめてください');
+    if(_rollbackReloadTimer)clearTimeout(_rollbackReloadTimer);
+    _rollbackReloadTimer=setTimeout(function(){_rollbackReloadTimer=null;silentReload();},3000);
+  } else if(msgs.length)toast(msgs[0]);
+  bumpGen();
+  try{if(curSiteId)renderContent();}catch(eR){console.warn(eR);}
+  plRefreshOpenModal();
+}
+
+// ---------- フェーズ4：管理者メニュー「📄 工具表（提出用）」 ----------
+function plTopPage(){var t=_navChain[_navChain.length-1];return (modalIsOpen()&&t)?t.id:'';}
+// ハーネス P4-25：自動更新してよいモーダルか（工具表の編集画面が一番上で、入力欄にフォーカスが無い）。
+//   読み込んだら plRefreshOpenModal が最新の工具表の上に自分の変更（_plEdits）を重ねて描き直す
+function plEdReloadOk(){
+  if(!SERVER_PL)return false;
+  if(plTopPage().indexOf('plEd:')!==0)return false;
+  var ae=document.activeElement, mc=document.getElementById('modal-content');
+  if(ae&&mc&&mc.contains(ae)&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'))return false;
+  return true;
+}
+// 自動更新・取り消し・保存の応答の後、開いている工具表の画面を最新で描き直す（自分の変更は _plEdits に残っている）
+function plRefreshOpenModal(){
+  if(!SERVER_PL)return;
+  var id=plTopPage();
+  try{
+    if(id==='plList')openPlanList();
+    else if(id.indexOf('plEd:')===0){
+      var pid=id.slice(5), ae=document.activeElement, mc=document.getElementById('modal-content');
+      if(!findPlan(pid))openPlanList();
+      else if(!findPlan(pid).lines){ // 表示していない工具表がほかの人の保存で変わった（行を読み直す。P4-25 の自動更新でも）
+        if(!_plLoading[pid])plFetchLines(pid,function(){if(plTopPage()==='plEd:'+pid)plEdRender(pid,true);});
+      }
+      else if(ae&&mc&&mc.contains(ae)&&(ae.tagName==='INPUT'||ae.tagName==='SELECT'))plEdMarkDirty(); // 入力中は描き直さない（文字・フォーカスを守る）
+      else plEdRender(pid,true);
+    }
+  }catch(e){console.warn(e);}
+}
+// 「積込 a/b」：b＝工具の行、a＝その中で準備済み（現場の数が予定を満たす）の行。行を読んでいない工具表は GAS の cnt（積込済みの行の数）
+function plCounts(p){
+  if(!p.lines){return (p.n!=null)?{n:p.n,b:(p.nk!=null?p.nk:null),a:(p.nl!=null?p.nl:null)}:null;}
+  var b=0,a=0;
+  p.lines.forEach(function(l){if(l.tm){b++;if(plLineState(p.site,l).done)a++;}});
+  return {n:p.lines.length,b:b,a:a};
+}
+function openPlanList(){
+  if(!SERVER_PL){toast('この機能は今の GAS では使えません');return;}
+  var h='<div class="modal-title">工具表（提出用）</div>';
+  h+='<div class="modal-sub">「作業員の画面に出す」を入れて保存すると、予定の数が会社残数から引かれます。</div>';
+  h+='<div style="margin-bottom:14px">';
+  var siteIds={};
+  function rowOf(p){
+    var c=plCounts(p), info=[];
+    info.push(c?(c.n+'行'):'行は開くと読み込みます');
+    if(c&&c.b!=null&&c.a!=null)info.push('準備 '+c.a+'/'+c.b);
+    info.push(p.show?'作業員に表示中':'下書き');
+    var r='<div class="pl-list-row" style="display:flex;align-items:center;padding:8px 0 8px 12px;border-bottom:1px solid #f1f5f9">';
+    r+='<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:#1e293b">'+esc(p.title||'（タイトルなし）')+'</div>';
+    r+='<div style="font-size:11px;color:#64748b;margin-top:2px">'+esc(info.join(' ・ '))+(plEdDirty(p.id)?' <span style="color:#c2410c;font-weight:700">・未保存の変更あり</span>':'')+'</div></div>';
+    r+='<button class="pl-open" data-pid="'+esc(p.id)+'" onclick="plEdOpenBtn(this)" style="padding:6px 12px;background:#1a56db;color:#fff;border:none;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;flex-shrink:0">開く</button>';
+    r+='</div>';
+    return r;
+  }
+  sites.forEach(function(s){
+    siteIds[s.id]=true;
+    h+='<div style="font-size:13px;font-weight:700;color:#92400e;padding:10px 0 4px">📍 '+esc(s.name)+'</div>';
+    var ps=plPlansOfSite(s.id);
+    if(!ps.length)h+='<div style="font-size:12px;color:#94a3b8;padding:2px 0 6px 12px">（工具表なし）</div>';
+    ps.forEach(function(p){h+=rowOf(p);});
+  });
+  var orphan=plans.filter(function(p){return !siteIds[p.site];});
+  if(orphan.length){
+    h+='<div style="font-size:13px;font-weight:700;color:#94a3b8;padding:10px 0 4px">📍 （消えた現場）</div>';
+    orphan.forEach(function(p){h+=rowOf(p);});
+  }
+  h+='</div>';
+  h+='<button class="btn-full" style="background:#1a56db;color:#fff" onclick="plNewOpen()">＋ 新しい工具表を作る</button>';
+  h+='<div class="modal-actions"><button class="btn-cancel" onclick="closeModal()">← 戻る</button></div>';
+  showModal(h,{id:'plList',reopen:openPlanList});
+}
+function plEdOpenBtn(el){plEdOpen(el.getAttribute('data-pid'));}
+
+// ----- 新しく作る（§7.3） -----
+function plLastTitle(){
+  var t='';
+  try{t=localStorage.getItem('kougu_pl_title')||'';}catch(e){}
+  if(t)return t;
+  var last=null; plans.forEach(function(p){if(!last||p.created>last.created)last=p;});
+  return last?last.title:'７．主要機械工具一覧表';
+}
+function plNewOpen(){
+  if(!_plNew){
+    var t=plLastTitle();
+    _plNew={site:(sites.find(function(s){return s.id===curSiteId;})||sites[0]||{}).id||'', title:t, chap:plChapFromTitle(t), chapEdited:false, src:'empty', copy:'', show:PL_DEFAULT_SHOW};
+  }
+  var n=_plNew;
+  var h='<div class="modal-title">新しい工具表</div>';
+  h+='<label class="lbl">現場</label><select id="pln-site" class="sel" onchange="_plNew.site=this.value">';
+  sites.forEach(function(s){h+='<option value="'+esc(s.id)+'"'+(s.id===n.site?' selected':'')+'>'+esc(s.name)+'</option>';});
+  h+='</select>';
+  h+='<label class="lbl">タイトル</label><input id="pln-title" class="inp" type="text" value="'+esc(n.title)+'" oninput="plNewTitle(this.value)">';
+  h+='<label class="lbl">ページ番号（－1, －2 …の前。タイトルの先頭の数字から自動。直せます）</label><input id="pln-chap" class="inp" type="text" inputmode="numeric" style="width:90px" value="'+esc(n.chap)+'" oninput="_plNew.chap=this.value;_plNew.chapEdited=true">';
+  h+='<label class="lbl">最初の中身</label>';
+  function rd(v,lbl){return '<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1e293b;margin-bottom:8px"><input type="radio" name="pln-src" value="'+v+'"'+(n.src===v?' checked':'')+' onchange="_plNew.src=this.value" style="width:18px;height:18px">'+lbl+'</label>';}
+  h+=rd('empty','空から');
+  h+=rd('site','この現場に今ある工具から（数は今の現場の数）');
+  var others=plans.slice().sort(function(a,b){return a.created-b.created;});
+  if(others.length){
+    h+=rd('copy','ほかの工具表をコピー');
+    h+='<select id="pln-copy" class="sel" onchange="_plNew.copy=this.value;_plNew.src=\'copy\';var r=document.querySelector(\'input[name=pln-src][value=copy]\');if(r)r.checked=true;"><option value="">（選ぶ）</option>';
+    others.forEach(function(p){var s=findSite(p.site);h+='<option value="'+esc(p.id)+'"'+(p.id===n.copy?' selected':'')+'>'+esc((s?s.name:'（消えた現場）')+'：'+p.title)+'</option>';});
+    h+='</select>';
+  }
+  h+='<div style="font-size:12px;color:#64748b;margin:4px 0 12px">最初は下書きです。作業員には見えず、会社残数も動きません。</div>';
+  h+='<div class="modal-actions"><button class="btn-cancel" onclick="_plNew=null;openPlanList()">戻る</button><button class="btn-primary" id="pln-make" onclick="plCreate()">作る</button></div>';
+  showModal(h,{id:'plNew',reopen:plNewOpen});
+}
+function plNewTitle(v){
+  if(!_plNew)return;
+  _plNew.title=v;
+  if(!_plNew.chapEdited){_plNew.chap=plChapFromTitle(v);var c=document.getElementById('pln-chap');if(c)c.value=_plNew.chap;}
+}
+function plNewLineId(){return 'pn'+mkId().slice(1);}
+function plCreate(){
+  var n=_plNew; if(!n)return;
+  var te=document.getElementById('pln-title'); if(te)n.title=te.value;
+  var ce=document.getElementById('pln-chap'); if(ce)n.chap=ce.value;
+  var se=document.getElementById('pln-site'); if(se)n.site=se.value;
+  var title=String(n.title||'').replace(/^[\s\u3000]+|[\s\u3000]+$/g,''), site=findSite(n.site);
+  if(!site){toast('現場を選んでください');return;}
+  if(!title){toast('タイトルを入れてください');return;}
+  var lines=[];
+  if(n.src==='site'){
+    items.filter(function(x){return x.site===site.id&&x.ref&&findTM(x.ref);}).forEach(function(x){
+      if(lines.some(function(l){return l.tm===x.ref;}))return;
+      var t=findTM(x.ref);
+      lines.push({tm:t.id,nm:t.name,hin:'',spec:'',qty:x.qty||0,qd:qtyDispNorm(t.qtyDisp),note:''});
+    });
+  } else if(n.src==='copy'){
+    var src=findPlan(n.copy);
+    if(!src){toast('コピーする工具表を選んでください');return;}
+    if(!src.lines){
+      plFetchLines(src.id,function(ok){ if(ok&&plTopPage()==='plNew')plCreate(); else if(!ok)toast('読み込めませんでした。電波の良い所でもう一度押してください'); });
+      return;
+    }
+    src.lines.forEach(function(l){lines.push({tm:l.tm,nm:l.nm,hin:l.hin,spec:l.spec,qty:l.qty,qd:l.qd,note:l.note});});
+  }
+  if(lines.length>PL_MAX_LINES){toast('工具表の行は'+PL_MAX_LINES+'行までです');return;}
+  var now=Date.now(), pid='pl'+mkId().slice(1);
+  var adds=lines.map(function(l,i){return {id:plNewLineId(),ord:(i+1)*1000,tm:l.tm||'',nm:l.nm||'',hin:l.hin||'',spec:l.spec||'',qty:plQtyNorm(l.qty),qd:qtyDispNorm(l.qd),note:l.note||''};});
+  var p={id:pid,site:site.id,title:title,chap:String(n.chap||'').trim(),show:n.show?1:0,created:now,cby:curUser||'',upd:now,uby:curUser||'',pdf:'',pdfAt:0,lines:[]};
+  adds.forEach(function(a){var l=plLineNorm(a);p.lines.push(l);});
+  plans.push(p);
+  try{localStorage.setItem('kougu_pl_title',title);}catch(e){}
+  _plNew=null;
+  bumpGen();
+  var body={action:'planSave', cv:5, opId:plOpId('ps'), user:curUser,
+    plan:{id:pid,site:p.site,isNew:true,title:p.title,chap:p.chap,show:p.show}, add:adds, upd:[], del:[]};
+  plPushSaveJob(body);
+  toast('工具表を作りました');
+  _navChain=_navChain.filter(function(pg){return !(pg&&pg.id==='plNew');}); // 作った後の「戻る」は一覧へ（新しく作る画面には戻らない）
+  plEdOpen(pid);
+}
+
+// ----- 編集（§7.4） -----
+function plEdState(pid){return _plEdits[pid]||(_plEdits[pid]={hd:{},f:{},add:[],del:{},open:{}});}
+function plEdDirty(pid){
+  var e=_plEdits[pid]; if(!e)return false;
+  return Object.keys(e.hd).length>0||Object.keys(e.f).length>0||e.add.length>0||Object.keys(e.del).length>0;
+}
+function plEdHead(pid){
+  var p=findPlan(pid)||{}, e=_plEdits[pid]||{hd:{}};
+  return {title:e.hd.hasOwnProperty('title')?e.hd.title:p.title, chap:e.hd.hasOwnProperty('chap')?e.hd.chap:p.chap, show:e.hd.hasOwnProperty('show')?e.hd.show:p.show};
+}
+// 保存済み（最新）に自分の変更を重ねた行（ord の順）。lq は最新のまま
+function plEdLines(pid){
+  var p=findPlan(pid); if(!p||!p.lines)return [];
+  var e=_plEdits[pid]||{f:{},add:[],del:{}}, res=[];
+  p.lines.forEach(function(l){
+    if(e.del[l.id])return;
+    var c=JSON.parse(JSON.stringify(l)), f=e.f[l.id];
+    if(f)Object.keys(f).forEach(function(k){c[k]=f[k];});
+    c._base=true;
+    res.push(c);
+  });
+  e.add.forEach(function(a){var c=JSON.parse(JSON.stringify(a));c._new=true;res.push(c);});
+  return plSortLines(res);
+}
+function plBaseLine(pid,lid){var r=plFindLine(pid,lid);return r?r.l:null;}
+function plAddLine(pid,lid){var e=_plEdits[pid];if(!e)return null;for(var i=0;i<e.add.length;i++){if(e.add[i].id===lid)return e.add[i];}return null;}
+function plSetF(pid,lid,k,v){
+  var e=plEdState(pid), a=plAddLine(pid,lid);
+  if(a){a[k]=v;return;}
+  var b=plBaseLine(pid,lid); if(!b)return;
+  var f=e.f[lid]||(e.f[lid]={});
+  if(b[k]===v)delete f[k]; else f[k]=v;
+  if(!Object.keys(f).length)delete e.f[lid];
+}
+function plSetHd(k,v){
+  var pid=_plCur, p=findPlan(pid); if(!p)return;
+  var e=plEdState(pid);
+  if(p[k]===v)delete e.hd[k]; else e.hd[k]=v;
+  plEdMarkDirty();
+}
+function plEdChap(v){plSetHd('chap',String(v).trim());plEdRenderLines();}
+function plEdTitle(v){
+  plSetHd('title',v);
+  var e=_plEdits[_plCur], p=findPlan(_plCur);
+  // ページ番号がタイトルの数字と同じだった（自動のまま）なら、新しいタイトルの数字に合わせる
+  if(p&&!(e&&e.hd.hasOwnProperty('chap'))&&String(p.chap)===plChapFromTitle(p.title)){
+    var c=plChapFromTitle(v);
+    if(c!==String(p.chap)){plSetHd('chap',c);var ce=document.getElementById('pl-chap');if(ce)ce.value=c;plEdRenderLines();}
+  }
+}
+function plLidOf(el){
+  while(el&&!(el.getAttribute&&el.getAttribute('data-lid')))el=el.parentNode;
+  return el?el.getAttribute('data-lid'):null;
+}
+function plEdOpen(pid){
+  var p=findPlan(pid);
+  if(!p){toast('この工具表はありません（ほかの人が削除しました）');openPlanList();return;}
+  _plCur=pid; _xl=null;
+  if(!p.lines&&!_plLoading[pid]){
+    plFetchLines(pid,function(ok){
+      if(plTopPage()!=='plEd:'+pid)return;
+      if(!ok)toast('読み込めませんでした。電波の良い所でもう一度開いてください');
+      plEdRender(pid,true);
+    });
+  }
+  plEdRender(pid,false);
+}
+// 表示していない工具表の行を読む（doGet action=plan。§4.5）
+function plFetchLines(pid,cb){
+  _plLoading[pid]=true;
+  gasGet({action:'plan',id:pid},function(err,res){
+    delete _plLoading[pid];
+    var sp=res&&res.plan;
+    if(err||!sp||!Array.isArray(sp.lines)){if(cb)cb(false);return;}
+    var n=plNorm(sp), p=findPlan(pid);
+    if(p){p.lines=n.lines;['title','chap','show','upd','uby','pdf','pdfAt'].forEach(function(k){if(sp[k]!==undefined)p[k]=n[k];});}
+    var lp=lsdPlan(pid); if(lp)lp.lines=JSON.parse(JSON.stringify(n.lines));
+    if(cb)cb(true);
+  });
+}
+// ---------- 工具表の編集：提出用の Excel と同じ形の表に書き込む（2026-12-24 中山さんの要望） ----------
+//   マスをタップ → 上の入力欄（.xl-bar）に書く → 表に入る。
+//   _xl = {pid, lid（''＝まだ無い新しい行）, col（hin/spec/qty/note/row/title）, txt（品名・仕様の書きかけ）, before（この行の上に入れる）}
+// 「作業員の画面に出す」の説明（出して保存すると会社残数から引く。2026-12-24 中山さんの決定）
+function plShowText(p,hd){
+  if(hd.show&&p&&p.show)return '出しています。数を変えて保存すると、会社残数も変わります';
+  return hd.show?'保存すると、予定の数（借用を除く）を会社残数から引きます':'下書き中。作業員には見えず、会社残数も動きません';
+}
+function plShowUpd(){
+  var p=findPlan(_plCur), hd=plEdHead(_plCur), t=document.getElementById('pl-showtx'); if(!t)return;
+  t.textContent=plShowText(p,hd); t.parentNode.parentNode.className='pl-showbox'+(hd.show?' on':'');
+}
+var _xl=null, XL_COLS=[['hin','品　名'],['spec','仕　様'],['qty','数量'],['note','備　考']];
+function xlLine(pid,lid){var r=null;if(lid)plEdLines(pid).forEach(function(l){if(l.id===lid)r=l;});return r;}
+function xlNo(pid,lid,before){
+  var ls=plEdLines(pid), n=ls.length+1;
+  ls.forEach(function(l,i){if(l.id===(lid||before))n=i+1;});
+  return n;
+}
+// マスの文字（PDF に出る形と同じ）
+function xlCellHtml(l,c){
+  var t=plCellTexts(l)[c]||'';
+  return esc(t)+((c==='qty'&&l.tm&&plPlanned(l)!=null&&l.br>0)?'<small class="xl-brm">借用'+l.br+'</small>':'');
+}
+function plLinesHtml(pid){
+  var ls=plEdLines(pid), hd=plEdHead(pid), sel=(_xl&&_xl.pid===pid)?_xl:null, rows=[], h='';
+  ls.forEach(function(l,i){
+    if(sel&&!sel.lid&&sel.before===l.id)rows.push(null); // 途中に入れる空の行
+    rows.push(l);
+  });
+  var ghost=!!(sel&&!sel.lid&&sel.before), pages=Math.max(1,Math.ceil((rows.length+1)/PL_ROWS_PER_PAGE)), first=true, no=0;
+  for(var p=0;p<pages;p++){
+    h+='<div class="xl-paper"><div class="xl-title'+(p===0&&sel&&sel.col==='title'?' xl-on':'')+'" onclick="xlSel(\'\',\'title\')">'+(hd.title?esc(hd.title):'（タイトルを入れる）')+'</div>';
+    h+='<table class="xl-t"><colgroup><col style="width:26px"><col style="width:27%"><col><col style="width:46px"><col style="width:23%"></colgroup><tr><th></th>';
+    XL_COLS.forEach(function(c){h+='<th>'+c[1]+'</th>';});
+    h+='</tr>';
+    for(var i=p*PL_ROWS_PER_PAGE;i<(p+1)*PL_ROWS_PER_PAGE;i++){
+      var l=rows[i]||null, isNew=!l&&((ghost&&i<rows.length)||(!ghost&&i===rows.length)), w=l?plLineWarn(l):'';
+      h+='<tr class="'+(l?'pl-row':'xl-blank')+(isNew?' xl-new':'')+((l&&!l.tm)?' xl-free':'')+'"'+(l?' data-lid="'+esc(l.id)+'"':'')+'>';
+      h+='<td class="xl-no'+(l&&sel&&sel.lid===l.id&&sel.col==='row'?' xl-on':'')+'" onclick="xlTap(this,\'row\')">'+(i+1)+'</td>';
+      XL_COLS.forEach(function(c){
+        var on=sel&&sel.col===c[0]&&(l?sel.lid===l.id:(isNew&&!sel.lid));
+        h+='<td class="xl-c xl-'+c[0]+(on?' xl-on':'')+((w==='cut'&&l&&c[0]!=='qty')?' xl-cut':'')+'" data-c="'+c[0]+'" onclick="xlTap(this,\''+c[0]+'\')">'+(l?xlCellHtml(l,c[0]):'')+'</td>';
+      });
+      h+='</tr>';
+    }
+    h+='</table><div class="pl-pg">'+esc(plPageLabel(hd.chap,p+1))+'</div></div>';
+  }
+  return h;
+}
+function xlTap(el,c){xlSel(plLidOf(el)||'',c);}
+// マスを選ぶ。書きかけの品名・仕様は先に表へ入れる
+function xlSel(lid,col,opt){
+  var pid=_plCur; if(!pid||!findPlan(pid))return;
+  xlCommitText();
+  if(!lid&&col!=='title'){ // 空の行：どこをタップしても次の空き行の品名から
+    if(plEdLines(pid).length>=PL_MAX_LINES){toast('工具表の行は'+PL_MAX_LINES+'行までです');return;}
+    col='hin';
+  }
+  var l=xlLine(pid,lid), c=l?plCellTexts(l):{};
+  _xl={pid:pid,lid:lid,col:col,txt:(col==='hin'||col==='spec')?(c[col]||''):'',before:(opt&&opt.before)||'',touched:false};
+  xlDraw(true);
+}
+function xlClose(){xlCommitText();_xl=null;xlDraw(false);}
+// 表と入力欄を描き直す。選んだマスが動いて見えないように、画面の位置を合わせる
+function xlDraw(focus){
+  var mi=document.getElementById('modal-inner'), sc=mi?mi.scrollTop:0;
+  plEdRenderLines(); xlBarDraw();
+  if(!mi)return;
+  mi.scrollTop=sc;
+  if(!_xl)return;
+  if(focus){
+    var inp=document.querySelector('.xl-bar .xl-in');
+    if(inp){try{inp.focus({preventScroll:true});if(_xl.col!=='note'&&inp.select)inp.select();}catch(e){}}
+  }
+  var on=document.querySelector('#pl-lines .xl-on'), st=document.querySelector('.pl-stick');
+  if(on&&st&&_xl.col!=='title'){
+    var a=on.getBoundingClientRect(), b=st.getBoundingClientRect().bottom, vh=(window.visualViewport?window.visualViewport.height:window.innerHeight);
+    if(a.top<b+4)mi.scrollTop-=(b+4-a.top);
+    else if(a.bottom>vh-20)mi.scrollTop+=Math.min(a.bottom-(vh-20),a.top-b-4);
+  }
+}
+function xlBarDraw(){
+  var el=document.getElementById('xl-bar'); if(!el)return;
+  if(_xl&&_xl.lid&&!xlLine(_xl.pid,_xl.lid))_xl=null; // ほかの人が消した行
+  el.innerHTML=(_xl&&_xl.pid===_plCur)?xlBarHtml():'<div class="xl-hint">マスをタップすると、ここで書き込めます</div>';
+}
+function xlBtn(txt,js,cls){return '<button type="button" class="xl-b '+(cls||'')+'" onclick="'+js+'">'+txt+'</button>';}
+function xlBarHtml(){
+  var x=_xl, pid=x.pid, l=xlLine(pid,x.lid), no=xlNo(pid,x.lid,x.before), h='<div class="xl-bar" data-lid="'+esc(x.lid)+'">';
+  function head(t){return '<div class="xl-h"><b>'+t+'</b>'+xlBtn('✕ 閉じる','xlClose()','xl-x')+'</div>';}
+  if(x.col==='title'){
+    var hd=plEdHead(pid);
+    h+=head('タイトル')+'<input id="pl-title" class="xl-in" type="text" value="'+esc(hd.title)+'" oninput="plEdTitle(this.value)">';
+    h+='<div class="xl-r"><span>ページ番号の頭の数字</span><input id="pl-chap" class="xl-in2" type="text" inputmode="numeric" value="'+esc(hd.chap)+'" oninput="plEdChap(this.value)"></div>';
+  } else if(x.col==='row'&&l){
+    h+=head(no+'行目');
+    if(l.tm){
+      var s=plLineState((findPlan(pid)||{}).site,l);
+      h+='<div class="pl-lq" style="color:'+(s.done?'#16a34a':'#475569')+'">'+(s.done?'✔ 準備済 ・ ':'')+'現場 '+s.have+(s.done&&l.lby?' ・ '+esc(l.lby)+(l.lts?' '+fmtShort(l.lts):''):'')+'</div>';
+    } else h+='<div class="pl-lq">在庫と関係ない行（PDFだけに出ます）</div>';
+    h+='<div class="xl-r" style="flex-wrap:wrap">'+xlBtn('↑ 上へ','plMove(this,-1)','pl-up')+xlBtn('↓ 下へ','plMove(this,1)','pl-dn')+xlBtn('＋ 上に1行','xlInsert()')+xlBtn('行を消す','plDelLine(this)','pl-del xl-red')+'</div>';
+    h+='<div class="xl-r pl-mv"><input type="number" class="pl-mvto xl-in2" min="1" inputmode="numeric" placeholder="番号"><span>行目へ</span>'+xlBtn('動かす','plMoveTo(this)')+'</div>';
+  } else if(x.col==='qty'&&l){
+    h+=head(no+'行目の数量')+'<div class="xl-r"><input class="xl-in pl-qty" type="text" inputmode="numeric" value="'+(l.qd?'':(l.qty===''?'':l.qty))+'" placeholder="'+esc(l.qd||'数')+'" oninput="xlQty(this)" onkeydown="xlKey(event)">';
+    ['必要数','一式'].forEach(function(q){h+=xlBtn(q,'xlQd(\''+q+'\')',l.qd===q?'xl-sel':'');});
+    h+='</div><div id="xl-lack">'+xlLackHtml(l)+'</div><div class="xl-r">'+(l.tm?'<span>借用</span><input class="xl-in2 pl-br" type="text" inputmode="numeric" value="'+(l.br||'')+'" placeholder="なし" oninput="xlBr(this)" onkeydown="xlKey(event)">':'')+xlBtn('備考へ','xlGo(\'note\')')+xlBtn('次の行へ →','xlNextRow()','xl-pri')+'</div>';
+  } else if(x.col==='note'&&l){
+    h+=head(no+'行目の備考')+'<div class="xl-r"><input class="xl-in pl-note" type="text" value="'+esc(l.note)+'" oninput="xlNote(this)" onkeydown="xlKey(event)">'+xlBtn('次の行へ →','xlNextRow()','xl-pri')+'</div>';
+  } else {
+    h+=head(no+'行目の'+(x.col==='spec'?'仕様':'品名'));
+    h+='<input class="xl-in pl-'+x.col+'" type="text" autocomplete="off" placeholder="'+(x.col==='spec'?'仕様':'工具名の一部（例：かむ）')+'" value="'+esc(x.txt)+'" oninput="xlText(this,event)" onkeydown="xlKey(event)">';
+    h+='<div id="xl-cand">'+xlCandHtml(false)+'</div>';
+  }
+  return h+'</div>';
+}
+// 品名・仕様の候補
+function xlCandHtml(composing){
+  var x=_xl, pid=x.pid, l=xlLine(pid,x.lid), v=String(x.txt||'').replace(/^[\s\u3000]+|[\s\u3000]+$/g,''), h='', list=[], used={}, site=(findPlan(pid)||{}).site, hintSite=false;
+  plEdLines(pid).forEach(function(z,i){if(z.tm&&!(l&&z.id===l.id))used[z.tm]=i+1;});
+  if(x.col==='spec'){
+    var t=l&&l.tm?findTM(l.tm):null, key=groupKeyOf(t?t.name:((l&&l.hin)||''));
+    list=key?TM.filter(function(z){return groupKeyOf(z.name)===key;}):[];
+    if(x.touched&&v){var hit=tmFilter(list,{q:v,composing:composing}).rows.map(function(r){return r.t;});list=hit;}
+  } else if(v&&(x.touched||!l)){
+    list=tmFilter(TM,{q:v,composing:composing}).rows.map(function(r){return r.t;});
+  } else if(l&&l.tm){
+    var t0=findTM(l.tm); if(t0){var k0=groupKeyOf(t0.name);list=TM.filter(function(z){return groupKeyOf(z.name)===k0;});}
+  } else if(!v){ // まだ何も書いていない：先に現場へ持っていった工具で、表に無いもの
+    hintSite=true;
+    items.forEach(function(it){if(it.site===site&&it.ref&&(it.qty||0)>0&&!used[it.ref]){var z=findTM(it.ref);if(z&&list.indexOf(z)<0)list.push(z);}});
+  }
+  var asis='';
+  if(v&&x.touched&&(x.col==='hin'||l)){
+    var tied=!!(l&&l.tm);
+    asis='<button type="button" class="xl-cd xl-asis" onclick="xlAsIs()"><span>「'+esc(v)+'」とそのまま書く</span><small>'+(tied?'PDFの文字だけ変わります（工具は同じ）':(x.col==='hin'?'PDFだけの行になります':'PDFの文字'))+'</small></button>';
+  }
+  if(hintSite&&list.length)h+='<div class="xl-sub">この現場にあって、まだ表に無い工具</div>';
+  list=list.filter(function(z){return !used[z.id];}).concat(list.filter(function(z){return used[z.id];})); // もう表にある工具は後ろへ
+  list.slice(0,40).forEach(function(z){
+    var u=used[z.id], q=0; items.forEach(function(it){if(it.site===site&&it.ref===z.id)q+=(it.qty||0);});
+    h+='<button type="button" class="xl-cd'+(l&&l.tm===z.id?' xl-cur':'')+'" data-tm="'+esc(z.id)+'"'+(u?' disabled':'')+' onclick="xlPick(this)"><span>'+nameHtml(z.name,14,12)+'</span><small>'+(u?u+'行目にあります':((q?'現場 '+q+'　':'')+'会社残 '+plCompanyLeft(z.id)))+'</small></button>';
+  });
+  if(list.length>40)h+='<div class="xl-sub">ほか'+(list.length-40)+'件。もう少し文字を足してください</div>';
+  if(!h)h='<div class="xl-sub">'+(v?'同じ名前の工具はありません':'工具名の一部を書くと、ここに候補が出ます')+'</div>';
+  return h+asis;
+}
+function xlText(el,ev){
+  if(!_xl)return;
+  _xl.txt=el.value; _xl.touched=true;
+  var c=document.getElementById('xl-cand'); if(c){c.innerHTML=xlCandHtml(!!(ev&&ev.isComposing));c.scrollTop=0;}
+}
+// 書きかけの品名・仕様を表へ（在庫とつながった行の文字は「そのまま書く」を押した時だけ変える）
+function xlCommitText(force){
+  var x=_xl; if(!x||(x.col!=='hin'&&x.col!=='spec')||!x.touched||!findPlan(x.pid))return '';
+  var v=String(x.txt||'').replace(/^[\s\u3000]+|[\s\u3000]+$/g,''), l=xlLine(x.pid,x.lid);
+  x.touched=false;
+  if(!x.lid){
+    if(!v)return '';
+    return x.lid=xlNewLine(x,{tm:'',hin:v,qty:'',qd:''});
+  }
+  if(!l||(l.tm&&!force))return '';
+  if(x.col==='hin'&&!v&&!l.tm)return ''; // 手で書いた行の品名は空にしない（消すときは行番号から）
+  if(l.tm){var p=parseToolName((findTM(l.tm)||{}).name||l.nm||'');if(v===plPdfText(p[x.col])||v===p[x.col])v='';} // 元の名前と同じなら書き換え無し
+  plSetF(x.pid,x.lid,x.col,v);
+  return x.lid;
+}
+function xlNewLine(x,f){
+  var e=plEdState(x.pid), ls=plEdLines(x.pid), ord=null, i;
+  if(x.before){
+    for(i=0;i<ls.length;i++)if(ls[i].id===x.before)break;
+    if(i<ls.length){
+      var gap=function(){var a=plEdLines(x.pid);return [i>0?a[i-1].ord:0,a[i].ord];}, g=gap();
+      if(g[1]-g[0]<2){plRenumber(x.pid);g=gap();}
+      ord=Math.floor((g[0]+g[1])/2);
+    }
+  }
+  if(ord===null)ord=plOrdAfter(x.pid,PL_MAX_LINES);
+  f.id=plNewLineId(); f.ord=ord;
+  e.add.push(plLineNorm(f));
+  x.before='';
+  return f.id;
+}
+function xlAsIs(){
+  var lid=xlCommitText(true)||(_xl&&_xl.lid), c=_xl&&_xl.col;
+  if(lid)xlSel(lid,c==='hin'?'spec':'qty');
+}
+function xlPick(el){
+  var x=_xl, t=findTM(el.getAttribute('data-tm')); if(!x||!t)return;
+  var pid=x.pid, l=xlLine(pid,x.lid), lid=x.lid, dup=0, q=0;
+  plEdLines(pid).forEach(function(z,i){if(z.tm===t.id&&!(l&&z.id===l.id))dup=i+1;});
+  if(dup){toast('同じ工具が'+dup+'行目にあります');return;}
+  x.touched=false;
+  if(!l){
+    var site=(findPlan(pid)||{}).site;
+    items.forEach(function(it){if(it.site===site&&it.ref===t.id)q+=(it.qty||0);});
+    lid=xlNewLine(x,{tm:t.id,nm:t.name,qty:q>0?q:'',qd:qtyDispNorm(t.qtyDisp)});
+  } else if(l.tm===t.id){plSetF(pid,lid,'hin','');plSetF(pid,lid,'spec','');}
+  else {
+    var a=plAddLine(pid,lid), e=plEdState(pid);
+    if(a){a.tm=t.id;a.nm=t.name;a.hin='';a.spec='';a.qd=qtyDispNorm(t.qtyDisp);}
+    else { // 保存済みの行の工具を替える：前の行を消して、同じ場所に新しい行
+      e.del[lid]=true; delete e.f[lid];
+      lid=plNewLineId();
+      e.add.push(plLineNorm({id:lid,ord:l.ord,tm:t.id,nm:t.name,qty:l.qty,qd:qtyDispNorm(t.qtyDisp),note:l.note}));
+    }
+  }
+  _xl=null; xlSel(lid,'qty');
+}
+// 数量の下の目安：現場の数＋会社残数で足りるか（足りなくても登録できる。足りない分は他から借用）
+function xlLackHtml(l){
+  if(!l||!l.tm)return '';
+  var st=plLineState((findPlan(_plCur)||{}).site,l), left=plCompanyLeft(l.tm), n=st.planned!=null?Math.max(0,st.need-st.have-left):0;
+  return '<span>'+(st.have?'現場 '+st.have+' ・ ':'')+'会社残 '+left+'</span>'+(n?'<b>'+n+' 足りません</b>'+xlBtn(n+'を借用にする','xlBrFill('+n+')','xl-brb'):'');
+}
+function xlCellUpd(){ // 入力中：表のそのマスだけ直す（入力欄は作り直さない）
+  var x=_xl, l=x&&xlLine(x.pid,x.lid); if(!l)return;
+  var td=document.querySelector('#pl-lines .pl-row[data-lid="'+String(l.id).replace(/["\\]/g,'')+'"] td[data-c="'+x.col+'"]');
+  if(td)td.innerHTML=xlCellHtml(l,x.col);
+  var lk=document.getElementById('xl-lack'); if(lk)lk.innerHTML=xlLackHtml(l);
+  plEdMarkDirty();
+}
+function xlQty(el){
+  if(!_xl)return;
+  var s=String(el.value).replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/[^0-9]/g,'');
+  plSetF(_xl.pid,_xl.lid,'qty',plQtyNorm(s)); if(s!=='')plSetF(_xl.pid,_xl.lid,'qd','');
+  xlCellUpd();
+}
+// 借用の数（在庫には入れない。PDF にも出さない）
+function xlBr(el){
+  if(!_xl)return;
+  var n=parseInt(String(el.value).replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/[^0-9]/g,''),10)||0;
+  plSetF(_xl.pid,_xl.lid,'br',n); xlCellUpd();
+}
+function xlBrFill(n){
+  var l=_xl&&xlLine(_xl.pid,_xl.lid); if(!l)return;
+  plSetF(_xl.pid,_xl.lid,'br',(l.br||0)+n); xlDraw(false);
+}
+function xlQd(q){var l=xlLine(_xl.pid,_xl.lid);if(!l)return;plSetF(_xl.pid,_xl.lid,'qd',l.qd===q?'':q);xlDraw(false);}
+function xlNote(el){if(!_xl)return;plSetF(_xl.pid,_xl.lid,'note',el.value);xlCellUpd();}
+function xlGo(c){if(_xl)xlSel(_xl.lid,c);}
+function xlNextRow(){
+  if(!_xl)return;
+  var ls=plEdLines(_xl.pid), n='';
+  ls.forEach(function(l,i){if(l.id===_xl.lid&&ls[i+1])n=ls[i+1].id;});
+  xlSel(n,'hin');
+}
+function xlInsert(){var b=_xl&&_xl.lid;if(b)xlSel('','hin',{before:b});}
+function xlKey(ev){ // Enter＝次のマス（日本語の変換中は何もしない）
+  if(ev.isComposing||ev.keyCode===229||(ev.key!=='Enter'&&ev.key!=='Tab')||!_xl)return;
+  ev.preventDefault();
+  var x=_xl, l=xlLine(x.pid,x.lid);
+  if(x.col==='qty'||x.col==='note'){if(ev.key==='Tab'&&x.col==='qty')xlGo('note');else xlNextRow();return;}
+  var v=String(x.txt||'').trim();
+  if(!x.lid&&!v)return;
+  if(x.touched&&l&&l.tm){toast('下の候補から選んでください');return;}
+  var lid=xlCommitText()||x.lid;
+  if(lid)xlSel(lid,x.col==='hin'?'spec':'qty');
+}
+// 列の工具表の仕事が終わったら PDF のボタンの状態を直す（保存が終わるまで押せない）
+function plPdfAreaRefresh(){var id=plTopPage();if(id.indexOf('plEd:')===0&&_plCur===id.slice(5))plEdMarkDirty();}
+function plPdfBlocked(pid){
+  if(plEdDirty(pid))return true;
+  var js=(_wqCur?[_wqCur]:[]).concat(_wq);
+  for(var i=0;i<js.length;i++){var b=js[i].body;if(js[i].kind==='plan'&&b&&b.action==='planSave'&&b.plan&&b.plan.id===pid)return true;}
+  return false;
+}
+function plPdfHtml(pid){
+  var st=_plPdf[pid]||{}, p=findPlan(pid), h='';
+  var bs='background:#0369a1;color:#fff;font-size:14px;padding:13px';
+  if(st.busy){
+    h+='<button type="button" class="btn-full pl-pdf-btn" disabled style="'+bs+';opacity:.6">PDFを作っています…（10〜20秒）</button>';
+    return h;
+  }
+  if(st.url){
+    h+='<div class="pl-pdf-done" style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px 12px;margin-bottom:8px">';
+    h+='<div style="font-size:13px;font-weight:700;color:#0c4a6e;margin-bottom:8px">PDFができました（'+(st.pages||'?')+'ページ）</div>';
+    h+='<a class="btn-full pl-pdf-open" href="'+esc(st.url)+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;'+bs+'">PDFを開く</a>';
+    if(st.shareErr)h+='<div class="pl-pdf-share" style="font-size:11px;color:#c2410c;font-weight:600;margin-bottom:4px">リンクの共有ができませんでした。開けないときは、Googleドライブの「工具表PDF」から開いてください。</div>'; // レビュー4 M3
+    h+='<div style="font-size:11px;color:#475569">Googleドライブの「工具表PDF」フォルダにも保存しました。</div>';
+    h+='</div>';
+  }
+  var blocked=plPdfBlocked(pid), empty=!(p&&p.lines&&p.lines.length);
+  h+='<button type="button" class="btn-full pl-pdf-btn" onclick="plPdf()"'+((blocked||empty)?' disabled':'')+' style="'+bs+((blocked||empty)?';opacity:.5':'')+'">'+(st.url?'PDFをもう一度作る':'PDFを作る')+'</button>';
+  if(blocked)h+='<div class="pl-pdf-note" style="font-size:11px;color:#c2410c;margin:-4px 0 8px">先に保存してください（保存してから押せます）</div>';
+  else if(empty)h+='<div class="pl-pdf-note" style="font-size:11px;color:#94a3b8;margin:-4px 0 8px">行がありません</div>';
+  return h;
+}
+function plEdRender(pid, keepScroll){
+  var p=findPlan(pid); if(!p)return;
+  _plCur=pid;
+  var mi=document.getElementById('modal-inner'), sc=(keepScroll&&mi)?mi.scrollTop:0;
+  var s=findSite(p.site), hd=plEdHead(pid), dirty=plEdDirty(pid);
+  // 5.6 の点検（2026-12-24）：行が多いと［保存］まで遠いので、見出しと［保存］は上に残す
+  var h='<div class="pl-stick" style="position:sticky;top:-18px;z-index:3;background:#fff;margin:-14px -16px 4px;padding:20px 16px 6px;border-bottom:1px solid #f1f5f9">';
+  h+='<div style="display:flex;align-items:center;gap:8px"><div class="modal-title" style="flex:1">工具表：'+esc(s?s.name:'（消えた現場）')+'</div>';
+  h+='<button type="button" class="pl-save-top" onclick="plSave()" style="padding:8px 16px;background:'+(dirty?'#1a56db':'#e2e8f0')+';color:'+(dirty?'#fff':'#94a3b8')+';border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">保存</button></div>';
+  h+='<div class="modal-sub pl-dirty" style="margin-bottom:2px;color:#c2410c;font-weight:600;'+(dirty?'':'display:none')+'">保存していない変更があります</div>'+(p.lines?'<div id="xl-bar"></div>':'')+'</div>';
+  if(!p.lines){
+    h+='<div style="padding:30px 0;text-align:center;color:#64748b;font-size:13px">'+(_plLoading[pid]?'読み込んでいます…':'読み込めませんでした')+'</div>';
+    h+='<div class="modal-actions"><button class="btn-cancel" onclick="openPlanList()">← 戻る</button></div>';
+    showModal(h,{id:'plEd:'+pid,reopen:function(){plEdOpen(pid);}});
+    return;
+  }
+  h+='<label class="pl-showbox'+(hd.show?' on':'')+'"><input id="pl-show" type="checkbox"'+(hd.show?' checked':'')+' onchange="plSetHd(\'show\',this.checked?1:0);plShowUpd()"><span><b>作業員の画面に出す</b><small id="pl-showtx">'+plShowText(p,hd)+'</small></span></label>';
+  h+='<div id="pl-lines">'+plLinesHtml(pid)+'</div>';
+  h+='<div class="xl-sub">左の行番号をタップすると、並べ替え・行の追加・削除ができます。<span style="color:#7e22ce">紫の文字</span>は在庫と関係ない行（PDFだけ）です。<span style="color:#c2410c">借用</span>の数はPDFには出ません。</div>';
+  h+='<button type="button" class="btn-full pl-add-tool" onclick="xlCommitText();_xl=null;plAddOpen()" style="background:#e8f0ff;color:#1241a8;margin-top:10px">＋ 工具をまとめて選ぶ</button>';
+  var c=plCounts({site:p.site,lines:plEdLines(pid)});
+  h+='<div class="pl-cnt" style="font-size:12px;color:#475569;margin-bottom:10px">準備 '+c.a+'/'+c.b+'（✔は作業員が付けます）・ '+c.n+'行</div>';
+  h+='<div id="pl-pdf">'+plPdfHtml(pid)+'</div>';
+  h+='<button type="button" class="btn-full pl-del-plan" onclick="plDelOpen()" style="background:#fff;color:#dc2626;border:1px solid #dc2626">この工具表を削除</button>';
+  h+='<div class="modal-actions"><button class="btn-cancel" onclick="plEdBack()">← 戻る</button><button class="btn-primary pl-save" onclick="plSave()">保存</button></div>';
+  showModal(h,{id:'plEd:'+pid,reopen:function(){plEdOpen(pid);}});
+  xlBarDraw();
+  if(mi)mi.scrollTop=sc;
+}
+// 行の部分だけ描き直す（入力中の欄は作り直さない操作だけで呼ぶ）
+function plEdRenderLines(){
+  var pid=_plCur, el=document.getElementById('pl-lines'); if(!el||!pid)return;
+  el.innerHTML=plLinesHtml(pid);
+  var c=plCounts({site:(findPlan(pid)||{}).site,lines:plEdLines(pid)}), ce=document.querySelector('.pl-cnt');
+  if(ce)ce.textContent='積込 '+c.a+'/'+c.b+'（✔は作業員が付けます）・ '+c.n+'行';
+  plEdMarkDirty();
+}
+function plEdMarkDirty(){
+  var pid=_plCur; if(!pid)return;
+  var d=plEdDirty(pid);
+  var de=document.querySelector('.pl-dirty'); if(de)de.style.display=d?'':'none';
+  var st=document.querySelector('.pl-save-top'); if(st){st.style.background=d?'#1a56db':'#e2e8f0';st.style.color=d?'#fff':'#94a3b8';}
+  var pe=document.getElementById('pl-pdf'); if(pe)pe.innerHTML=plPdfHtml(pid);
+}
+function plRenumber(pid){plEdLines(pid).forEach(function(l,i){plSetF(pid,l.id,'ord',(i+1)*1000);});}
+function plMove(el,d){
+  var pid=_plCur, lid=plLidOf(el); if(!lid)return;
+  var ls=plEdLines(pid), i=-1, k;
+  for(k=0;k<ls.length;k++){if(ls[k].id===lid){i=k;break;}}
+  var j=i+d; if(i<0||j<0||j>=ls.length)return;
+  if(ls[i].ord===ls[j].ord){plRenumber(pid);ls=plEdLines(pid);}
+  var a=ls[i].ord, b=ls[j].ord;
+  plSetF(pid,ls[i].id,'ord',b); plSetF(pid,ls[j].id,'ord',a);
+  xlDraw(false);
+}
+// 行を「n 番目」へ動かす（変えるのは動かした行の ord だけ。すき間が無ければ全部振り直す）
+function plMoveTo(el){
+  var pid=_plCur, lid=plLidOf(el), box=el.parentNode.querySelector('.pl-mvto'), n=parseInt(box&&box.value,10);
+  if(!lid)return;
+  if(!(n>=1)){toast('何行目へ動かすか、数字を入れてください');return;}
+  function ordFor(){
+    var ls=plEdLines(pid).filter(function(l){return l.id!==lid;}), k=Math.min(n-1,ls.length);
+    if(!ls.length)return 1000;
+    if(k>=ls.length)return ls[ls.length-1].ord+1000;
+    var a=k>0?ls[k-1].ord:0, b=ls[k].ord, m=Math.floor((a+b)/2);
+    return (m>a&&m<b)?m:null;
+  }
+  var o=ordFor();
+  if(o===null){plRenumber(pid);o=ordFor();}
+  plSetF(pid,lid,'ord',o);
+  xlDraw(false);
+  var ls=plEdLines(pid), at=0; ls.forEach(function(l,i){if(l.id===lid)at=i+1;});
+  toast(at+'行目へ動かしました');
+}
+function plDelLine(el){
+  var pid=_plCur, lid=plLidOf(el); if(!lid)return;
+  var e=plEdState(pid);
+  var a=plAddLine(pid,lid);
+  if(a){e.add=e.add.filter(function(x){return x.id!==lid;});}
+  else{e.del[lid]=true;delete e.f[lid];}
+  delete e.open[lid];
+  _xl=null; xlDraw(false);
+}
+// 並びの位置（idx の行の後ろ）に入れる ord。間が無ければ全部振り直す
+function plOrdAfter(pid, idx){
+  var ls=plEdLines(pid);
+  if(!ls.length)return 1000;
+  if(idx<0||idx>=ls.length-1)return ls[ls.length-1].ord+1000;
+  var a=ls[idx].ord, b=ls[idx+1].ord;
+  if(b-a>=2)return Math.floor((a+b)/2);
+  plRenumber(pid);
+  return (idx+1)*1000+500;
+}
+function plEdBack(){xlCommitText();_xl=null;openPlanList();}
+// 保存（planSave 1回。変えた行・項目だけ）
+function plSave(lqOk){
+  xlCommitText(); // 書きかけの品名・仕様も入れてから
+  var pid=_plCur, p=findPlan(pid); if(!p||!p.lines)return;
+  if(!plEdDirty(pid)){toast('変更はありません');return;}
+  var e=_plEdits[pid], ls=plEdLines(pid), hd=plEdHead(pid);
+  if(!String(hd.title||'').trim()){toast('タイトルを入れてください');return;}
+  if(ls.length>PL_MAX_LINES){toast('工具表の行は'+PL_MAX_LINES+'行までです');return;}
+  for(var i=0;i<ls.length;i++){if(!ls[i].tm&&!String(ls[i].hin||'').trim()){toast((i+1)+'行目の品名を入れてください');return;}}
+  if(!lqOk){
+    var hit=0;
+    Object.keys(e.del).forEach(function(id){var b=plBaseLine(pid,id);if(b&&b.ck)hit++;});
+    Object.keys(e.f).forEach(function(id){var b=plBaseLine(pid,id);if(b&&b.ck&&(e.f[id].hasOwnProperty('qty')||e.f[id].hasOwnProperty('qd')||e.f[id].hasOwnProperty('br')))hit++;});
+    if(hit){plLqConfirm(pid,hit);return;}
+  }
+  var body={action:'planSave', cv:5, opId:plOpId('ps'), user:curUser, plan:{id:pid}, add:[], upd:[], del:[]};
+  ['title','chap','show'].forEach(function(k){if(e.hd.hasOwnProperty(k))body.plan[k]=(k==='title')?String(e.hd[k]).replace(/^[\s\u3000]+|[\s\u3000]+$/g,''):e.hd[k];});
+  e.add.forEach(function(a){body.add.push({id:a.id,ord:a.ord,tm:a.tm,nm:a.nm,hin:a.hin,spec:a.spec,qty:a.qty,qd:a.qd,note:a.note,br:a.br||0});});
+  Object.keys(e.f).forEach(function(id){if(!e.del[id]&&plBaseLine(pid,id))body.upd.push({id:id,f:JSON.parse(JSON.stringify(e.f[id]))});});
+  body.del=Object.keys(e.del);
+  // 手元にすぐ反映（失敗したら取り消しで控えに戻る）
+  ['title','chap','show'].forEach(function(k){if(body.plan.hasOwnProperty(k))p[k]=body.plan[k];});
+  body.del.forEach(function(id){p.lines=p.lines.filter(function(l){return l.id!==id;});});
+  body.upd.forEach(function(u){var b=plBaseLine(pid,u.id);if(b)Object.keys(u.f).forEach(function(k){b[k]=u.f[k];});});
+  body.add.forEach(function(a){p.lines.push(plLineNorm(a));});
+  plSortLines(p.lines);
+  p.upd=Date.now(); p.uby=curUser||'';
+  var ed=JSON.parse(JSON.stringify(e)); // レビュー4 M2：保存できなかったら、この編集を「保存していない変更」に戻す
+  var open=e.open; delete _plEdits[pid];
+  if(open&&Object.keys(open).length)plEdState(pid).open=open;
+  bumpGen();
+  plPushSaveJob(body,ed);
+  toast(p.show?'工具表を保存しました':'下書きを保存しました（作業員にはまだ見えません）');
+  _xl=null; plEdRender(pid,true);
+}
+function plLqConfirm(pid,n){
+  var h='<div class="modal-title">作業員が✔した行があります</div>';
+  h+='<div style="font-size:14px;color:#1e293b;margin:12px 0">作業員が出し終えた印（✔）が付いている行を、'+n+'行変えています。保存すると、変えた分だけ現場の数と会社残数も変わります。</div>';
+  h+='<div class="modal-actions"><button class="btn-cancel" data-pid="'+esc(pid)+'" onclick="plEdOpen(this.dataset.pid)">やめる</button><button class="btn-primary pl-lq-ok" onclick="plLqOk()">保存する</button></div>';
+  showModal(h,{id:'plLq:'+pid,reopen:function(){plLqConfirm(pid,n);}});
+}
+function plLqOk(){var pid=_plCur;plEdRender(pid,false);plSave(true);}
+// planSave の仕事
+//   ed：保存する前の編集（_plEdits の写し）。送れなかった・拒否された（noPlan 以外）ときは取り消しの後に戻す（レビュー4 M2）
+function plPushSaveJob(body,ed){
+  body=JSON.parse(JSON.stringify(body));
+  if(!GAS_LOADED){ // レビュー4 N6 と同じ：黙って捨てない
+    try{rollbackUnsaved();}catch(e){console.warn(e);}
+    if(ed&&body.plan&&plEdRestore(body.plan.id,ed))plRefreshOpenModal();
+    toast(FAIL_TEXT);
+    return;
+  }
+  var job={kind:'plan', hists:[], ids:[], body:body, ed:ed||null};
+  plRunJob(job, function(res){plSaveResult(body,res);}, function(res){
+    if(!(res&&res.reason==='noPlan'))job.failed=true; // 消された工具表の編集は戻さない
+    plSaveRejected(body,res);
+  });
+  wqPush(job);
+}
+// レビュー4 M2：取り消し（rollbackUnsaved）で捨てる工具表の保存の編集を集める（wqDiscard の前に呼ぶ）。
+//   まだ送っていない仕事の分と、失敗・拒否・見張りで終わった送信中の仕事の分。送信中でまだ答えが来ていない仕事は除く（届けば保存される）
+function plQueuedEdits(){
+  var out=[], js=(_wqCur?[_wqCur]:[]).concat(_wq);
+  js.forEach(function(j){
+    if(!j||j.kind!=='plan'||!j.ed||j.edTaken||!j.body||!j.body.plan)return;
+    if(j===_wqCur&&!j.failed&&!j.dead)return;
+    j.edTaken=true;
+    out.push({pid:String(j.body.plan.id),ed:j.ed});
+  });
+  return out;
+}
+// 集めた編集を戻す（新しい保存の分から順に、今の編集の下に重ねる＝後でした変更が勝つ）
+function plEdRestoreAll(list){
+  var any=false;
+  for(var i=list.length-1;i>=0;i--){if(plEdRestore(list[i].pid,list[i].ed))any=true;}
+  return any;
+}
+// ed（古い編集）を今の _plEdits[pid]（新しい編集）の下に重ねる。工具表が無ければ戻さない
+function plEdRestore(pid,ed){
+  if(!ed||!findPlan(pid))return false;
+  var e=JSON.parse(JSON.stringify(ed)), cur=_plEdits[pid];
+  e.hd=e.hd||{}; e.f=e.f||{}; e.add=e.add||[]; e.del=e.del||{}; e.open=e.open||{};
+  function addOf(id){for(var i=0;i<e.add.length;i++){if(e.add[i].id===id)return e.add[i];}return null;}
+  if(cur){
+    Object.keys(cur.hd||{}).forEach(function(k){e.hd[k]=cur.hd[k];});
+    Object.keys(cur.f||{}).forEach(function(id){
+      var a=addOf(id), f=cur.f[id];
+      if(a){Object.keys(f).forEach(function(k){a[k]=f[k];});return;} // 保存しようとした新しい行への後の変更
+      e.f[id]=e.f[id]||{};
+      Object.keys(f).forEach(function(k){e.f[id][k]=f[k];});
+    });
+    (cur.add||[]).forEach(function(a){if(!addOf(a.id))e.add.push(a);});
+    Object.keys(cur.del||{}).forEach(function(id){
+      if(addOf(id)){e.add=e.add.filter(function(a){return a.id!==id;});delete e.f[id];return;}
+      e.del[id]=true;
+    });
+    Object.keys(cur.open||{}).forEach(function(id){e.open[id]=true;});
+  }
+  // 戻した後の工具表に無い行への変更は落とす・保存済みと同じ値は変更にしない
+  var p=findPlan(pid);
+  if(p.lines){
+    Object.keys(e.f).forEach(function(id){
+      var b=plBaseLine(pid,id);
+      if(!b){delete e.f[id];return;}
+      Object.keys(e.f[id]).forEach(function(k){if(b[k]===e.f[id][k])delete e.f[id][k];});
+      if(!Object.keys(e.f[id]).length)delete e.f[id];
+    });
+    Object.keys(e.del).forEach(function(id){if(!plBaseLine(pid,id))delete e.del[id];});
+  }
+  ['title','chap','show'].forEach(function(k){if(e.hd.hasOwnProperty(k)&&p[k]===e.hd[k])delete e.hd[k];});
+  _plEdits[pid]=e;
+  return true;
+}
+// 工具表の保存で動いた在庫（会社残数から引いた・戻した）を手元に合わせる
+function plApplyMoves(p,pid,res){
+  var site=p?p.site:(res.plan&&res.plan.site), mv=Array.isArray(res.items)?res.items:[];
+  if(!res.lines&&!mv.length)return;
+  mv.forEach(function(ri){plSyncItem({site:site,tm:ri.tm,itemId:null},ri,res.rev);});
+  (res.hist||[]).forEach(function(h){
+    markHistKnown([h]); var k=histKeyOf(h);
+    if(!hist.some(function(x){return x&&histKeyOf(x)===k;}))hist.unshift(h);
+    if(_lastServerData&&Array.isArray(_lastServerData.hist))_lastServerData.hist.push(JSON.parse(JSON.stringify(h)));
+  });
+  (res.lines||[]).forEach(function(x){
+    var r=plFindLine(pid,String(x.id)); if(r)r.l.lq=x.lq;
+    var ll=lsdPlanLine(pid,String(x.id)); if(ll)ll.lq=x.lq;
+  });
+  _lastRev=null; // 次の自動更新で全部読み直して確かめる
+  var lack=p&&p.lines?p.lines.filter(function(l){return l.tm&&plLineState(site,l).short>0;}).length:0;
+  if(mv.length||lack)toast('工具表を保存しました。'+(mv.length?'会社残数を'+mv.length+'件 変えました':'')+(lack?(mv.length?'。':'')+'会社残数が足りない行が'+lack+'件あります':''));
+}
+function plSaveRejected(body,res){
+  var rs=res&&res.reason, m;
+  if(rs==='noPlan')m='この工具表はほかの人が削除しました';
+  else if(rs==='tooMany')m='工具表の行は'+PL_MAX_LINES+'行までです（保存できませんでした）';
+  else if(rs==='noSite')m='現場がありません（保存できませんでした）';
+  else m='工具表を保存できませんでした';
+  rollbackUnsaved(); // 手元を控え（保存前）に戻す。後ろの仕事も捨てる
+  toast(m);
+}
+function plSaveResult(body,res){
+  var pid=body.plan.id, opid=pid, p=findPlan(pid), lp=lsdPlan(pid);
+  if(!res.dup)noteWriteRev(res); else _lastRev=null;
+  if(body.delPlan){
+    if(_lastServerData&&Array.isArray(_lastServerData.plans))_lastServerData.plans=_lastServerData.plans.filter(function(x){return x.id!==pid;});
+    plRefreshOpenModal();
+    return;
+  }
+  // 新しい工具表の id が別の端末と重なった → GAS が付け替えた（planId）
+  if(res.planId&&String(res.planId)!==pid){
+    var npid=String(res.planId);
+    if(p)p.id=npid;
+    if(_plEdits[pid]){_plEdits[npid]=_plEdits[pid];delete _plEdits[pid];}
+    if(_plCur===pid)_plCur=npid;
+    _navChain.forEach(function(pg){if(pg&&pg.id==='plEd:'+pid){pg.id='plEd:'+npid;pg.reopen=function(){plEdOpen(npid);};}});
+    pid=npid; body=JSON.parse(JSON.stringify(body)); body.plan.id=npid;
+  }
+  var idMap={}, dupTm=res.dupTm||{}, missing=Array.isArray(res.missing)?res.missing:[];
+  Object.keys(res.idMap||{}).forEach(function(k){if(!(res.planId&&k===opid))idMap[k]=res.idMap[k];}); // 工具表の id の付け替えは除く
+  // 見出し（サーバーの値）
+  var sp=res.plan&&typeof res.plan==='object'?plNorm(res.plan):null;
+  var HK=['site','title','chap','show','created','cby','upd','uby','pdf','pdfAt'];
+  if(p&&sp)HK.forEach(function(k){if(res.plan[k]!==undefined)p[k]=sp[k];});
+  // 行の id の付け替え（idMap）・まとめた行（dupTm）・ほかの人が消した行（missing）
+  var needFetch=false;
+  if(p&&p.lines){
+    Object.keys(idMap).forEach(function(o){var nid=String(idMap[o]);p.lines.forEach(function(l){if(l.id===o)l.id=nid;});plRemapEdit(pid,o,nid);});
+    Object.keys(dupTm).forEach(function(o){
+      var ex=String(dupTm[o]);
+      p.lines=p.lines.filter(function(l){return l.id!==o;});
+      if(!p.lines.some(function(l){return l.id===ex;}))needFetch=true;
+    });
+    if(missing.length)p.lines=p.lines.filter(function(l){return missing.indexOf(l.id)<0;});
+  }
+  plApplyMoves(p,pid,res);
+  if(Object.keys(dupTm).length)toast('同じ工具の行がすでにあったため、その行にまとめました');
+  if(missing.length){toast('ほかの人が消した行がありました（'+missing.length+'行）');_lastRev=null;}
+  // 取り消し用の控え（保存できた分だけ）
+  if(_lastServerData){
+    if(!Array.isArray(_lastServerData.plans))_lastServerData.plans=[];
+    if(!lp&&p){
+      lp=JSON.parse(JSON.stringify(p)); lp.lines=p.lines?[]:null;
+      _lastServerData.plans.push(lp);
+    }
+    if(lp){
+      if(sp)HK.forEach(function(k){if(res.plan[k]!==undefined)lp[k]=sp[k];});
+      else ['title','chap','show'].forEach(function(k){if(body.plan.hasOwnProperty(k))lp[k]=body.plan[k];});
+      if(Array.isArray(lp.lines)){
+        (body.del||[]).forEach(function(id){lp.lines=lp.lines.filter(function(l){return l.id!==id;});});
+        (body.upd||[]).forEach(function(u){
+          if(missing.indexOf(u.id)>=0)return;
+          lp.lines.forEach(function(l){if(l.id===u.id)Object.keys(u.f).forEach(function(k){if(k!=='lq'&&k!=='lby'&&k!=='lts')l[k]=u.f[k];});});
+        });
+        (body.add||[]).forEach(function(a){
+          if(dupTm.hasOwnProperty(a.id))return;
+          var nl=plLineNorm(a); if(idMap[a.id])nl.id=String(idMap[a.id]);
+          if(!lp.lines.some(function(l){return l.id===nl.id;}))lp.lines.push(nl);
+        });
+        if(missing.length)lp.lines=lp.lines.filter(function(l){return missing.indexOf(l.id)<0;});
+        plSortLines(lp.lines);
+      }
+    }
+  }
+  if(needFetch){plFetchLines(pid,function(){plRefreshOpenModal();});}
+  plRefreshOpenModal();
+  if(curSiteId){try{renderContent();}catch(eR){console.warn(eR);}}
+}
+function plRemapEdit(pid,o,n){
+  var e=_plEdits[pid]; if(!e)return;
+  if(e.f[o]){e.f[n]=e.f[o];delete e.f[o];}
+  if(e.del[o]){e.del[n]=true;delete e.del[o];}
+  if(e.open[o]){e.open[n]=true;delete e.open[o];}
+}
+// 工具表を削除
+function plDelOpen(){
+  var pid=_plCur, p=findPlan(pid); if(!p)return;
+  var h='<div style="text-align:center;padding:10px 0">';
+  h+='<div style="font-size:50px;margin-bottom:14px">⚠️</div>';
+  h+='<div style="font-size:17px;font-weight:700;color:#1e293b;margin-bottom:8px">この工具表を削除しますか？</div>';
+  h+='<div style="font-size:13px;color:#64748b;margin-bottom:20px">「'+esc(p.title)+'」を削除します<br>現場の数と会社残数は動きません。会社へ戻す工具は、返却をしてください</div>';
+  h+='</div><div class="modal-actions"><button class="btn-cancel" data-pid="'+esc(pid)+'" onclick="plEdOpen(this.dataset.pid)">やめる</button><button class="btn-danger pl-del-ok" style="flex:2" onclick="plDelExec()">削除する</button></div>';
+  showModal(h,{id:'plDel:'+pid,reopen:plDelOpen});
+}
+function plDelExec(){
+  var pid=_plCur, p=findPlan(pid); if(!p)return;
+  plans=plans.filter(function(x){return x.id!==pid;});
+  delete _plEdits[pid]; delete _plPdf[pid]; _plCur=null;
+  bumpGen();
+  plPushSaveJob({action:'planSave', cv:5, opId:plOpId('ps'), user:curUser, plan:{id:pid}, delPlan:true});
+  toast('工具表を削除しました');
+  openPlanList();
+  if(curSiteId){try{renderContent();}catch(eR){console.warn(eR);}}
+}
+// PDF（§7.4・§8。ロック無しの planPdf。列には入れない）
+function plPdf(){
+  var pid=_plCur, p=findPlan(pid); if(!p)return;
+  if(plPdfBlocked(pid)){toast('先に保存してください');return;}
+  if(!p.lines||!p.lines.length){toast('行がありません');return;}
+  if(_plPdf[pid]&&_plPdf[pid].busy)return;
+  _plPdf[pid]={busy:true};
+  plEdMarkDirty();
+  gasPostJson({action:'planPdf', cv:5, plan:pid, user:curUser},function(err,res){
+    if(!err&&res&&res.status==='ok'&&res.url){
+      _plPdf[pid]={url:String(res.url),pages:res.pages,name:res.name||'',shareErr:!!res.shareErr}; // レビュー4 M3
+      var q=findPlan(pid); if(q){q.pdf=plStr(res.fileId);q.pdfAt=Date.now();}
+    } else {
+      delete _plPdf[pid];
+      console.warn('PDF を作れませんでした',err,res);
+      toast('PDFを作れませんでした。少し待ってもう一度押してください');
+    }
+    if(plTopPage()==='plEd:'+pid)plEdMarkDirty();
+  },PL_PDF_TIMEOUT_MS);
+}
+
+// ----- ＋ 工具を追加（今の現場編集と同じ部品：検索・50音・数字・品名でまとめる） -----
+function plAddOpen(){
+  var pid=_plCur; if(!findPlan(pid))return;
+  srchCancel();
+  window._plSearch=''; window._plKana=''; window._plKanaRow=''; window._plNum='';
+  _plAddSel={}; grpReset('pl');
+  plAddRender();
+}
+function plAddRender(){
+  var pid=_plCur, p=findPlan(pid); if(!p)return;
+  var kanas=TM.reduce(function(a,t){(t.yomis||[t.yomi||'']).forEach(function(y){if(y&&a.indexOf(y)<0)a.push(y);});return a;},[]).sort();
+  var activeRows={}; kanas.forEach(function(k){var r=getKanaRow(k);if(r)activeRows[r]=true;});
+  var hd=plEdHead(pid);
+  var h='<div class="modal-title">工具を追加：'+esc(hd.title)+'</div>';
+  h+='<div class="modal-sub">チェックした工具を工具表に足します（数はあとで表に書きます）</div>';
+  h+=searchBoxHtml({id:'srch-pl',value:window._plSearch||''});
+  h+='<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">';
+  KANA_ROWS.forEach(function(r){
+    if(!activeRows[r.head])return;
+    var active=window._plKanaRow===r.head;
+    h+='<button class="kana-btn'+(active?' active':'')+'" data-r="'+r.head+'" onclick="setPlKanaRow(this.dataset.r)" style="'+(active?'background:#1a56db;color:#fff;border-color:#1a56db;':'')+'min-width:32px">'+r.head+'</button>';
+  });
+  if(window._plKanaRow||window._plKana)h+='<button class="kana-btn" onclick="clearPlKana()" style="color:#dc2626;border-color:#fecaca">✕ 全て</button>';
+  h+='</div>';
+  if(window._plKanaRow){
+    var row=KANA_ROWS.find(function(r){return r.head===window._plKanaRow;});
+    if(row){
+      h+='<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;padding:6px;background:#eff6ff;border-radius:8px">';
+      row.chars.forEach(function(c){
+        if(kanas.indexOf(c)<0)return;
+        var active=window._plKana===c;
+        h+='<button class="kana-btn'+(active?' active':'')+'" data-k="'+c+'" onclick="setPlKana(this.dataset.k)" style="'+(active?'background:#1a56db;color:#fff;border-color:#1a56db;':'background:#fff;')+'min-width:32px">'+c+'</button>';
+      });
+      h+='</div>';
+    }
+  }
+  h+=renderNumRow('addPlNum','clearPlNum',window._plNum||'');
+  h+='<div id="pl-add-results">'+plAddResultsHtml()+'</div>';
+  var n=Object.keys(_plAddSel).length;
+  h+='<div class="modal-actions" style="margin-top:14px"><button class="btn-cancel" data-pid="'+esc(pid)+'" onclick="plEdOpen(this.dataset.pid)">戻る</button><button class="btn-primary pl-add-do" onclick="plAddDo()">追加する<span class="pl-add-n">'+(n?'（'+n+'）':'')+'</span></button></div>';
+  showModal(h,{id:'plAdd:'+pid,reopen:function(){_plCur=pid;plAddRender();}});
+  srchMark('srch-pl');
+}
+function plAddResultsHtml(){
+  var pid=_plCur, inPlan={};
+  plEdLines(pid).forEach(function(l){if(l.tm)inPlan[l.tm]=true;});
+  var res=tmFilter(TM,{q:window._plSearch||'',composing:srchComposing('srch-pl'),kana:window._plKana,kanaRow:window._plKanaRow,num:window._plNum||''});
+  var h=hitCountHtml(res.rows.length,res.tokens);
+  h+='<div style="max-height:300px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;overflow-y:auto" id="pl-tool-list">';
+  if(!res.rows.length){
+    h+=zeroHitHtml({id:'srch-pl',clearFilter:(window._plKana||window._plKanaRow||window._plNum)?'clearPlFilters':''});
+  } else {
+    var gcnt={};
+    Object.keys(_plAddSel).forEach(function(id){var t=findTM(id);if(t){var k=tmGroupKey(t);gcnt[k]=(gcnt[k]||0)+1;}});
+    h+=tmListHtml('pl',res,function(t,ctx){return plAddRowHtml(t,ctx,inPlan);},{
+      badge:function(k){return gcnt[k]?'<span class="grp-chk" style="flex-shrink:0;margin-left:6px;background:#1a56db;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700">✓'+gcnt[k]+'</span>':'';}
+    });
+  }
+  h+='</div>';
+  return h;
+}
+function plAddRowHtml(t,ctx,inPlan){
+  var done=!!inPlan[t.id], chk=done||!!_plAddSel[t.id];
+  var h='<label class="pl-add-row" data-tmid="'+esc(t.id)+'" style="display:flex;align-items:center;padding:7px 0;border-bottom:1px solid #f1f5f9;cursor:pointer">';
+  h+='<input type="checkbox" class="pl-add-chk" value="'+esc(t.id)+'"'+(chk?' checked':'')+(done?' disabled':'')+' onchange="plAddChk(this)" style="width:18px;height:18px;margin-right:9px;accent-color:#1a56db;flex-shrink:0">';
+  h+='<span style="font-size:13px;color:'+(done?'#94a3b8':'#1e293b')+';flex:1;min-width:0">'+(ctx.inGroup?ctx.label:nameHtml(t.name,13,12,ctx.tokens))+ctx.yomi+(done?'<span style="display:block;font-size:10px;color:#94a3b8;margin-top:1px">追加済み</span>':'')+'</span>';
+  h+='</label>';
+  return h;
+}
+function plAddChk(el){
+  if(el.checked)_plAddSel[el.value]=true; else delete _plAddSel[el.value];
+  var n=Object.keys(_plAddSel).length, s=document.querySelector('.pl-add-n');
+  if(s)s.textContent=n?'（'+n+'）':'';
+}
+function updatePLResults(){var el=document.getElementById('pl-add-results');if(!el)return;stopVoice();el.innerHTML=plAddResultsHtml();}
+function plAddRerender(){srchFlush();var mi=document.getElementById('modal-inner'),sc=mi?mi.scrollTop:0;plAddRender();if(mi)mi.scrollTop=sc;}
+function setPlKanaRow(r){window._plKanaRow=r;window._plKana='';plAddRerender();}
+function setPlKana(k){window._plKana=k;plAddRerender();}
+function clearPlKana(){window._plKana='';window._plKanaRow='';plAddRerender();}
+function addPlNum(d){window._plNum=(window._plNum||'')+d;plAddRerender();}
+function clearPlNum(){window._plNum='';plAddRerender();}
+function clearPlFilters(){window._plKana='';window._plKanaRow='';window._plNum='';plAddRerender();}
+// 選んだ工具を足す：同じ品名の行が既にあれば、その品名のかたまりの最後の後ろ。無ければ最後に
+function plAddDo(){
+  var pid=_plCur; if(!findPlan(pid))return;
+  var ids=TM.filter(function(t){return _plAddSel[t.id];}).map(function(t){return t.id;});
+  if(!ids.length){toast('工具を選んでください');return;}
+  if(plEdLines(pid).length+ids.length>PL_MAX_LINES){toast('工具表の行は'+PL_MAX_LINES+'行までです');return;}
+  var e=plEdState(pid), n=0;
+  ids.forEach(function(id){
+    var t=findTM(id); if(!t)return;
+    var ls=plEdLines(pid);
+    if(ls.some(function(l){return l.tm===id;}))return;
+    var gk=groupKeyOf(t.name), last=-1;
+    ls.forEach(function(l,i){var nm=l.tm?((findTM(l.tm)||{}).name||l.nm):'';if(nm&&groupKeyOf(nm)===gk)last=i;});
+    var ord=(last>=0)?plOrdAfter(pid,last):plOrdAfter(pid,ls.length-1);
+    e.add.push(plLineNorm({id:plNewLineId(),ord:ord,tm:t.id,nm:t.name,qty:'',qd:qtyDispNorm(t.qtyDisp)}));
+    n++;
+  });
+  _plAddSel={};
+  plEdOpen(pid);
+  if(n)toast(n+'件追加しました（保存してください）');
+}
+if(typeof SRCH_CFG!=='undefined')SRCH_CFG['srch-pl']={v:'_plSearch',r:'updatePLResults',g:'pl'};
+if(typeof GRP_LIST_ID!=='undefined')GRP_LIST_ID.pl='pl-tool-list';
+if(typeof GRP_RENDER!=='undefined')GRP_RENDER.pl='updatePLResults';
 
 // ============================================================
 // 初期化
