@@ -5506,10 +5506,7 @@ function plPageLabel(chap, n){
   return c?plZenNum(c)+'－'+plZenNum(n):plZenNum(n);
 }
 // タイトルの先頭の数字（「７．主要…」→ 7）
-function plChapFromTitle(title){
-  var m=plStr(title).match(/^[\s\u3000]*([0-9０-９]+)/);
-  return m?plHanNum(m[1]):'';
-}
+function plChapFromTitle(t){return '7';} // 様式はいつも「７－○」（2026-12-24 中山さん：頭の数字の欄は不要）
 
 // ---------- フェーズ4：作業員の一覧（準備チェック）に工具表の行を並べる（§5.1・§5.2） ----------
 // 工具表の行が1つも無い現場では呼ばない（今の renderInventory のまま＝同じ文字列）
@@ -5987,7 +5984,6 @@ function plNewOpen(){
   sites.forEach(function(s){h+='<option value="'+esc(s.id)+'"'+(s.id===n.site?' selected':'')+'>'+esc(s.name)+'</option>';});
   h+='</select>';
   h+='<label class="lbl">タイトル</label><input id="pln-title" class="inp" type="text" value="'+esc(n.title)+'" oninput="plNewTitle(this.value)">';
-  h+='<label class="lbl">ページ番号（－1, －2 …の前。タイトルの先頭の数字から自動。直せます）</label><input id="pln-chap" class="inp" type="text" inputmode="numeric" style="width:90px" value="'+esc(n.chap)+'" oninput="_plNew.chap=this.value;_plNew.chapEdited=true">';
   h+='<label class="lbl">最初の中身</label>';
   function rd(v,lbl){return '<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1e293b;margin-bottom:8px"><input type="radio" name="pln-src" value="'+v+'"'+(n.src===v?' checked':'')+' onchange="_plNew.src=this.value" style="width:18px;height:18px">'+lbl+'</label>';}
   h+=rd('empty','空から');
@@ -6224,7 +6220,6 @@ function xlBarHtml(){
   if(x.col==='title'){
     var hd=plEdHead(pid);
     h+=head('タイトル')+'<input id="pl-title" class="xl-in" type="text" value="'+esc(hd.title)+'" oninput="plEdTitle(this.value)">';
-    h+='<div class="xl-r"><span>ページ番号の頭の数字</span><input id="pl-chap" class="xl-in2" type="text" inputmode="numeric" value="'+esc(hd.chap)+'" oninput="plEdChap(this.value)"></div>';
   } else if(x.col==='row'&&l){
     h+=head(no+'行目');
     if(l.tm){
